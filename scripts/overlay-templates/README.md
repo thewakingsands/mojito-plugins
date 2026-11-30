@@ -18,3 +18,17 @@ See the [overlay plugin workspace README](../../packages/overlay-plugins/README.
 The default build and official packaging share `templates.mjs`. MopiMopi2 is excluded pending a redistribution license. Explicit single-template builds remain available for research. The default build clears the template output. Official packaging writes only verified plugin packages and checksums.
 
 Supplemental licenses for bundled Aldrich, Lato and Material Icons fonts are recorded in [font-licenses](font-licenses/README.md); existing Fontsource licenses remain included.
+
+## Browser acceptance before release
+
+Before releasing a changed official template supported by Mojito’s browser access, test its actual build with the current or candidate host. Copy the address from Mojito and open it in a regular browser and Linux OBS. Check combat rows, transparent clearing, reconnect, refresh, and settings. Use an isolated profile with synthetic combat data.
+
+Check that the bridge consumes `#access=` before the template starts and that the template can navigate and refresh its own `location.hash`. For hash routers, also check opening and leaving settings, back and forward navigation, and rebuilding the source on scene changes. Record the version, pinned source, and observed results. Redact address credentials from the evidence.
+
+Record a JSON object with `host` (the tested Mojito build) and a `templates` array. Each record has `name`, package `version`, `source` from `SOURCE.json`, `fragment`, `browser`, `obs`, and `evidence` (where to find the evidence). Set the three results to `pass` after the actual checks pass. Then run:
+
+```sh
+node scripts/overlay-templates/verify-browser-release.mjs browser-report.json skyline kagerou
+```
+
+Replace the sample names with all changed supported templates in the release. With no names, the command checks the default official list. Save the record and output before continuing the official release procedure. The command checks the evidence record against the build. The release operator performs the browser and OBS checks.
