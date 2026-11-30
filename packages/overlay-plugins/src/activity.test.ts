@@ -338,6 +338,30 @@ it('publishes usable rankings and enemy lists independently and drops stale payl
   await f.stop()
 })
 
+it('retains one late self-death for Glass when the game ends combat before it reports the death', () => {
+  const f = fixture(observeGlass)
+  const combat = (seq: number, inCombat: boolean) => ({
+    type: 'playerCombatChanged',
+    packet: { seq },
+    data: { actorId: 16, inCombat },
+  })
+  const died = (seq: number, actorId: number) => ({ type: 'actorDied', packet: { seq }, data: { actorId } })
+  const send = (observedAt: number, ...values: unknown[]) =>
+    f.send('events', batch(...values.map((value) => ({ value, meta: { ...meta, observedAt } }))))
+
+  send(1000, combat(1, true), died(2, 16))
+  expect(f.last().lateSelfDeaths).toBe(0)
+  send(2000, combat(3, false))
+  send(3000, died(4, 17), died(5, 16), died(5, 16))
+  expect(f.last().lateSelfDeaths).toBe(1)
+  send(7001, died(6, 16))
+  send(8000, combat(7, true), died(8, 16))
+  expect(f.last().lateSelfDeaths).toBe(1)
+  f.send('session', batch({ ...session, characterGeneration: 2 }))
+  send(8500, died(9, 16))
+  expect(f.last().lateSelfDeaths).toBe(0)
+})
+
 it('looks up Glass casters in one batch, including non-party actors, and retains publishedAt for duplicates', async () => {
   const f = fixture(observeGlass)
   f.getCombatants.mockResolvedValue({

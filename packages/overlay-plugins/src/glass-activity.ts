@@ -8,6 +8,8 @@ import {
   sameActivitySource,
 } from './recent-actions.js'
 
+const lateDeathWindowMs = 5000
+
 export function observeGlassActivity(
   ctx: PluginContext,
   publish: (value: Json, immediate?: boolean) => void,
@@ -20,6 +22,11 @@ export function observeGlassActivity(
   let generation = new AbortController()
   const actions = new Map<string, RecentAction>()
   let lastSnapshot: string | undefined
+  let selfInCombat = false
+  let combatPacket = -1
+  let combatEndedAt: number | null = null
+  let deathPacket = -1
+  let lateSelfDeaths = 0
   let readingNames = false
   const names = new Map<number, string>()
   const queried = new Set<number>()
@@ -34,7 +41,7 @@ export function observeGlassActivity(
     for (const id of queried) if (!ids.has(id)) queried.delete(id)
     for (const id of names.keys()) if (!ids.has(id)) names.delete(id)
     const available = retained.filter(({ actorId }) => names.has(actorId))
-    const comparable = JSON.stringify([epoch, available, [...names]])
+    const comparable = JSON.stringify([epoch, available, [...names], lateSelfDeaths])
     if (comparable === lastSnapshot) return
     lastSnapshot = comparable
     const frame = recentActionFrame(available, now)
@@ -42,6 +49,7 @@ export function observeGlassActivity(
       {
         epoch,
         publishedAt: frame.publishedAt,
+        lateSelfDeaths,
         actions: frame.actions.flatMap((action) => {
           const casterName = names.get(action.actorId)
           return casterName ? [{ ...action, casterName }] : []
@@ -85,6 +93,10 @@ export function observeGlassActivity(
     actions.clear()
     names.clear()
     queried.clear()
+    selfInCombat = false
+    combatPacket = deathPacket = -1
+    combatEndedAt = null
+    lateSelfDeaths = 0
   }
 
   function loseSession() {
@@ -95,10 +107,33 @@ export function observeGlassActivity(
   }
 
   function openEvents() {
-    const sub = ctx.events.subscribe(['actionEffect'], (batch) => {
+    const sub = ctx.events.subscribe(['actionEffect', 'playerCombatChanged', 'actorDied'], (batch) => {
       if (events !== sub || !active) return
       for (const { meta, value } of batch.items) {
-        if (value.type !== 'actionEffect' || !matchesActivitySource(ctx, current, meta)) continue
+        if (!matchesActivitySource(ctx, current, meta)) continue
+        const self = current?.character?.actorId
+        if (value.type === 'playerCombatChanged') {
+          if (value.data.actorId !== self || value.packet.seq <= combatPacket) continue
+          combatPacket = value.packet.seq
+          if (value.data.inCombat) combatEndedAt = null
+          else if (selfInCombat) combatEndedAt = meta.observedAt
+          selfInCombat = value.data.inCombat
+          continue
+        }
+        if (value.type === 'actorDied') {
+          if (
+            value.data.actorId === self &&
+            combatEndedAt !== null &&
+            meta.observedAt >= combatEndedAt &&
+            meta.observedAt - combatEndedAt <= lateDeathWindowMs &&
+            value.packet.seq > Math.max(combatPacket, deathPacket)
+          ) {
+            deathPacket = value.packet.seq
+            lateSelfDeaths++
+          }
+          continue
+        }
+        if (value.type !== 'actionEffect') continue
         const cooldown = cooldowns[value.data.actionId]
         if (!cooldown) continue
         const action = recentAction(value.data, meta.observedAt, ctx.clock.now(), cooldown)

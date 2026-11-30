@@ -20,7 +20,7 @@ CMSkin, Ember, Faceroll, Glass, Horizoverlay, Ikegami (legacy icon style), Kager
 read game job icons through `getGameIcon` using the ClassJob row number. A missing image shows the job
 abbreviation. Ember also supports action and status icons.
 
-Glass uses structured actions for cooldowns and combat statistics for death and encounter alerts.
+Glass uses structured actions for cooldowns and combat statistics for death and encounter alerts. It also plays the death alert if the game reports your death shortly after leaving combat.
 Reopening Glass restores cooldowns that have time remaining. For sound alerts, enter the packaged path
 `sounds/glass-alert.wav` in Glass Settings. Speech uses the voice configured in Mojito.
 

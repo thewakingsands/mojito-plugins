@@ -17,7 +17,7 @@ Ember 通过结构化游戏数据更新队伍名单、技能和状态计时，�
 
 CMSkin、Ember、Faceroll、Glass、Horizoverlay、Ikegami 的旧式图标模式、Kagerou 和 MopiMopi1 通过 `getGameIcon` 按 ClassJob 行号读取游戏职业图标，缺图时显示职业缩写。Ember 也支持技能和状态图标。
 
-Glass 使用结构化动作更新冷却计时，通过战斗统计判断死亡和场次警报。重新打开 Glass 会恢复尚未结束的冷却计时。
+Glass 使用结构化动作更新冷却计时，通过战斗统计判断死亡和场次警报。游戏在退出战斗后才报告本人阵亡时，Glass 也会播放死亡警报。重新打开 Glass 会恢复尚未结束的冷却计时。
 在 Glass 设置里填入包内路径 `sounds/glass-alert.wav` 即可使用提示音，语音使用 Mojito 中配置的音色。
 
 模板构建优先保留 WOFF2，并且只复制页面使用的字体字重。

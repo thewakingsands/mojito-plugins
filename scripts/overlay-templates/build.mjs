@@ -180,7 +180,7 @@ const sources = {
     jobIconPages: ['index.html'],
     client: true,
     repository: 'https://github.com/ffcafe-overlays/ffxiv-glass-overlay.git',
-    revision: '8a4e0edc15a7555a84d530591486dca997ea8f66',
+    revision: '0a46320a58c193658dd96acab3040fe5d9cd7cf8',
     output: 'build',
     async build(work) {
       await cp(path.join(work, 'node_modules/@fontsource/inter/LICENSE'), path.join(work, 'build/Inter-LICENSE'))
