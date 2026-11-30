@@ -358,10 +358,6 @@ importers:
       '@ffcafe/mojito-plugin-sdk':
         specifier: workspace:*
         version: link:../plugin-sdk
-    devDependencies:
-      yaml:
-        specifier: 2.9.1
-        version: 2.9.1
 
   packages/plugin-raidboss:
     dependencies:

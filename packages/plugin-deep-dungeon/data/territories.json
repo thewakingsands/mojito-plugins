@@ -1,0 +1,32 @@
+[
+  {
+    "dungeon": "PotD",
+    "first": 561,
+    "last": 565
+  },
+  {
+    "dungeon": "PotD",
+    "first": 593,
+    "last": 607
+  },
+  {
+    "dungeon": "HoH",
+    "first": 770,
+    "last": 775
+  },
+  {
+    "dungeon": "HoH",
+    "first": 782,
+    "last": 785
+  },
+  {
+    "dungeon": "EO",
+    "first": 1099,
+    "last": 1108
+  },
+  {
+    "dungeon": "PT",
+    "first": 1281,
+    "last": 1290
+  }
+]

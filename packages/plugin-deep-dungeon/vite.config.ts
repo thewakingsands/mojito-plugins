@@ -1,4 +1,4 @@
-import { copyFile, cp, readdir } from 'node:fs/promises'
+import { copyFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
@@ -27,11 +27,8 @@ export default defineConfig({
       name: 'deep-dungeon-data',
       async writeBundle() {
         await copyFile(path.join(root, 'plugin.json'), path.join(output, 'plugin.json'))
-        await cp(path.join(root, 'licenses'), path.join(output, 'licenses'), { recursive: true })
-        for (const name of await readdir(generated)) {
-          if (name === 'monsterdex-source.json' || name === 'catalog.json' || name.startsWith('MonsterDex-data-'))
-            await copyFile(path.join(generated, name), path.join(output, name))
-        }
+        await mkdir(path.join(output, 'licenses'), { recursive: true })
+        await copyFile(path.join(generated, 'Wiki-data.md'), path.join(output, 'licenses/Wiki-data.md'))
       },
     },
   ],

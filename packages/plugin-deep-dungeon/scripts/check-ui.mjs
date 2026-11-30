@@ -56,11 +56,17 @@ const browser = await chromium.launch({
   headless: true,
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 })
-const { monsters } = JSON.parse(await readFile(path.join(root, 'catalog.json'), 'utf8'))
-const { commit } = JSON.parse(await readFile(path.join(root, 'monsterdex-source.json'), 'utf8'))
+const {
+  monsters,
+  floors: floorGroups,
+  territories,
+} = JSON.parse(await readFile(new URL('../src/generated/catalog.json', import.meta.url), 'utf8'))
+const sources = JSON.parse(await readFile(new URL('../data/sources.json', import.meta.url), 'utf8'))
 const longest = monsters.reduce((first, next) =>
   [...(next.notes.zhCN ?? '')].length > [...(first.notes.zhCN ?? '')].length ? next : first,
 )
+const dungeon = longest.dungeons[0]
+const longNoteTerritory = territories.find((range) => range.dungeon === dungeon).first
 const noNotes = monsters.find((monster) => !monster.notes.en?.trim() && !monster.notes.zhCN?.trim())
 const shots = []
 const errors = []
@@ -151,6 +157,7 @@ try {
                     objectKind: field(2),
                     subKind: field(5),
                     bNpcName: field(nameId),
+                    ...(nameId === 99999999 ? { name: field('未知资料测试目标') } : {}),
                     hpCur: field(7500),
                     hpMax: field(10000),
                   },
@@ -214,7 +221,7 @@ try {
       id,
       viewport: page.viewportSize(),
       theme: 'dark',
-      catalog: commit,
+      sources,
       target: name.startsWith('overlay') ? 'test input' : null,
     })
   }
@@ -222,25 +229,55 @@ try {
   const note = page.locator('article .notes')
   await page.goto(`${url}/reference.html`)
   await page.locator('article h2').waitFor()
-  await page.getByLabel('迷宫', { exact: true }).selectOption(longest.dungeons[0])
+  await page.getByLabel('迷宫', { exact: true }).selectOption(dungeon)
   await search.fill(String(longest.nameId))
+  await note.waitFor()
   assert.equal(await note.textContent(), longest.notes.zhCN)
-  assert.equal(longest.nameId, 12247)
-  assert.equal([...longest.notes.zhCN].length, 897)
-  await shot('reference-real-long-note-320', longest.nameId)
+  assert.match(await page.locator('article .facts').textContent(), /危险度未知/)
+  assert.equal(await page.locator('article .resistances').textContent(), '未知眩晕、加重、减速、睡眠、止步')
+  await shot('reference-wiki-long-note-320', longest.nameId)
 
   const floors = page.getByRole('tab', { name: '楼层' })
+  const monsterTab = page.getByRole('tab', { name: '怪物' })
+  const floorPanel = page.locator('#floors')
+  const monsterPanel = page.locator('#monsters')
+  async function tabState(active, inactive, shown, hidden) {
+    await shown.waitFor()
+    await hidden.waitFor({ state: 'hidden' })
+    assert.equal(await active.getAttribute('aria-selected'), 'true')
+    assert.equal(await inactive.getAttribute('aria-selected'), 'false')
+    const styles = await active.evaluate(async (node) => {
+      const [selected, other] = [node, node.parentElement.querySelector('[aria-selected="false"]')]
+      await Promise.all([selected, other].flatMap((button) => button.getAnimations()).map((a) => a.finished))
+      return [selected, other].map((button) => getComputedStyle(button).backgroundColor)
+    })
+    assert.notEqual(styles[0], styles[1])
+    assert.notEqual(styles[0], 'rgba(0, 0, 0, 0)')
+  }
   await floors.click()
   await page.mouse.move(310, 710)
-  await floors.evaluate(async (node) => {
-    const buttons = [...node.parentElement.querySelectorAll('button')]
-    await Promise.all(buttons.flatMap((button) => button.getAnimations()).map((animation) => animation.finished))
+  await tabState(floors, monsterTab, floorPanel, monsterPanel)
+  const floor = floorGroups.find((item) => item.dungeon === dungeon && !item.redirect)
+  await page.getByLabel('楼层提示组').selectOption(floor.key)
+  assert((await page.locator('.floors h3').textContent()).endsWith(floor.key))
+  assert.equal(await page.locator('.floors .notes').textContent(), floor.notes.zhCN)
+  await shot('reference-wiki-floors-click-320', floor.key)
+
+  await floors.focus()
+  await page.keyboard.press('ArrowLeft')
+  await tabState(floors, monsterTab, floorPanel, monsterPanel)
+  const focus = await monsterTab.evaluate((button) => {
+    const style = getComputedStyle(button)
+    return button.matches(':focus-visible') && style.outlineStyle !== 'none'
   })
-  assert.equal(await floors.getAttribute('aria-selected'), 'true')
-  await page.getByLabel('楼层提示组').selectOption('EO51')
-  assert.match(await page.locator('.floors h3').textContent(), /EO51/)
-  assert((await page.locator('.floors .notes').textContent()).trim())
-  await shot('reference-real-floors-320', 'EO51')
+  assert(focus)
+  await page.keyboard.press('Enter')
+  await tabState(monsterTab, floors, monsterPanel, floorPanel)
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Space')
+  await tabState(floors, monsterTab, floorPanel, monsterPanel)
+  assert.equal(await page.locator('.floors .notes').textContent(), floor.notes.zhCN)
+  await shot('reference-wiki-floors-keyboard-320', floor.key)
 
   await page.setViewportSize({ width: 380, height: 280 })
   await page.goto(`${url}/overlay.html`)
@@ -249,20 +286,21 @@ try {
     await page.evaluate(([zone, nameId]) => window.checkTarget(zone, nameId), [territory, id])
     await page.waitForFunction((nameId) => document.querySelector('.name-id')?.textContent === `#${nameId}`, id)
   }
-  await select(1099, longest.nameId)
+  await select(longNoteTerritory, longest.nameId)
   assert.equal(await page.locator('.notes').textContent(), longest.notes.zhCN)
   assert.match(await page.locator('.health').textContent(), /75.0%/)
-  await shot('overlay-real-long-note', longest.nameId)
-  const { territories } = JSON.parse(await readFile(path.join(root, 'catalog.json'), 'utf8'))
+  await shot('overlay-wiki-long-note', longest.nameId)
   await select(territories.find((range) => range.dungeon === noNotes.dungeons[0]).first, noNotes.nameId)
   assert.equal(await page.locator('.notes').count(), 0)
   assert(await page.locator('.facts').isVisible())
-  await shot('overlay-real-record-without-note', noNotes.nameId)
-  await select(1099, 99999999)
+  await shot('overlay-wiki-record-without-note', noNotes.nameId)
+  await select(longNoteTerritory, 99999999)
   assert.equal(await page.locator('.empty').textContent(), '暂无资料')
+  assert.equal(await page.locator('h2').textContent(), '未知资料测试目标')
   assert.equal(await page.locator('.facts').count(), 0)
+  assert.match(await page.locator('.health').textContent(), /75.0%/)
   await shot('overlay-no-matching-record', 99999999)
-  await page.evaluate(() => window.checkTarget(1099, null))
+  await page.evaluate((territory) => window.checkTarget(territory, null), longNoteTerritory)
   await page.locator('#app').waitFor({ state: 'hidden' })
 
   await page.goto(`${url}/settings.html`)
@@ -273,9 +311,13 @@ try {
   assert.deepEqual(errors, [])
   await writeFile(
     path.join(output, 'results.json'),
-    JSON.stringify({ commit, screenshots: shots, browserErrors: errors }, null, 2),
+    JSON.stringify(
+      { sources, longestNoteLength: [...longest.notes.zhCN].length, screenshots: shots, browserErrors: errors },
+      null,
+      2,
+    ),
   )
-  console.log(`Validated ${shots.length} screenshots with the real MonsterDex catalog ${commit}`)
+  console.log(`Validated ${shots.length} screenshots with the pinned Wiki catalog`)
 } finally {
   await browser.close()
   server.close()

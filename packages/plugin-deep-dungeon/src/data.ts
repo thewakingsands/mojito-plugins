@@ -10,9 +10,8 @@ export type Monster = {
   aggro: string
   threat: string
   weakness: Record<'stun' | 'heavy' | 'slow' | 'sleep' | 'bind', Weakness>
-  undead: boolean
+  undead: boolean | null
   notes: Notes
-  sourcePath: string
 }
 export type Floor = { dungeon: Dungeon; key: string; redirect?: string; notes: Notes }
 export type Catalog = {

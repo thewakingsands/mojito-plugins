@@ -108,15 +108,23 @@ test('official packages and checksums contain only the approved plugins', async 
         }
         if (manifest.id === 'ffcafe.deep-dungeon') {
           const read = (name) => execFileSync(cli, ['read', file, name], { encoding: 'utf8' })
-          const catalog = JSON.parse(read('catalog.json'))
-          const source = JSON.parse(read('monsterdex-source.json'))
-          assert.equal(source.commit, gitRevision(path.join(root, 'vendor/monsterdex-data')))
-          assert.equal(source.monsterCount, catalog.monsters.length)
-          assert.equal(catalog.nameColumn, 0)
-          assert.equal(
-            read('licenses/MonsterDex-code-MIT.txt'),
-            await readFile(path.join(root, 'packages/plugin-deep-dungeon/licenses/MonsterDex-code-MIT.txt'), 'utf8'),
+          const license = read('licenses/Wiki-data.md')
+          const sources = JSON.parse(
+            await readFile(path.join(root, 'packages/plugin-deep-dungeon/data/sources.json'), 'utf8'),
           )
+          assert.equal(
+            license.split('\n').filter((line) => line.includes('?oldid=') && line.startsWith('| ')).length,
+            sources.length,
+          )
+          for (const { revision } of sources) assert(license.includes(`?oldid=${revision}) | CC BY-NC-SA 3.0 |`))
+          assert.match(license, /AGPL-3\.0-only/)
+          assert(!files.some(({ path }) => /monsterdex|^data\/|BNpcName\.csv|\.xml$/i.test(path)))
+          const bundle = files
+            .filter(({ path }) => /^assets\/.*\.js$/.test(path))
+            .map(({ path }) => read(path))
+            .join('\n')
+          assert.match(bundle, /正统阿帕斯/)
+          assert.doesNotMatch(bundle, /monsterdex|necrose knight|Orthos succubus/i)
         }
         if (manifest.id === 'ffcafe.matcha') assert(!files.some(({ path }) => path === 'SOURCE.json'))
       }

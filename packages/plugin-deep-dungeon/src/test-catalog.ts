@@ -23,7 +23,6 @@ const catalog: Catalog = {
       weakness,
       undead: false,
       notes: { zhCN: '测试备注。', en: 'Synthetic training note.\nRead the whole passage.' },
-      sourcePath: 'synthetic/long',
     },
     {
       nameId: 910002,
@@ -34,7 +33,6 @@ const catalog: Catalog = {
       weakness,
       undead: false,
       notes: {},
-      sourcePath: 'synthetic/empty',
     },
     {
       nameId: 910003,
@@ -45,7 +43,6 @@ const catalog: Catalog = {
       weakness: { ...weakness, stun: 'unknown' },
       undead: true,
       notes: { en: 'Synthetic English fallback.\n<em>This stays plain text.</em>' },
-      sourcePath: 'synthetic/fallback',
     },
     {
       nameId: 910004,
@@ -56,7 +53,6 @@ const catalog: Catalog = {
       weakness,
       undead: false,
       notes: { zhCN: '另一迷宫的合成资料。' },
-      sourcePath: 'synthetic/other',
     },
   ],
   floors: [
