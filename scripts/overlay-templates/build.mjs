@@ -62,6 +62,12 @@ const sources = {
       run('npx', ['--no-install', 'vite', 'build'], work, { VITE_BASE_URL: '/plugin/' })
       await rm(path.join(work, 'dist/devbg'), { recursive: true, force: true })
       await rm(path.join(work, 'dist/fonts'), { recursive: true, force: true })
+      const entry = path.join(work, 'dist/index.html')
+      const html = await readFile(entry, 'utf8')
+      await writeFile(
+        entry,
+        html.replace(/^ +<link\b[^>]*href="(?:\/fonts\/[^"]+|https:\/\/[gm]f-static\.xivcdn\.com)"[^>]*>\r?\n/gm, ''),
+      )
     },
   },
   mopimopi2: {
