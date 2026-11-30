@@ -180,10 +180,16 @@ const sources = {
     jobIconPages: ['index.html'],
     client: true,
     repository: 'https://github.com/ffcafe-overlays/ffxiv-glass-overlay.git',
-    revision: 'ae2114f94a0c7a9385fcc494d425a577a9d99bdb',
+    revision: '8a4e0edc15a7555a84d530591486dca997ea8f66',
     output: 'build',
     async build(work) {
       await cp(path.join(work, 'node_modules/@fontsource/inter/LICENSE'), path.join(work, 'build/Inter-LICENSE'))
+      await mkdir(path.join(work, 'build/sounds'), { recursive: true })
+      await cp(new URL('./sounds/glass-alert.wav', import.meta.url), path.join(work, 'build/sounds/glass-alert.wav'))
+      await writeFile(
+        path.join(work, 'build/sounds/SOURCE.txt'),
+        'glass-alert.wav: original synthesized tone by Mojito.\n',
+      )
     },
     lock: 'glass-package-lock.json',
     command: ['npm', 'run', 'build'],
