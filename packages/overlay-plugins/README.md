@@ -6,7 +6,7 @@ Build the SDK and this workspace to produce one runtime tree per OverlayPlugin t
 `kagerou`, `skyline`, `faceroll`, `horizoverlay`, `cmskin`, `mopimopi1`, `ikegami`, `ember`,
 `amethyst`, `klondike` and `glass`. The build fetches the fixed upstream commits into its own temporary directory.
 
-Ember requires Mojito plugin API 2.3.0. The other plugins require API 2.0.0.
+Ember and Glass require Mojito Plugin API 2.4.0. The other plugins require API 2.0.0.
 All require the `ffcafe.combat-statistics/overlay` service v1. Install
 and enable combat statistics, then enable the overlay plugin. Restore a stopped provider and re-enable the
 consumer to reconnect.
@@ -19,6 +19,11 @@ Ember uses structured game observations for the party list, skill and status tim
 CMSkin, Ember, Faceroll, Glass, Horizoverlay, Ikegami (legacy icon style), Kagerou and MopiMopi1
 read game job icons through `getGameIcon` using the ClassJob row number. A missing image shows the job
 abbreviation. Ember also supports action and status icons.
+
+Glass uses structured actions for cooldowns and combat statistics for death and encounter alerts.
+Reopening Glass restores cooldowns that have time remaining. For sound alerts, enter the packaged path
+`sounds/glass-alert.wav` in Glass Settings. Speech uses the voice configured in Mojito.
+
 Template builds retain WOFF2 wherever available and copy only the font weights used by the pages.
 
 Horizoverlay includes base combat classes in the default combatant list. Enable its jobless setting to show rows with no recognized job.

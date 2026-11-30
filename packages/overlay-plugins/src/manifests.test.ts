@@ -11,9 +11,14 @@ const plugins = readdirSync(directory)
   }))
 it.each(plugins)('$name declares a valid consumer of the statistics service', ({ source }) => {
   const plugin = manifest(source)
-  expect(plugin.apiVersion).toBe(plugin.id === 'ffcafe.overlay-ember' ? '^2.6.0' : '^2.0.0')
+  const apiVersions: Record<string, string> = {
+    'ffcafe.overlay-ember': '^2.6.0',
+    'ffcafe.overlay-glass': '^2.4.0',
+  }
+  expect(plugin.apiVersion).toBe(apiVersions[plugin.id] ?? '^2.0.0')
   expect(plugin.capabilities).toContain('identity.read')
-  expect(plugin.capabilities.includes('tts.say')).toBe(plugin.id === 'ffcafe.overlay-ember')
+  expect(plugin.capabilities.includes('tts.say')).toBe(Object.hasOwn(apiVersions, plugin.id))
+  expect(plugin.capabilities.includes('audio.play')).toBe(plugin.id === 'ffcafe.overlay-glass')
   expect(plugin.services?.consumes).toEqual([
     { name: 'ffcafe.combat-statistics/overlay', versionRange: '^1.0.0', optional: false },
   ])
