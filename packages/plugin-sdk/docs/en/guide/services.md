@@ -268,11 +268,11 @@ The plugin details also have a "依赖" (Dependencies) section that lists the pr
 
 ## Using services during development
 
-Development instances running in the developer tools discover and use services just like installed plugins. The provider can be an installed plugin or a development instance under any development profile name. In the other direction, installed plugins can also use services provided by development instances. So when you develop a consumer, you don't need to register the provider as a development instance as long as it's installed and enabled.
+Development instances running in the developer tools discover and use services just like installed plugins. The provider can be an installed plugin or a development instance under any development profile name. So when you develop a consumer, you don't need to register the provider as a development instance as long as it's installed and enabled.
 
 You start development instances manually, and LookingGrass doesn't arrange the order for you. If the provider is a development instance too, start the provider first, then the consumer. If a required service of the consumer isn't running yet, the consumer fails to start with the error code `unavailable`.
 
-When you enable an installed plugin, LookingGrass checks its dependencies against installed plugins only. A service provided by a development instance can't stand in for a plugin that an installed plugin depends on.
+It doesn't work the other way round: installed plugins can only use services provided by installed plugins, and don't see services provided by development instances. When a plugin is installed, LookingGrass tells the user that consumers will be able to use every permission the provider was granted, through its services; development instances skip that step, so LookingGrass doesn't let installed plugins borrow a development instance's permissions. If you're developing a provider, register the plugins that use it as development instances too.
 
 ## Common problems
 
