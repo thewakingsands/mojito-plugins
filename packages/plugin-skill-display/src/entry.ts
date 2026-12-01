@@ -1,4 +1,4 @@
-import type { Disposer, GameIcon, PluginContext, SessionSnapshot, Subscription, Value } from '@ffcafe/mojito-plugin-sdk'
+import type { Disposer, PluginContext, SessionSnapshot, Subscription } from '@ffcafe/mojito-plugin-sdk'
 import type { Action, ActionInfo, DisplayState, Settings } from './state.js'
 
 const defaults: Settings = { seconds: 10, scale: 100, newest: 'right' }
@@ -24,7 +24,6 @@ export async function activate(ctx: PluginContext) {
   let actions: Action[] = []
   const seen = new Set<string>()
   const infos = new Map<number, Promise<ActionInfo>>()
-  const icons = new Map<number, Promise<GameIcon | null>>()
   const disposers: Disposer[] = []
   let dataVersion: string | null = null
   let version: Promise<string | null> = Promise.resolve(null)
@@ -35,7 +34,6 @@ export async function activate(ctx: PluginContext) {
     actions = []
     seen.clear()
     infos.clear()
-    icons.clear()
     resourceKey = String(++epoch)
   }
   function expire() {
@@ -249,28 +247,6 @@ export async function activate(ctx: PluginContext) {
         await save
         return next
       }
-      if (input.type === 'icon' && typeof input.id === 'number' && Number.isSafeInteger(input.id) && input.id > 0) {
-        const current = epoch
-        const action = await info(input.id)
-        if (stopped || current !== epoch || !action.icon) return null
-        let request = icons.get(action.icon)
-        if (!request) {
-          const id = action.icon
-          request = ctx.data
-            .icon(id)
-            .then((value) => {
-              if (!value && current === epoch) icons.delete(id)
-              return value
-            })
-            .catch((error) => {
-              if (current === epoch) icons.delete(id)
-              throw error
-            })
-          icons.set(id, request)
-        }
-        const icon = await request
-        return !stopped && current === epoch ? (icon as unknown as Value) : null
-      }
       throw new Error('Invalid command')
     }),
   )
@@ -308,7 +284,6 @@ export async function activate(ctx: PluginContext) {
         if (stopped || current !== epoch || value === dataVersion) return
         dataVersion = value
         infos.clear()
-        icons.clear()
         resourceKey = `${++epoch}:${value}:${session?.dataLanguage}`
         version = Promise.resolve(value)
         actions = actions.map((action) => ({ ...action, name: String(action.id), gcd: false, icon: null }))

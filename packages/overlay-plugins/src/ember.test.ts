@@ -2,12 +2,10 @@ import type { PluginContext } from '@ffcafe/mojito-plugin-sdk'
 import { afterEach, expect, it, vi } from 'vitest'
 import { registerCombatants } from './combatants.js'
 import { activate } from './ember.js'
-import { registerGameIcons } from './icons.js'
 import { registerSay } from './say.js'
 import { activateOverlay } from './worker.js'
 
 vi.mock('./combatants.js', () => ({ registerCombatants: vi.fn() }))
-vi.mock('./icons.js', () => ({ registerGameIcons: vi.fn() }))
 vi.mock('./say.js', () => ({ registerSay: vi.fn() }))
 vi.mock('./worker.js', () => ({ activateOverlay: vi.fn() }))
 afterEach(() => vi.resetAllMocks())
@@ -17,9 +15,7 @@ it.each([false, true])(
     const ctx = {} as PluginContext
     const query = vi.fn(),
       speech = vi.fn(),
-      icons = vi.fn(),
       overlay = vi.fn()
-    vi.mocked(registerGameIcons).mockResolvedValue(icons)
     vi.mocked(registerCombatants).mockResolvedValue(query)
     vi.mocked(registerSay).mockResolvedValue(speech)
     vi.mocked(activateOverlay).mockImplementation(async () => {
@@ -32,7 +28,6 @@ it.each([false, true])(
     else await (await activate(ctx))()
     expect(query).toHaveBeenCalledOnce()
     expect(speech).toHaveBeenCalledOnce()
-    expect(icons).toHaveBeenCalledOnce()
     expect(overlay).toHaveBeenCalledTimes(failure ? 0 : 1)
   },
 )

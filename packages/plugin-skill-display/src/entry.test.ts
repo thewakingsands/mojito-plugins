@@ -63,7 +63,6 @@ async function harness() {
         ],
       })),
   )
-  const icon = vi.fn(async () => ({ data: new Uint8Array([1]), mime: 'image/png', width: 1, height: 1 }))
   const config = { get: vi.fn(async () => null), set: vi.fn(async () => {}) }
   const views = {
     set: vi.fn((_channel: string, value: DisplayState) => {
@@ -93,7 +92,6 @@ async function harness() {
       version: vi.fn(async () => 'synthetic-v1'),
       rows,
       name: async (_kind: string, id: number) => String(id),
-      icon,
     },
     config,
     views,
@@ -108,7 +106,6 @@ async function harness() {
     config,
     views,
     rows,
-    icon,
     subscriptions,
     dispose,
     state: () => state,
@@ -189,14 +186,11 @@ it('clears identity and clock boundaries, ignores stale metadata and late resour
   expect(h.state().actions).toEqual([])
   await h.dispose()
 })
-it('coalesces icons, accepts off-history IDs, and preserves normal placeholders', async () => {
+it('reads the icon ID of an action, and leaves the page to load the icon', async () => {
   const h = await harness()
-  const [a, b] = await Promise.all([h.command({ type: 'icon', id: 20 }), h.command({ type: 'icon', id: 21 })])
-  expect(a).toEqual(b)
-  expect(h.icon).toHaveBeenCalledTimes(1)
-  await h.send([h.event(1, { actionId: 999 })])
-  expect(h.state().actions[0]).toMatchObject({ id: 999, name: '999', gcd: false, icon: null })
-  await expect(h.command({ type: 'icon', id: 0 })).rejects.toThrow('Invalid command')
+  await h.send([h.event(1, { actionId: 20 })])
+  expect(h.state().actions[0]).toMatchObject({ id: 20, name: '20', gcd: true, icon: 10 })
+  await expect(h.command({ type: 'icon', id: 20 })).rejects.toThrow('Invalid command')
   await h.dispose()
 })
 it('reads on after the host ends the events, publishes calibration only once a second, and cleans up', async () => {
@@ -241,11 +235,8 @@ it('keeps saved settings on write failure', async () => {
   await h.dispose()
 })
 
-it('reloads resources when the data version changes and retries a failed icon', async () => {
+it('reloads resources when the data version changes', async () => {
   const h = await harness()
-  h.icon.mockRejectedValueOnce(new Error('unavailable'))
-  await expect(h.command({ type: 'icon', id: 20 })).rejects.toThrow('unavailable')
-  expect(await h.command({ type: 'icon', id: 20 })).not.toBeNull()
   await h.send([h.event(1)])
   const resource = h.state().resources
   vi.mocked(h.ctx.data.version).mockResolvedValue('synthetic-v2')

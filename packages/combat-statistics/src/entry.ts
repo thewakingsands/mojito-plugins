@@ -21,7 +21,6 @@ import { dutyName } from './duty.js'
 import { type ChangedEncounter, Encounters } from './encounters.js'
 import { GameDataCache } from './game-cache.js'
 import { Identities, isCharacterEntity, value } from './identity.js'
-import { jobIcon } from './jobs.js'
 import { CombatLog, PAGE_SIZE, type VisitEntry } from './log/index.js'
 import { type ReplayObservers, replay } from './log/replay.js'
 import { type Summary, settings, sourceKey } from './model.js'
@@ -122,7 +121,6 @@ export async function activate(ctx: PluginContext) {
     retryTimer: ReturnType<typeof setInterval> | null = null
   const gameCache = new GameDataCache(ctx.storage, ctx.data, ctx.log, {
     rowIds: ctx.limits.values['data.rowIds'] ?? Number.POSITIVE_INFINITY,
-    fileBytes: ctx.limits.values['storage.fileBytes'] ?? 3 * 1024 * 1024,
   })
   /** The duty name of each territory, null for one without a duty */
   const dutyNames = new Map<number, string | null>()
@@ -633,19 +631,6 @@ export async function activate(ctx: PluginContext) {
       }
     }
     return result
-  }
-  /**
-   * Reads an icon for the page; an icon that cannot be read is not asked for again. While no game data is open an
-   * icon the cache lacks fails instead, so the page asks again once it is.
-   */
-  async function icon(key: string) {
-    if (ctx.capabilities.get()['data.read']?.state !== 'available') return null
-    const job = /^job:(\d+)$/.exec(key)
-    const skill = skillId(key)
-    let id: number | null = null
-    if (job) id = jobIcon(Number(job[1]))
-    else if (skill) id = await gameCache.iconId(`${skill.kind}:${skill.id}`)
-    return id === null ? null : gameCache.icon(id)
   }
   /** The names and columns of a review; incomplete when some of the game data could not be read. */
   async function gameData(actionIds: number[], statusIds: number[]) {
@@ -1426,8 +1411,6 @@ export async function activate(ctx: PluginContext) {
       if (!input || typeof input !== 'object' || Array.isArray(input) || input instanceof Uint8Array)
         throw new Error('无效命令')
       const request = input as Record<string, Value>
-      // Icons only read game data, so they do not wait behind the statistics.
-      if (request.kind === 'icon' && typeof request.key === 'string') return icon(request.key)
       // The review reads the log only, so it does not wait behind the statistics either.
       if (request.kind === 'replay' && typeof request.visitId === 'string' && typeof request.fightId === 'string')
         return replayData(request.visitId, request.fightId) as unknown as Promise<Value>

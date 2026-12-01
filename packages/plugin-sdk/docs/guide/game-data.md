@@ -1,6 +1,6 @@
 # 游戏数据
 
-事件和游戏状态中，技能、状态、区域都以数字 ID 表示。例如，`actionEffect` 事件只告诉你技能的 ID 是 `7`，要显示技能的名称或者图标，就需要查阅游戏自己的数据。本章介绍怎样通过 `context.data` 读取游戏的名称、表格、图标、贴图和地图。
+事件和游戏状态中，技能、状态、区域都以数字 ID 表示。例如，`actionEffect` 事件只告诉你技能的 ID 是 `7`，要显示技能的名称或者图标，就需要查阅游戏自己的数据。本章介绍怎样通过 `context.data` 读取游戏的名称和表格，以及怎样在页面中显示游戏的图标、贴图和地图。
 
 使用 `context.data` 需要声明 `data.read` 权限。
 
@@ -113,78 +113,40 @@ const [id, territoryType] = row?.subrows[0]?.cells ?? []
 
 目前只有 `Map` 表格支持按列名读取，因为透镜草只识别了它的列布局。读取其他表格时，请省略 `columns`。
 
-## 图标
+## 图片
 
-技能和状态的图标可以通过 `data.icon(id)` 读取。它返回一个对象：
+图标、贴图和地图都是图片。页面可以直接用透镜草提供的地址显示它们，不需要经过后台：
 
-| 字段 | 内容 |
+```html
+<img src="/client/icon/job/21" alt="">
+```
+
+使用这些地址需要 `data.read` 权限。地址有以下几种：
+
+| 地址 | 内容 |
 | --- | --- |
-| `mime` | 总是 `image/png`。 |
-| `width`、`height` | 图标的宽度和高度。 |
-| `data` | PNG 图片的字节，类型为 `Uint8Array`。 |
+| `/client/icon/<图标 ID>` | 图标 ID 对应的图标，例如 `/client/icon/62121`。图标有高清版本时，返回高清版本。 |
+| `/client/icon/job/<行 ID>` | ClassJob 表格中这一行的职业图标，例如 `/client/icon/job/21`。 |
+| `/client/icon/action/<行 ID>` | Action 表格中这一行的技能图标。 |
+| `/client/icon/status/<行 ID>` | Status 表格中这一行的状态图标。 |
+| `/client/image/<路径>` | 游戏中的任意一个贴图文件（`.tex`），例如 `/client/image/ui/icon/060000/060561.tex`。 |
+| `/client/map/<地图 ID>` | 一张区域地图，例如 `/client/map/s1d1/00`。 |
 
-图标不存在时，`data.icon` 返回 `null`。
+这些地址都以 `/` 开头，所以插件的页面、悬浮窗、兼容 OverlayPlugin 的悬浮窗，以及在 OBS 中打开的悬浮窗，都可以使用同样的写法。从网上加载的页面不能使用它们。这些地址只能作为图片使用，例如 `<img>` 的 `src` 或 CSS 的 `background-image`，不能用 `fetch` 读取。
 
-图标是二进制数据，体积也不小，请不要把它放进经常发布的状态中。更好的做法是在页面需要显示某个图标时，再由后台读取并返回。后台注册一个命令：
-
-```ts
-import type { PluginContext } from '@ffcafe/mojito-plugin-sdk'
-import { pluginError } from '@ffcafe/mojito-plugin-sdk/errors'
-
-export async function activate(context: PluginContext) {
-  await context.views.onCommand('icon', async (value) => {
-    if (typeof value !== 'number') throw pluginError('invalid_argument', '图标 ID 需要是数字')
-    const icon = await context.data.icon(value)
-    return icon ? { ...icon } : null
-  })
-}
-```
-
-页面收到 PNG 的字节以后，用它创建一个 Blob URL，交给 `<img>` 显示：
+透镜草会把贴图转换为 PNG 返回。如果图片不存在、游戏数据还没有打开，或者插件没有 `data.read` 权限，图片就会加载失败。你可以在 `error` 事件中换成其他内容，例如技能的名称：
 
 ```ts
-import type { GameIcon } from '@ffcafe/mojito-plugin-sdk'
-import { connectView } from '@ffcafe/mojito-plugin-sdk/view'
-
-const view = await connectView()
-const image = document.querySelector('img')!
-
-async function showIcon(id: number) {
-  const icon = (await view.command('icon', id)) as GameIcon | null
-  // 释放上一个图标占用的内存
-  if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src)
-  if (icon) image.src = URL.createObjectURL(new Blob([icon.data.slice()], { type: icon.mime }))
-  else image.removeAttribute('src')
-}
+const image = document.createElement('img')
+image.src = `/client/icon/action/${actionId}`
+image.addEventListener('error', () => image.replaceWith(actionName))
 ```
 
-Blob URL 在释放之前会一直占用内存，所以更换图标时，请用 `URL.revokeObjectURL` 释放之前的 URL。页面关闭时，浏览器会自动释放它们。
+在 React 等框架中，同样可以在 `onError` 中切换为其他内容。
 
-## 贴图和地图
+### 显示地图
 
-除了图标，插件还可以显示游戏中的贴图和地图。这两种数据都比较大，所以透镜草返回一个 URL，页面可以直接把它用作 `<img>` 的 `src`，插件不需要处理图片的字节。
-
-### 贴图
-
-`data.image(path)` 读取游戏中的一个贴图文件（`.tex`），把它转换为 PNG，并返回一个 URL。文件不存在时，返回 `null`。
-
-例如，图标在游戏中也是贴图，保存在 `ui/icon` 目录下。很多图标还有一个文件名以 `_hr1` 结尾的高清版本，可以先尝试读取它：
-
-```ts
-export async function iconImage(context: PluginContext, iconId: number) {
-  const group = String(Math.floor(iconId / 1000) * 1000).padStart(6, '0')
-  const name = `ui/icon/${group}/${String(iconId).padStart(6, '0')}`
-  return (await context.data.image(`${name}_hr1.tex`)) ?? context.data.image(`${name}.tex`)
-}
-```
-
-与 `data.icon` 相比，`data.image` 不需要把图片的字节传给页面，适合一次显示很多图片的场景。
-
-### 地图
-
-`data.map(id)` 返回一张区域地图的 URL。这里的 `id` 是 Map 表格中 `Id` 列的值，例如 `s1d1/00`，它与 Map 表格的行 ID 是两个不同的值。地图不存在时，返回 `null`。
-
-游戏状态中的 `zone.mapId` 是 Map 表格的行 ID（详见[读取会话与游戏状态](./game-state.md)），所以显示地图需要两步：先按行 ID 读取 `Id` 列，再用它读取地图。下面的后台把这两步放进一个命令中：
+地图地址中的地图 ID 是 Map 表格中 `Id` 列的值，例如 `s1d1/00`，它与 Map 表格的行 ID 是两个不同的值。游戏状态中的 `zone.mapId` 是 Map 表格的行 ID（详见[读取会话与游戏状态](./game-state.md)），所以页面需要先请后台按行 ID 读出 `Id` 列。后台注册一个命令：
 
 ```ts
 import type { PluginContext } from '@ffcafe/mojito-plugin-sdk'
@@ -196,30 +158,20 @@ export async function activate(context: PluginContext) {
     // 读取 Map 表格中这一行的 Id 列，例如 "s1d1/00"
     const [row] = await context.data.rows('Map', [value], 'none', { columns: ['Id'] })
     const id = row?.subrows[0]?.cells[0]
-    if (id?.type !== 'string' || id.value === '') return null
-    return context.data.map(id.value)
+    return id?.type === 'string' && id.value !== '' ? id.value : null
   })
 }
 ```
 
-页面拿到 URL 以后，直接交给 `<img>`：
+页面拿到地图 ID 以后，拼出地址：
 
 ```ts
 async function showMap(mapId: number) {
-  const url = await view.command('map', mapId)
-  if (typeof url === 'string') image.src = url
+  const id = await view.command('map', mapId)
+  if (typeof id === 'string') image.src = `/client/map/${id}`
   else image.removeAttribute('src')
 }
 ```
-
-### URL 的有效期
-
-`data.image` 和 `data.map` 返回的 URL 有两个限制：
-
-- 它们只在这次激活中有效。插件重新启动以后，需要重新获取。
-- 它们只在游戏数据没有变化时有效。用户更换了游戏数据以后，旧的 URL 就无法再加载，需要重新获取。
-
-所以，请不要把这些 URL 保存到配置或存储中。另外，它们只能作为图片使用，例如 `<img>` 的 `src`，不能用 `fetch` 读取。
 
 ## 原始资源
 
@@ -263,13 +215,12 @@ export async function loadNames(context: PluginContext, build: () => Promise<Jso
 
 - **在游戏数据不可用时让插件出错。** `context.data` 的方法可能以 `unavailable` 失败。请把这种情况显示为“名称不可用”这类状态，让插件的其他功能继续工作。
 - **读取不区分语言的表格时写了具体的语言。** TerritoryType、Map、World 这类表格请使用 `none`。
-- **把图标放进经常发布的状态中。** 请在页面需要时，通过命令返回图标。
-- **保存 `data.image` 和 `data.map` 返回的 URL。** 这些 URL 只在这次激活中、并且在游戏数据没有变化时有效。
+- **在后台读取图片，再传给页面。** 页面直接使用 `/client/` 开头的地址即可。
 - **假设表格的列永远在同一个位置。** 游戏更新可能改变列的位置，请检查单元格的类型和值。
 
 ## 小结
 
 - `context.data` 从用户的游戏客户端中读取数据，需要 `data.read` 权限。没有游戏数据时，调用以 `unavailable` 失败。
 - `data.name` 读取名称，`data.rows` 和 `data.rowIds` 读取表格，语言通常使用会话的 `dataLanguage`。
-- `data.icon` 返回 PNG 的字节，页面用 Blob URL 显示；`data.image` 和 `data.map` 返回可以直接显示的 URL。
+- 页面通过 `/client/icon/…`、`/client/image/…` 和 `/client/map/…` 直接显示图标、贴图和地图。
 - `data.resource` 读取原始文件，`data.version` 返回游戏版本，用于判断缓存是否过时。

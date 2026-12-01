@@ -92,7 +92,6 @@ async function setup(
   let eventsComplete = true
   let playerFails = false
   let now = 1000
-  const icons: number[] = []
   // While set, every game data request fails as it does when the host has no game data open.
   let dataClosed = false
   const open = () => {
@@ -201,7 +200,7 @@ async function setup(
         open()
         return kind === 'action' ? '技能' : kind === 'status' ? '状态' : '海雾村'
       },
-      // Action 10 has icon 405; every other row has none. Territory 1001 holds the duty 77. Status 49 is a buff.
+      // Territory 1001 holds the duty 77. Status 49 is a buff.
       rows: async (sheet: string, ids: number[], language: string) => {
         open()
         return ids.map((rowId) => {
@@ -210,7 +209,6 @@ async function setup(
           const cells: unknown[] = [
             { type: 'string', value: sheet },
             { type: 'number', value: 0 },
-            { type: 'number', value: sheet === 'Action' && rowId === 10 ? 405 : 0 },
           ]
           if (sheet === 'TerritoryType' && rowId === 1001) cells[10] = { type: 'number', value: 77 }
           if (sheet === 'Status' && rowId === 49) cells[6] = { type: 'number', value: 1 }
@@ -224,12 +222,6 @@ async function setup(
       version: async () => {
         open()
         return '2026.10.06.0000.0000'
-      },
-      icon: async (id: number) => {
-        open()
-        icons.push(id)
-        if (id === 62125) return null
-        return { mime: 'image/png', width: 1, height: 1, data: Uint8Array.of(id % 256) }
       },
     },
     game: {
@@ -377,7 +369,6 @@ async function setup(
     dispose,
     serviceRequest,
     snapshots,
-    icons,
     files,
     reads,
     debugs,
@@ -1061,21 +1052,6 @@ it('pauses when the status data of the combat model is for another opcode versio
   expect(h.selections.filter((selection) => selection.includes('actionEffect'))).toEqual([])
   await h.dispose()
 })
-it('reads job icons and the icons of Action and Status rows once each', async () => {
-  const h = await setup()
-  const icon = (key: string) => h.commands.get('statistics')!({ kind: 'icon', key })
-  expect(await icon('job:24')).toMatchObject({ mime: 'image/png', data: Uint8Array.of(62124 % 256) })
-  expect(await icon('job:24')).toMatchObject({ mime: 'image/png' })
-  expect(await icon('action:10')).toMatchObject({ data: Uint8Array.of(405 % 256) })
-  // A skill of the limit break row has the icon of its action
-  expect(await icon('action:10@source:1:1')).toMatchObject({ data: Uint8Array.of(405 % 256) })
-  expect(await icon('status:7')).toBeNull()
-  expect(await icon('job:25')).toBeNull()
-  expect(await icon('job:25')).toBeNull()
-  expect(await icon('unknown')).toBeNull()
-  expect(h.icons).toEqual([62124, 405, 62125])
-  await h.dispose()
-})
 it('does not pause while no game is connected', async () => {
   const h = await setup(false, false, ['overTimeTick'])
   expect(h.paused()).toBe(true)
@@ -1662,36 +1638,6 @@ it('names the review at once when a session gains its data language', async () =
   })
   await h.refreshSession('cn')
   expect(reviewNames(await replay())).toMatchObject({ actions: ['技能'], statuses: [{ category: 'buff' }] })
-  await h.dispose()
-})
-
-it('shows the icons and names an earlier activation read while no game data is open', async () => {
-  const first = await setup()
-  const icon = (h: typeof first, key: string) => h.commands.get('statistics')!({ kind: 'icon', key })
-  expect(await icon(first, 'action:10')).toMatchObject({ data: Uint8Array.of(405 % 256) })
-  await first.dispose()
-  expect([...first.files.keys()].filter((name) => name.startsWith('game-data/')).sort()).toEqual([
-    'game-data/icons.bin',
-    'game-data/index.json',
-  ])
-  const second = await setup(false, false, [], 'unavailable', first.files)
-  second.setDataClosed(true)
-  await second.refreshSession(null)
-  expect(await icon(second, 'action:10')).toMatchObject({ data: Uint8Array.of(405 % 256) })
-  expect(second.icons).toEqual([])
-  await second.dispose()
-})
-
-it('fails an icon request while no game data is open, and reads the icon once it is', async () => {
-  const h = await setup()
-  const icon = (key: string) => h.commands.get('statistics')!({ kind: 'icon', key })
-  h.setDataClosed(true)
-  await expect(icon('action:10')).rejects.toMatchObject({ code: 'unavailable' })
-  await h.refreshSession(null)
-  await expect(icon('action:10')).rejects.toThrow()
-  h.setDataClosed(false)
-  await h.refreshSession('cn')
-  expect(await icon('action:10')).toMatchObject({ data: Uint8Array.of(405 % 256) })
   await h.dispose()
 })
 

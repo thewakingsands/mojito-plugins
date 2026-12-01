@@ -192,18 +192,9 @@ export interface DataRow {
   rowId: number
   subrows: { subrowId: number | null; cells: Cell[] }[]
 }
-export interface GameIcon {
-  mime: 'image/png'
-  width: number
-  height: number
-  data: Uint8Array
-}
 export interface DataService {
   rowIds(sheet: string, language: string, options?: SubscribeOptions): Promise<number[]>
   resource(path: string, options?: SubscribeOptions): Promise<Uint8Array | null>
-  image(path: string, options?: SubscribeOptions): Promise<string | null>
-  map(id: string, options?: SubscribeOptions): Promise<string | null>
-  icon(id: number, options?: SubscribeOptions): Promise<GameIcon | null>
   name(
     kind: 'action' | 'status' | 'placeName' | 'territoryType' | 'map',
     id: number,

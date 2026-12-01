@@ -1,6 +1,6 @@
 # Game data
 
-In events and game state, actions, statuses and zones are represented by numeric IDs. For example, an `actionEffect` event only tells you that the action's ID is `7`, and to show the action's name or icon you need to look in the game's own data. This chapter covers how to read the game's names, sheets, icons, textures and maps through `context.data`.
+In events and game state, actions, statuses and zones are represented by numeric IDs. For example, an `actionEffect` event only tells you that the action's ID is `7`, and to show the action's name or icon you need to look in the game's own data. This chapter covers how to read the game's names and sheets through `context.data`, and how to show the game's icons, textures and maps in a page.
 
 Using `context.data` requires declaring the `data.read` permission.
 
@@ -113,78 +113,40 @@ const [id, territoryType] = row?.subrows[0]?.cells ?? []
 
 Currently only the `Map` sheet supports reading by column name, because LookingGrass has only recognized its column layout. When reading other sheets, omit `columns`.
 
-## Icons
+## Images
 
-Icons of actions and statuses can be read with `data.icon(id)`. It returns an object:
+Icons, textures and maps are all images. A page can show them directly through addresses that LookingGrass provides, without going through the background:
 
-| Field | Content |
+```html
+<img src="/client/icon/job/21" alt="">
+```
+
+Using these addresses requires the `data.read` permission. The addresses are:
+
+| Address | Content |
 | --- | --- |
-| `mime` | Always `image/png`. |
-| `width`, `height` | The width and height of the icon. |
-| `data` | The bytes of the PNG image, as a `Uint8Array`. |
+| `/client/icon/<icon ID>` | The icon with this icon ID, for example `/client/icon/62121`. When the icon has a high-resolution version, that version is returned. |
+| `/client/icon/job/<row ID>` | The job icon of this row of the ClassJob sheet, for example `/client/icon/job/21`. |
+| `/client/icon/action/<row ID>` | The action icon of this row of the Action sheet. |
+| `/client/icon/status/<row ID>` | The status icon of this row of the Status sheet. |
+| `/client/image/<path>` | Any texture file (`.tex`) in the game, for example `/client/image/ui/icon/060000/060561.tex`. |
+| `/client/map/<map ID>` | A zone map, for example `/client/map/s1d1/00`. |
 
-When the icon doesn't exist, `data.icon` returns `null`.
+All of these addresses start with `/`, so plugin pages, overlays, OverlayPlugin-compatible overlays and overlays opened in OBS can all use them the same way. Pages loaded from the web can't use them. These addresses can only be used as images, for example as the `src` of an `<img>` or in a CSS `background-image`; they can't be read with `fetch`.
 
-Icons are binary data and not small, so don't put them in state that you publish often. A better approach is to let the background read and return an icon only when a page needs to show it. The background registers a command:
-
-```ts
-import type { PluginContext } from '@ffcafe/mojito-plugin-sdk'
-import { pluginError } from '@ffcafe/mojito-plugin-sdk/errors'
-
-export async function activate(context: PluginContext) {
-  await context.views.onCommand('icon', async (value) => {
-    if (typeof value !== 'number') throw pluginError('invalid_argument', 'The icon ID must be a number')
-    const icon = await context.data.icon(value)
-    return icon ? { ...icon } : null
-  })
-}
-```
-
-After the page receives the PNG bytes, it creates a Blob URL from them and hands it to an `<img>` to display:
+LookingGrass converts textures to PNG. If the image doesn't exist, the game data isn't open yet, or the plugin doesn't have the `data.read` permission, the image fails to load. You can replace it with something else in the `error` event, for example the action's name:
 
 ```ts
-import type { GameIcon } from '@ffcafe/mojito-plugin-sdk'
-import { connectView } from '@ffcafe/mojito-plugin-sdk/view'
-
-const view = await connectView()
-const image = document.querySelector('img')!
-
-async function showIcon(id: number) {
-  const icon = (await view.command('icon', id)) as GameIcon | null
-  // Release the memory held by the previous icon
-  if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src)
-  if (icon) image.src = URL.createObjectURL(new Blob([icon.data.slice()], { type: icon.mime }))
-  else image.removeAttribute('src')
-}
+const image = document.createElement('img')
+image.src = `/client/icon/action/${actionId}`
+image.addEventListener('error', () => image.replaceWith(actionName))
 ```
 
-A Blob URL holds memory until it is released, so when you change icons, release the previous URL with `URL.revokeObjectURL`. When the page closes, the browser releases them automatically.
+In frameworks such as React, you can switch to other content in `onError` in the same way.
 
-## Textures and maps
+### Showing a map
 
-Besides icons, a plugin can also show textures and maps from the game. Both kinds of data are fairly large, so LookingGrass returns a URL that a page can use directly as the `src` of an `<img>`, and the plugin doesn't need to handle the image bytes.
-
-### Textures
-
-`data.image(path)` reads a texture file (`.tex`) from the game, converts it to PNG, and returns a URL. If the file doesn't exist, it returns `null`.
-
-For example, icons in the game are also textures, stored under the `ui/icon` directory. Many icons also have a high-resolution version whose file name ends with `_hr1`, which you can try to read first:
-
-```ts
-export async function iconImage(context: PluginContext, iconId: number) {
-  const group = String(Math.floor(iconId / 1000) * 1000).padStart(6, '0')
-  const name = `ui/icon/${group}/${String(iconId).padStart(6, '0')}`
-  return (await context.data.image(`${name}_hr1.tex`)) ?? context.data.image(`${name}.tex`)
-}
-```
-
-Compared with `data.icon`, `data.image` doesn't need to pass image bytes to the page, which suits showing many images at once.
-
-### Maps
-
-`data.map(id)` returns the URL of a zone map. The `id` here is the value of the `Id` column in the Map sheet, such as `s1d1/00`, which is a different value from the row ID of the Map sheet. When the map doesn't exist, it returns `null`.
-
-`zone.mapId` in game state is the row ID of the Map sheet (see [Reading the session and game state](./game-state.md)), so showing a map takes two steps: first read the `Id` column by row ID, then use it to read the map. The following background puts both steps in one command:
+The map ID in a map address is the value of the `Id` column of the Map sheet, for example `s1d1/00`. It's a different value from the Map sheet's row ID. `zone.mapId` in game state is the row ID of the Map sheet (see [Reading the session and game state](./game-state.md)), so the page first has to ask the background to read the `Id` column by row ID. The background registers a command:
 
 ```ts
 import type { PluginContext } from '@ffcafe/mojito-plugin-sdk'
@@ -193,33 +155,23 @@ import { pluginError } from '@ffcafe/mojito-plugin-sdk/errors'
 export async function activate(context: PluginContext) {
   await context.views.onCommand('map', async (value) => {
     if (typeof value !== 'number') throw pluginError('invalid_argument', 'The map ID must be a number')
-    // Read the Id column of this row in the Map sheet, for example "s1d1/00"
+    // Read the Id column of this row of the Map sheet, for example "s1d1/00"
     const [row] = await context.data.rows('Map', [value], 'none', { columns: ['Id'] })
     const id = row?.subrows[0]?.cells[0]
-    if (id?.type !== 'string' || id.value === '') return null
-    return context.data.map(id.value)
+    return id?.type === 'string' && id.value !== '' ? id.value : null
   })
 }
 ```
 
-Once the page has the URL, it hands it straight to an `<img>`:
+Once the page has the map ID, it builds the address:
 
 ```ts
 async function showMap(mapId: number) {
-  const url = await view.command('map', mapId)
-  if (typeof url === 'string') image.src = url
+  const id = await view.command('map', mapId)
+  if (typeof id === 'string') image.src = `/client/map/${id}`
   else image.removeAttribute('src')
 }
 ```
-
-### URL validity
-
-The URLs returned by `data.image` and `data.map` have two limits:
-
-- They are only valid within this activation. After the plugin restarts, you need to get them again.
-- They are only valid while the game data hasn't changed. After the user switches the game data, the old URLs can no longer be loaded, and you need to get them again.
-
-So don't save these URLs to config or storage. Also, they can only be used as images, for example as the `src` of an `<img>`, and can't be read with `fetch`.
 
 ## Raw resources
 
@@ -263,13 +215,12 @@ If the result depends on the language, save the language too and check it as par
 
 - **Letting the plugin fail when game data is unavailable.** The methods of `context.data` can fail with `unavailable`. Show this as a state like "Names unavailable", and let the rest of the plugin keep working.
 - **Giving a specific language when reading a language-neutral sheet.** For sheets such as TerritoryType, Map and World, use `none`.
-- **Putting icons in state that is published often.** Return icons through a command when a page needs them.
-- **Saving the URLs returned by `data.image` and `data.map`.** These URLs are only valid within this activation and while the game data hasn't changed.
+- **Reading images in the background and passing them to the page.** The page can use the addresses that start with `/client/` directly.
 - **Assuming a sheet's columns are always in the same position.** A game update may change column positions, so check the cell's type and value.
 
 ## Summary
 
 - `context.data` reads data from the user's game client and needs the `data.read` permission. When there is no game data, calls fail with `unavailable`.
 - `data.name` reads names, and `data.rows` and `data.rowIds` read sheets. For the language, you can usually use the session's `dataLanguage`.
-- `data.icon` returns PNG bytes, which a page shows with a Blob URL; `data.image` and `data.map` return URLs that can be shown directly.
+- Pages show icons, textures and maps directly through `/client/icon/…`, `/client/image/…` and `/client/map/…`.
 - `data.resource` reads raw files, and `data.version` returns the game version, which is used to tell whether a cache is out of date.

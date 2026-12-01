@@ -1,4 +1,4 @@
-import { jobId, loadJobIcon } from './job-icons.js'
+import { jobIcon, jobId } from './job-icons.js'
 
 const template = document.createElement('template')
 template.innerHTML = `<style>:host{display:inline-block;aspect-ratio:1;text-align:center;vertical-align:middle}span{display:block;width:100%;height:100%}img{width:100%;height:100%;object-fit:contain;display:block}</style><span></span>`
@@ -32,10 +32,10 @@ class JobIcon extends HTMLElement {
     }
   }
 
-  async load() {
+  load() {
     const job = this.getAttribute('job') || ''
-    const url = await loadJobIcon(jobId(job))
-    if (!url || !this.isConnected || this.getAttribute('job') !== job) return
+    const url = jobIcon(jobId(job))
+    if (!url) return
     const img = new Image()
     img.alt = job.toUpperCase()
     img.onload = () => {

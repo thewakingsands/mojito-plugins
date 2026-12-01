@@ -17,7 +17,7 @@ import { ExplorationService } from './exploration/service.js'
 import type { ExplorationCatalog } from './exploration/types.js'
 import { createFishingApi, createFishingMemoryReader, FishingHandler, FishingService } from './fishing/index.js'
 import { InitialDataStore } from './initial-data/index.js'
-import { readClientItems } from './item-data.js'
+import { clientImage, iconImage, readClientItems } from './item-data.js'
 import { ClientMapData } from './map-data.js'
 import { Notices } from './notifications.js'
 import { OverlayStorage } from './overlay-storage.js'
@@ -568,29 +568,16 @@ export async function activate(context: PluginContext): Promise<Disposer> {
         if (revision !== mapData.generation || !granted('data.read')) throw new Error('stale_session')
         return asJson(result)
       }
-      case 'gearset.materiaAtlas': {
+      case 'gearset.materiaAtlas':
         if (!granted('data.read')) throw new Error('permission_denied: data.read')
-        const revision = mapData.generation
-        const signal = cancellation.signal
-        for (const [scale, path] of [
-          [2, 'ui/uld/ItemDetail_hr1.tex'],
-          [1, 'ui/uld/ItemDetail.tex'],
-        ] as const) {
-          const url = await context.data.image(path, { signal })
-          if (signal.aborted || revision !== mapData.generation || !granted('data.read'))
-            throw new Error('stale_session')
-          if (url) return { url, scale }
-        }
-        return null
-      }
+        return { url: clientImage('ui/uld/ItemDetail_hr1.tex'), scale: 2 }
       case 'map.image':
         if (typeof input.id !== 'string') throw new Error('无效地图标识')
-        return context.data.map(input.id)
+        return `/client/map/${input.id}`
       case 'map.icon': {
         const id = input.id
         if (typeof id !== 'number' || !Number.isInteger(id) || id < 0 || id > 999999) throw new Error('无效图标ID')
-        const group = String(Math.floor(id / 1000) * 1000).padStart(6, '0')
-        return context.data.image(`ui/icon/${group}/${String(id).padStart(6, '0')}.tex`)
+        return id ? iconImage(id) : null
       }
       case 'map.regions':
         return asJson(await mapData.getRegion())

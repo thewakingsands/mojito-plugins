@@ -168,7 +168,7 @@ A subscription ends early in these cases: the data source has a gap or is no lon
 
 ## `data`
 
-Reads the game's table data, names, resources, icons and maps. Needs `data.read`. For usage, see [Game data](../guide/game-data.md).
+Reads the game's table data, names and resources. Needs `data.read`. For usage, see [Game data](../guide/game-data.md). Pages show the game's icons, textures and maps directly through addresses that start with `/client/`, see [Game data](../guide/game-data.md#images).
 
 All methods fail with the error code `unavailable` when no game data is open, and fail with `stale_session` if the game data is switched during the call. `language` can be `ja`, `en`, `de`, `fr`, `chs`, `cht`, `ko` or `tc`. For tables that don't vary by language, write `none`.
 
@@ -177,13 +177,10 @@ All methods fail with the error code `unavailable` when no game data is open, an
 | `rowIds(sheet, language, options?): Promise<number[]>` | Returns, in ascending order, the row IDs that actually exist in the table. When the count exceeds `transport.collectionItems` in `limits`, the error code is `quota_exceeded`. | |
 | `rows(sheet, ids, language, options?): Promise<DataRow[]>` | Reads the specified rows and returns each row's subrows and cells. When `options.columns` is set, cells are returned in the order of the requested EXDSchema column names, and for now this is supported only for `Map` tables with a recognized column layout. When omitted, all cells are returned in the original order declared in the client's EXH file. | `columns` from 2.1 |
 | `name(kind, id, language, options?): Promise<string>` | Returns the name of an action (`action`), status (`status`), place name (`placeName`), zone (`territoryType`) or map (`map`). | |
-| `icon(id, options?): Promise<GameIcon \| null>` | Returns an icon's PNG data: `{ mime: 'image/png', width, height, data }`. `id` is an integer from 0 to 999999. Returns `null` if the icon doesn't exist. | |
-| `image(path, options?): Promise<string \| null>` | Returns a local URL for an image in the game, or `null` if the resource doesn't exist. | |
-| `map(id, options?): Promise<string \| null>` | Returns a local URL for a map image, or `null` if the map doesn't exist. | |
 | `resource(path, options?): Promise<Uint8Array \| null>` | Returns the raw bytes of a game resource, or `null` if the resource doesn't exist. When the resource exceeds 64 MiB (3 MiB for native plugins), the error code is `quota_exceeded`. | |
 | `version(options?): Promise<string \| null>` | Returns the content of `ffxivgame.ver` in the game directory, or `null` if the file doesn't exist or is empty. It's read again on every call. | |
 
-The URLs returned by `image` and `map` are valid only in this activation, and only as long as the game data isn't switched. The structure of `DataRow` is `{ rowId, subrows: { subrowId, cells }[] }`, and each cell `Cell` is `{ type, value }`, where `type` is `string`, `number`, `boolean` or `bigint`.
+The structure of `DataRow` is `{ rowId, subrows: { subrowId, cells }[] }`, and each cell `Cell` is `{ type, value }`, where `type` is `string`, `number`, `boolean` or `bigint`.
 
 ## `ui`
 

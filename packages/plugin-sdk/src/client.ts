@@ -103,9 +103,6 @@ function readers(call: Call, subscribe: Subscribe): Omit<CallContext, 'signal'> 
     data: {
       rowIds: (sheet, language, opts) => call('data.rowIds', { sheet, language }, opts),
       resource: (path, opts) => call('data.resource', { path }, opts),
-      image: (path, opts) => call('data.image', { path }, opts),
-      map: (id, opts) => call('data.map', { id }, opts),
-      icon: (id, opts) => call('data.icon', { id }, opts),
       name: (kind, id, language, opts) => call('data.name', { kind, id, language }, opts),
       rows: (sheet, ids, language, opts) =>
         call('data.rows', { sheet, ids, language, ...(opts?.columns && { columns: [...opts.columns] }) }, opts),

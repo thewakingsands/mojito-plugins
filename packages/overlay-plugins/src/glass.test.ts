@@ -40,7 +40,6 @@ it('passes the sound path to the host verbatim and preserves errors and disposal
   await stop()
   expect(f.disposers.get('combat/playSound')).toHaveBeenCalledOnce()
   expect(f.disposers.get('combat/say')).toHaveBeenCalledOnce()
-  expect(f.disposers.get('combat/icons')).toHaveBeenCalledOnce()
   expect(stopOverlay).toHaveBeenCalledOnce()
 })
 
@@ -50,5 +49,4 @@ it('releases both commands if overlay activation fails', async () => {
   await expect(activate(f.ctx)).rejects.toThrow('activation failed')
   expect(f.disposers.get('combat/playSound')).toHaveBeenCalledOnce()
   expect(f.disposers.get('combat/say')).toHaveBeenCalledOnce()
-  expect(f.disposers.get('combat/icons')).toHaveBeenCalledOnce()
 })

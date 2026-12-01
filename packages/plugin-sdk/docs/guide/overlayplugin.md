@@ -200,34 +200,17 @@ await producer.onEnd(async (encounterId) => {
 
 ### 游戏图标
 
-`getGameIcon` 是透镜草额外提供的调用，它让页面可以显示游戏中的图标，例如职业图标：
+页面可以直接用透镜草提供的地址显示游戏中的图标，例如职业图标：
 
-```js
-OverlayPluginApi.callHandler(JSON.stringify({ call: 'getGameIcon', type: 'job', id: 21 }), (result) => {
-  const url = JSON.parse(result) // 图标的地址、null，或者 { error }
-})
+```html
+<img src="/client/icon/job/21" alt="">
 ```
 
-透镜草会把 `{ type, id }` 交给后台的 `${channel}/icons` 命令，由后台决定支持哪些类型。官方的悬浮窗插件用 `type: 'job'` 和 ClassJob 的行号表示职业图标，用 `action` 和 `status` 表示技能和状态的图标。后台可以用 `data.read` 权限读取图标，返回 `context.data.image` 得到的地址，找不到时返回 `null`。下面的例子只支持职业图标：
-
-```ts
-await context.views.onCommand('combat/icons', async (input) => {
-  const { type, id } = input as { type: string; id: number }
-  if (type !== 'job' || !Number.isSafeInteger(id) || id < 1) return { error: 'invalid_argument' }
-  // 职业图标位于 062000 目录，文件名为 62100 加上 ClassJob 的行号
-  const iconId = 62100 + id
-  const path = `ui/icon/062000/${String(iconId).padStart(6, '0')}`
-  return (await context.data.image(`${path}_hr1.tex`)) ?? context.data.image(`${path}.tex`)
-})
-```
-
-这段代码需要在 manifest 中声明 `data.read` 权限。读取游戏图片的方法见[游戏数据](./game-data.md)。
-
-插件包中的 `legacy-dom` 页面也可以调用 `getGameIcon`，这是它们唯一能用 `callHandler` 使用的功能。
+技能和状态的图标分别是 `/client/icon/action/<行 ID>` 和 `/client/icon/status/<行 ID>`，完整的地址见[游戏数据](./game-data.md#图片)。使用这些地址需要在 manifest 中声明 `data.read` 权限。`modern`、`legacy-dom` 和 `actws` 页面都可以使用它们，在 OBS 中打开悬浮窗时也一样。如果页面原来从别处加载图标，把地址换成这些地址即可。
 
 ### 调用插件自己的命令（Plugin API 2.4）
 
-从 Plugin API 2.4 起，`modern` 页面可以调用所属插件注册的任意命令。页面调用 `callHandler` 时，如果调用名不是透镜草自己处理的那些（`subscribe`、`unsubscribe`、`getLanguage`、`endEncounter`、`getCombatants`、`getGameIcon` 和 `makeScreenshot`），并且不为空、不含 `/`，透镜草就会把它转发给后台的 `${channel}/<调用名>` 命令，除 `call` 和 `rseq` 以外的字段都会作为参数交给后台。
+从 Plugin API 2.4 起，`modern` 页面可以调用所属插件注册的任意命令。页面调用 `callHandler` 时，如果调用名不是透镜草自己处理的那些（`subscribe`、`unsubscribe`、`getLanguage`、`endEncounter`、`getCombatants` 和 `makeScreenshot`），并且不为空、不含 `/`，透镜草就会把它转发给后台的 `${channel}/<调用名>` 命令，除 `call` 和 `rseq` 以外的字段都会作为参数交给后台。
 
 例如，让页面可以朗读一段文字。页面中这样调用：
 
@@ -306,4 +289,5 @@ document.addEventListener('mojitoOverlayCustomData', (event) => {
 - 为 ACT 编写的悬浮窗页面可以原样放进插件包，用 `compatibility` 注册为悬浮窗。
 - 根据页面使用的接口选择 `protocol`：`modern`、`legacy-dom` 或 `actws`。
 - 后台使用战斗统计的服务，用 `overlayProducer` 把状态发布到 `channel` 中。
-- 页面的 `getCombatants`、`getGameIcon` 和其他调用，会转换成以 `channel` 开头的命令，由后台实现。
+- 页面的 `getCombatants` 和其他调用，会转换成以 `channel` 开头的命令，由后台实现。
+- 页面用 `/client/icon/…` 等地址直接显示游戏图标。

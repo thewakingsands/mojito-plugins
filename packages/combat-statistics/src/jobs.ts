@@ -9,6 +9,3 @@ export function roleOf(job: number | null): Role | null {
   if (job === null) return null
   return TANKS.has(job) ? 'tank' : HEALERS.has(job) ? 'healer' : 'dps'
 }
-
-/** The game's job icon without a frame, ui/icon/062000/0621xx */
-export const jobIcon = (job: number) => 62100 + job

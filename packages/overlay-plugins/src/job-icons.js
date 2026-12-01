@@ -51,28 +51,12 @@ const aliases = new Map([
   ['BOT', 'BTN'],
   ['LWR', 'LTW'],
 ])
-const cache = new Map()
-
 export function jobId(abbreviation) {
   const code = abbreviation.toUpperCase()
   return jobs.indexOf(aliases.get(code) ?? code)
 }
 
-export function loadJobIcon(id) {
-  if (id < 1 || !window.OverlayPluginApi) return Promise.resolve(null)
-  let pending = cache.get(id)
-  if (!pending) {
-    pending = new Promise((resolve) => {
-      window.OverlayPluginApi.callHandler(JSON.stringify({ call: 'getGameIcon', type: 'job', id }), resolve)
-    })
-      .then(JSON.parse)
-      .catch(() => null)
-      .then((result) => {
-        if (typeof result === 'string') return result
-        cache.delete(id)
-        return null
-      })
-    cache.set(id, pending)
-  }
-  return pending
+/** The address at which the host serves the game's icon of a ClassJob row; null for a row without one */
+export function jobIcon(id) {
+  return id > 0 && jobs[id] ? `/client/icon/job/${id}` : null
 }

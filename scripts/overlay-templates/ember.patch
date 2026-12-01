@@ -99,33 +99,16 @@ index 07e2e2f5..c0d1cc87 100644
  				pet_rows.push(player_obj);
 diff --git a/src/components/Parser/SpellGrid/GameIcon.js b/src/components/Parser/SpellGrid/GameIcon.js
 new file mode 100644
-index 00000000..ff586215
+index 00000000..776c8b11
 --- /dev/null
 +++ b/src/components/Parser/SpellGrid/GameIcon.js
-@@ -0,0 +1,24 @@
-+import React, { useEffect, useState } from "react";
+@@ -0,0 +1,7 @@
++import React, { useState } from "react";
 +
 +export default function GameIcon({ type, id }) {
-+    const [image, setImage] = useState(null);
-+    useEffect(() => {
-+        let active = true;
-+        let retry;
-+        setImage(null);
-+        function load() {
-+            window.OverlayPluginApi.callHandler(
-+                JSON.stringify({ call: "getGameIcon", type, id: Number(id) }),
-+                raw => {
-+                    if (!active) return;
-+                    const result = JSON.parse(raw);
-+                    if (typeof result === "string") setImage(result);
-+                    else if (result && result.error === "unavailable") retry = setTimeout(load, 1000);
-+                }
-+            );
-+        }
-+        load();
-+        return () => { active = false; clearTimeout(retry); };
-+    }, [type, id]);
-+    return <img src={image || undefined} alt={type + "-" + id} style={{ visibility: image ? "visible" : "hidden" }}/>;
++    const src = "/client/icon/" + type + "/" + Number(id);
++    const [failed, setFailed] = useState(null);
++    return <img src={src} alt={type + "-" + id} style={{ visibility: failed === src ? "hidden" : "visible" }} onError={() => setFailed(src)}/>;
 +}
 diff --git a/src/components/Parser/SpellGrid/Spell.js b/src/components/Parser/SpellGrid/Spell.js
 index 0b7cb2ea..94e857a3 100644
@@ -429,26 +412,18 @@ index 0000000..eca656a
 +});
 diff --git a/src/components/Parser/JobIcon.js b/src/components/Parser/JobIcon.js
 new file mode 100644
-index 0000000..a63fb1b
+index 0000000..d989a44
 --- /dev/null
 +++ b/src/components/Parser/JobIcon.js
-@@ -0,0 +1,18 @@
-+import React, { useEffect, useState } from "react";
-+import { jobId, loadJobIcon } from "../../mojito-job-icons";
+@@ -0,0 +1,10 @@
++import React, { useState } from "react";
++import { jobIcon, jobId } from "../../mojito-job-icons";
 +
 +export default function JobIcon({ job, ...props }) {
-+    const id = jobId(job);
-+    const [loaded, setLoaded] = useState(null);
-+    useEffect(() => {
-+        let active = true;
-+        loadJobIcon(id).then(url => {
-+            if (active && url) setLoaded({ id, url });
-+        });
-+        return () => { active = false; };
-+    }, [id]);
-+
-+    return loaded && loaded.id === id
-+        ? <img {...props} src={loaded.url} alt={job} onError={() => setLoaded(null)} />
++    const url = jobIcon(jobId(job));
++    const [failed, setFailed] = useState(null);
++    return url && failed !== url
++        ? <img {...props} src={url} alt={job} onError={() => setFailed(url)} />
 +        : <span {...props}>{job}</span>;
 +}
 diff --git a/src/components/Parser/PlayerDetail.js b/src/components/Parser/PlayerDetail.js

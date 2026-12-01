@@ -2,6 +2,7 @@
 import type { Cell, DataRow, DataService } from '@ffcafe/mojito-plugin-sdk'
 import type { ExplorationSource } from './exploration/types.js'
 import type { NotebookMapping } from './initial-data/index.js'
+import { clientImage } from './item-data.js'
 import unlocks from './submarine-unlocks.json'
 
 type Names = Record<string, string>
@@ -386,7 +387,7 @@ export class ClientGameData {
       if (!row.rowId || !text(c, 0)) continue
       result.submarineMap[row.rowId] = {
         name: text(c, 0),
-        image: (await this.data.image(iconPath(number(c, 1)), { signal })) ?? '',
+        image: number(c, 1) ? clientImage(iconPath(number(c, 1))) : '',
         spots: {},
       }
     }

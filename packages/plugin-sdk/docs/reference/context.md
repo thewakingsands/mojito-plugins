@@ -168,7 +168,7 @@
 
 ## `data`
 
-读取游戏的表格数据、名称、资源、图标和地图，需要 `data.read`。用法见[游戏数据](../guide/game-data.md)。
+读取游戏的表格数据、名称和资源，需要 `data.read`。用法见[游戏数据](../guide/game-data.md)。页面显示游戏的图标、贴图和地图时，直接使用 `/client/` 开头的地址，见[游戏数据](../guide/game-data.md#图片)。
 
 所有方法都在没有打开游戏数据时失败，错误码为 `unavailable`；在调用期间游戏数据发生切换时失败，错误码为 `stale_session`。`language` 可以是 `ja`、`en`、`de`、`fr`、`chs`、`cht`、`ko`、`tc`；不区分语言的表格请写 `none`。
 
@@ -177,13 +177,10 @@
 | `rowIds(sheet, language, options?): Promise<number[]>` | 按从小到大的顺序，返回表格中实际存在的行 ID。数量超过 `limits` 中的 `transport.collectionItems` 时，错误码为 `quota_exceeded`。 | |
 | `rows(sheet, ids, language, options?): Promise<DataRow[]>` | 读取指定的行，返回每一行的子行和单元格。设置了 `options.columns` 时，按请求的 EXDSchema 列名的顺序返回单元格，目前只支持已识别列布局的 `Map` 表格；省略时，按客户端 EXH 文件中声明的原始顺序返回所有的单元格。 | `columns` 从 2.1 开始 |
 | `name(kind, id, language, options?): Promise<string>` | 返回技能（`action`）、状态（`status`）、地名（`placeName`）、区域（`territoryType`）或地图（`map`）的名称。 | |
-| `icon(id, options?): Promise<GameIcon \| null>` | 返回图标的 PNG 数据：`{ mime: 'image/png', width, height, data }`。`id` 是 0 到 999999 之间的整数。图标不存在时返回 `null`。 | |
-| `image(path, options?): Promise<string \| null>` | 返回游戏中一张图片的本地 URL，资源不存在时返回 `null`。 | |
-| `map(id, options?): Promise<string \| null>` | 返回一张地图图片的本地 URL，地图不存在时返回 `null`。 | |
 | `resource(path, options?): Promise<Uint8Array \| null>` | 返回游戏资源原始的字节，资源不存在时返回 `null`。资源超过 64 MiB 时（原生插件为 3 MiB），错误码为 `quota_exceeded`。 | |
 | `version(options?): Promise<string \| null>` | 返回游戏目录中 `ffxivgame.ver` 的内容，文件不存在或者为空时返回 `null`。每次调用都会重新读取。 | |
 
-`image` 和 `map` 返回的 URL 只在这次激活中、并且在游戏数据没有切换时有效。`DataRow` 的结构为 `{ rowId, subrows: { subrowId, cells }[] }`，每个单元格 `Cell` 为 `{ type, value }`，`type` 是 `string`、`number`、`boolean` 或 `bigint`。
+`DataRow` 的结构为 `{ rowId, subrows: { subrowId, cells }[] }`，每个单元格 `Cell` 为 `{ type, value }`，`type` 是 `string`、`number`、`boolean` 或 `bigint`。
 
 ## `ui`
 

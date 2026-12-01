@@ -15,7 +15,7 @@ Ember 和 Glass 需要透镜草 Plugin API 2.4.0，其他插件需要 API 2.0.0�
 
 Ember 通过结构化游戏数据更新队伍名单、技能和状态计时，以及 HP/MP 告警。
 
-CMSkin、Ember、Faceroll、Glass、Horizoverlay、Ikegami 的旧式图标模式、Kagerou 和 MopiMopi1 通过 `getGameIcon` 按 ClassJob 行号读取游戏职业图标，缺图时显示职业缩写。Ember 也支持技能和状态图标。
+CMSkin、Ember、Faceroll、Glass、Horizoverlay、Ikegami 的旧式图标模式、Kagerou 和 MopiMopi1 显示宿主在 `/client/icon/job/<ClassJob 行号>` 提供的游戏职业图标，图片加载失败时显示职业缩写。Ember 也显示 `/client/icon/action/<id>` 和 `/client/icon/status/<id>` 提供的技能和状态图标。
 
 Glass 使用结构化动作更新冷却计时，通过战斗统计判断死亡和场次警报。游戏在退出战斗后才报告本人阵亡时，Glass 也会播放死亡警报。重新打开 Glass 会恢复尚未结束的冷却计时。
 在 Glass 设置里填入包内路径 `sounds/glass-alert.wav` 即可使用提示音，语音使用透镜草中配置的音色。

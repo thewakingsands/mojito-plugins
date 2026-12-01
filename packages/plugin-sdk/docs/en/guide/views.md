@@ -249,33 +249,32 @@ The values of channels, and the arguments and return values of commands, must be
 
 There is also a limit on the size of the data passed at one time. See `transport.messageBytes` in `context.limits` for the limit, which is currently 4 MiB.
 
-### Passing binary data such as icons
+### Passing binary data
 
-Binary data can be passed directly as a `Uint8Array`. Take game icons as an example: the background reads the icon in a command and returns it to the page (reading icons needs the `data.read` permission):
+Binary data can be passed directly as a `Uint8Array`. For example, a plugin keeps an avatar the user uploaded in its storage, and the background reads it in a command and returns it to the page:
 
 ```ts
-await context.views.onCommand('icon', async (value) => {
-  if (typeof value !== 'number') throw pluginError('invalid_argument', 'The icon ID must be a number')
-  const icon = await context.data.icon(value)
-  return icon ? { ...icon } : null
+await context.views.onCommand('avatar', async () => {
+  const data = await context.storage.read('avatar.png').catch(() => null)
+  return data ? { mime: 'image/png', data } : null
 })
 ```
 
-In the object that `data.icon` returns, `data` is the bytes of a PNG image and `mime` is `image/png`. After the page receives it, it creates a Blob URL from it and hands it to an `<img>` to display:
+When the page receives it, it creates a Blob URL from it and gives that to an `<img>`:
 
 ```ts
-async function showIcon(img: HTMLImageElement, id: number) {
-  const icon = (await view.command('icon', id)) as { mime: string; data: Uint8Array<ArrayBuffer> } | null
-  if (!icon) return
-  const url = URL.createObjectURL(new Blob([icon.data], { type: icon.mime }))
+async function showAvatar(img: HTMLImageElement) {
+  const avatar = (await view.command('avatar', null)) as { mime: string; data: Uint8Array<ArrayBuffer> } | null
+  if (!avatar) return
+  const url = URL.createObjectURL(new Blob([avatar.data], { type: avatar.mime }))
   img.addEventListener('load', () => URL.revokeObjectURL(url), { once: true })
   img.src = url
 }
 ```
 
-Once the image has loaded, the Blob URL can be released, and the image keeps being displayed. If you need to keep the Blob URL, for example to cache it and use it in several places, call `URL.revokeObjectURL` to release it when you no longer need it.
+Once the image has loaded, the Blob URL can be released, and the image keeps showing. If you need to keep the Blob URL, for example to cache it and use it in several places, call `URL.revokeObjectURL` to release it once you no longer need it.
 
-Binary data like icons is usually large, so fetch it through a command when the page needs it, and don't put it in a channel that is published often. Otherwise this data is sent again every time the state changes.
+Binary data is usually large, so fetch it through a command when the page needs it, instead of putting it in a channel that is published often. Otherwise, the data is sent again every time the state changes. The game's icons, textures and maps don't need to be passed this way: a page can show them directly through addresses, see [Game data](./game-data.md#images).
 
 ### When LookingGrass rejects a published value
 

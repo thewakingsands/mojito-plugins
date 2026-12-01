@@ -4,7 +4,6 @@ import { ClientClock } from './clock.js'
 import { pluginError } from './errors.js'
 import { limitNames, limitsSnapshot } from './limits.js'
 import { createTestContext } from './testing.js'
-import type { Value } from './types.js'
 
 const hello: Hello = {
   apiVersion: '2.0.0',
@@ -103,19 +102,6 @@ it('clock synchronization never regresses a generation but a reset may change it
   expect(clock.now()).toBe(30) // max-speed replay must not be extrapolated by wall time.
 })
 
-it('reads icon bytes and passes cancellation outside the wire arguments', async () => {
-  const value = { mime: 'image/png', width: 2, height: 1, data: Uint8Array.of(137, 80, 78, 71) }
-  const fixture = createTestContext(hello, limits, {
-    'data.icon': (params) => ((params as { id: Value }).id === 0 ? null : value),
-  })
-  expect(await fixture.context.data.icon(62001, { signal: new AbortController().signal })).toEqual(value)
-  expect(await fixture.context.data.icon(0)).toBeNull()
-  expect(fixture.requests).toEqual([
-    { method: 'data.icon', params: { id: 62001 } },
-    { method: 'data.icon', params: { id: 0 } },
-  ])
-  fixture.close()
-})
 it('asks for the version of the game data with no arguments', async () => {
   const fixture = createTestContext(hello, limits, { 'data.version': () => '2026.01.01.0000.0000' })
   expect(await fixture.context.data.version()).toBe('2026.01.01.0000.0000')
@@ -152,24 +138,14 @@ it('merges view updates into one views.set call per channel', async () => {
   fixture.close()
 })
 
-it('exposes client bytes and lazy image URLs without putting cancellation on the wire', async () => {
-  const image = 'mojito-plugin://runtime/client/test/1/image/ui/icon/test.tex'
-  const fixture = createTestContext(hello, limits, {
-    'data.resource': () => new Uint8Array([1, 2]),
-    'data.image': () => image,
-    'data.map': () => null,
-  })
-  expect(await fixture.context.data.resource('ui/test.bin')).toEqual(new Uint8Array([1, 2]))
-  expect(await fixture.context.data.image('ui/icon/test.tex', { signal: new AbortController().signal })).toBe(image)
-  expect(await fixture.context.data.map('s1f1/00')).toBeNull()
-  expect(fixture.requests).toEqual([
-    { method: 'data.resource', params: { path: 'ui/test.bin' } },
-    { method: 'data.image', params: { path: 'ui/icon/test.tex' } },
-    { method: 'data.map', params: { id: 's1f1/00' } },
-  ])
+it('exposes client bytes without putting cancellation on the wire', async () => {
+  const fixture = createTestContext(hello, limits, { 'data.resource': () => new Uint8Array([1, 2]) })
+  expect(await fixture.context.data.resource('ui/test.bin', { signal: new AbortController().signal })).toEqual(
+    new Uint8Array([1, 2]),
+  )
+  expect(fixture.requests).toEqual([{ method: 'data.resource', params: { path: 'ui/test.bin' } }])
   fixture.close()
 })
-
 it('returns a complete ordinary-sheet ID array without pagination parameters', async () => {
   const fixture = createTestContext(hello, limits, { 'data.rowIds': () => [0, 2, 10] })
   expect(await fixture.context.data.rowIds('Map', 'none', { signal: new AbortController().signal })).toEqual([0, 2, 10])

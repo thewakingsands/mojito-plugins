@@ -249,25 +249,24 @@ channel 的值、命令的参数和返回值，都需要是以下类型之一，
 
 此外，一次传递的数据有大小的限制，上限见 `context.limits` 中的 `transport.messageBytes`，目前为 4 MiB。
 
-### 传递图标等二进制数据
+### 传递二进制数据
 
-二进制数据可以直接用 `Uint8Array` 传递。以游戏图标为例，后台在命令中读取图标，并把它返回给页面（读取图标需要 `data.read` 权限）：
+二进制数据可以直接用 `Uint8Array` 传递。例如，插件把用户上传的头像保存在存储中，后台在命令中读取它，并返回给页面：
 
 ```ts
-await context.views.onCommand('icon', async (value) => {
-  if (typeof value !== 'number') throw pluginError('invalid_argument', '图标 ID 需要是数字')
-  const icon = await context.data.icon(value)
-  return icon ? { ...icon } : null
+await context.views.onCommand('avatar', async () => {
+  const data = await context.storage.read('avatar.png').catch(() => null)
+  return data ? { mime: 'image/png', data } : null
 })
 ```
 
-`data.icon` 返回的对象中，`data` 是 PNG 图片的字节，`mime` 是 `image/png`。页面收到以后，用它创建一个 Blob URL，再交给 `<img>` 显示：
+页面收到以后，用它创建一个 Blob URL，再交给 `<img>` 显示：
 
 ```ts
-async function showIcon(img: HTMLImageElement, id: number) {
-  const icon = (await view.command('icon', id)) as { mime: string; data: Uint8Array<ArrayBuffer> } | null
-  if (!icon) return
-  const url = URL.createObjectURL(new Blob([icon.data], { type: icon.mime }))
+async function showAvatar(img: HTMLImageElement) {
+  const avatar = (await view.command('avatar', null)) as { mime: string; data: Uint8Array<ArrayBuffer> } | null
+  if (!avatar) return
+  const url = URL.createObjectURL(new Blob([avatar.data], { type: avatar.mime }))
   img.addEventListener('load', () => URL.revokeObjectURL(url), { once: true })
   img.src = url
 }
@@ -275,7 +274,7 @@ async function showIcon(img: HTMLImageElement, id: number) {
 
 图片加载完成以后，Blob URL 就可以释放了，图片仍然会继续显示。如果你需要保留 Blob URL，例如把它缓存起来，用在多个地方，请在不再需要它时调用 `URL.revokeObjectURL` 释放它。
 
-图标这样的二进制数据通常比较大，请在页面需要时通过命令获取，不要把它们放进经常发布的 channel 中。否则，每次状态变化时，这些数据都会被重新发送一遍。
+二进制数据通常比较大，请在页面需要时通过命令获取，不要把它们放进经常发布的 channel 中。否则，每次状态变化时，这些数据都会被重新发送一遍。游戏中的图标、贴图和地图不需要这样传递，页面可以直接用地址显示它们，见[游戏数据](./game-data.md#图片)。
 
 ### 透镜草拒绝了发布的值时
 

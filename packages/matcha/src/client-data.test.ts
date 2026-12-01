@@ -79,7 +79,6 @@ function fixture() {
     rows: vi.fn(async (sheet: string, ids: number[], _language: string, _options?: { columns?: readonly string[] }) =>
       (sheets[sheet] ?? []).filter((r) => ids.includes(r.rowId)),
     ),
-    image: vi.fn(async () => 'mojito-plugin://runtime/submarine-map'),
     resource: vi.fn(async (path: string) => {
       if (path.endsWith('planevent.lgb')) return scene(3824577)
       if (path.endsWith('planmap.lgb')) return scene(8373717)
@@ -119,7 +118,7 @@ it('joins client sheets and scene locations for notifications, fishing, submarin
   })
   expect(c.submarineMap[1]).toMatchObject({
     name: '客户端海域',
-    image: 'mojito-plugin://runtime/submarine-map',
+    image: '/client/image/ui/icon/063000/063191_hr1.tex',
     spots: { A: { name: '客户端探索点', parent: '0', duration: 180 } },
   })
   expect(c.submarineParts[1]).toMatchObject({ itemId: 21792, name: '客户端部件', range: -20 })

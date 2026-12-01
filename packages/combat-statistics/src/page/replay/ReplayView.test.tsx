@@ -87,13 +87,9 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-async function open(replay = data, icon = async (_key: string): Promise<Value> => null) {
+async function open(replay = data) {
   const command = async (input: Command): Promise<Value> =>
-    input.kind === 'replay'
-      ? ({ ok: true, data: replay } as unknown as Value)
-      : input.kind === 'icon'
-        ? icon(input.key)
-        : null
+    input.kind === 'replay' ? ({ ok: true, data: replay } as unknown as Value) : null
   render(
     <Bridge.Provider value={{ view: {} as ViewBridge, command }}>
       <ReplayView visitId="v" fightId="f" statistics={statistics} visit={undefined} onBack={() => {}} />
@@ -451,26 +447,6 @@ it('draws the bars of the sustained raid buffs faint and under the others, and e
   } finally {
     vi.restoreAllMocks()
   }
-})
-
-it('asks again for an icon whose request failed when the review opens again', async () => {
-  // A job no other test shows, since the page keeps its icons across reviews.
-  const replay = replayData({
-    fight: { visitId: 'v', fightId: 'f', durationMs: 60_000 },
-    actors: [member(0, 38, '舞者')],
-  })
-  const requested: string[] = []
-  const icon = async (key: string): Promise<Value> => {
-    requested.push(key)
-    throw new Error('Game data is not open')
-  }
-  await open(replay, icon)
-  await act(async () => {})
-  expect(requested).toContain('job:38')
-  cleanup()
-  await open(replay, icon)
-  await act(async () => {})
-  expect(requested.filter((key) => key === 'job:38')).toHaveLength(2)
 })
 
 it('changes the filter only from the member filter', async () => {

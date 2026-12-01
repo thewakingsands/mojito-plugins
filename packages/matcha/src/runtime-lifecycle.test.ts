@@ -283,8 +283,6 @@ function fixture(
       rows: vi.fn(async (sheet: string, ids: number[]) =>
         (dataSheets[sheet] ?? []).filter((row) => ids.includes(row.rowId)),
       ),
-      map: vi.fn(async () => 'mojito-plugin://runtime/map'),
-      image: vi.fn(async () => 'mojito-plugin://runtime/icon'),
     },
     notifications: { send: vi.fn(async () => {}) },
     audio: { play: vi.fn(async () => {}) },
@@ -665,55 +663,20 @@ describe('Matcha runtime lifecycle', () => {
   })
 })
 
-it('returns client map and icon URLs through the image API without HTTP', async () => {
+it('returns the addresses of client maps, icons and the materia atlas without HTTP', async () => {
   const f = fixture()
   await start(f)
-  expect(await f.command({ action: 'map.image', id: 's1f1/00' })).toBe('mojito-plugin://runtime/map')
-  expect(f.context.data.map).toHaveBeenCalledWith('s1f1/00')
-  expect(await f.command({ action: 'map.icon', id: 60561 })).toBe('mojito-plugin://runtime/icon')
-  expect(f.context.data.image).toHaveBeenCalledWith('ui/icon/060000/060561.tex')
+  expect(await f.command({ action: 'map.image', id: 's1f1/00' })).toBe('/client/map/s1f1/00')
+  expect(await f.command({ action: 'map.icon', id: 60561 })).toBe('/client/image/ui/icon/060000/060561.tex')
+  expect(await f.command({ action: 'map.icon', id: 0 })).toBeNull()
   await expect(f.command({ action: 'map.icon', id: -1 })).rejects.toThrow('无效图标ID')
-  vi.mocked(f.context.data.image).mockResolvedValueOnce(null)
-  expect(await f.command({ action: 'map.icon', id: 1 })).toBeNull()
-  vi.mocked(f.context.data.map).mockRejectedValueOnce(new Error('permission_denied'))
-  await expect(f.command({ action: 'map.image', id: 's1f1/00' })).rejects.toThrow('permission_denied')
-  expect(f.context.http.request).not.toHaveBeenCalled()
-})
-
-it('prefers the high-resolution materia atlas and falls back only when it is missing', async () => {
-  const f = fixture()
-  await start(f)
-  const image = vi.mocked(f.context.data.image)
-  const getAtlas = () => f.command({ action: 'gearset.materiaAtlas' })
-  const options = { signal: expect.any(AbortSignal) }
-  image.mockResolvedValueOnce('high')
-  expect(await getAtlas()).toEqual({ url: 'high', scale: 2 })
-  expect(image.mock.calls).toEqual([['ui/uld/ItemDetail_hr1.tex', options]])
-  image.mockClear().mockResolvedValueOnce(null).mockResolvedValueOnce('standard')
-  expect(await getAtlas()).toEqual({ url: 'standard', scale: 1 })
-  expect(image.mock.calls).toEqual([
-    ['ui/uld/ItemDetail_hr1.tex', options],
-    ['ui/uld/ItemDetail.tex', options],
-  ])
-  image.mockResolvedValueOnce(null).mockResolvedValueOnce(null)
-  expect(await getAtlas()).toBeNull()
-  image.mockClear()
+  expect(await f.command({ action: 'gearset.materiaAtlas' })).toEqual({
+    url: '/client/image/ui/uld/itemdetail_hr1.tex',
+    scale: 2,
+  })
   f.setGrants(['session.read', 'packets.read', 'ui.register'])
-  await expect(getAtlas()).rejects.toThrow('permission_denied')
-  expect(image).not.toHaveBeenCalled()
-})
-
-it('discards an in-flight materia atlas lookup after a data generation change', async () => {
-  const f = fixture()
-  await start(f)
-  const gate = deferred<string | null>()
-  const image = vi.mocked(f.context.data.image).mockImplementationOnce(() => gate.promise)
-  const loading = expect(f.command({ action: 'gearset.materiaAtlas' })).rejects.toThrow('stale_session')
-  await flush()
-  await f.session({ ...f.current, dataLanguage: 'en' })
-  gate.resolve(null)
-  await loading
-  expect(image).toHaveBeenCalledTimes(1)
+  await expect(f.command({ action: 'gearset.materiaAtlas' })).rejects.toThrow('permission_denied')
+  expect(f.context.http.request).not.toHaveBeenCalled()
 })
 
 it('requires local data permission for item commands and rejects invalid item IDs', async () => {

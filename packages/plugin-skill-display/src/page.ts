@@ -1,4 +1,4 @@
-import type { ClockState, GameIcon } from '@ffcafe/mojito-plugin-sdk'
+import type { ClockState } from '@ffcafe/mojito-plugin-sdk'
 import { connectView } from '@ffcafe/mojito-plugin-sdk/view'
 import type { Action, DisplayState, Settings } from './state.js'
 import './style.css'
@@ -26,7 +26,7 @@ export function anchor(previous: Anchor | null, clock: ClockState, received: num
   return { clock, received, rate }
 }
 
-export function strip(root: HTMLElement, icon: (id: number) => Promise<string | null>) {
+export function strip(root: HTMLElement) {
   root.classList.add('strip')
   const ruler = document.createElement('div')
   ruler.className = 'ruler'
@@ -38,14 +38,12 @@ export function strip(root: HTMLElement, icon: (id: number) => Promise<string | 
   root.append(ruler)
   const nodes = new Map<string, { element: HTMLSpanElement; action: Action }>()
   let config: Settings = { seconds: 10, scale: 100, newest: 'right' }
-  let resource = '',
-    generation = 0
+  let resource = ''
   return {
     update(actions: Action[], settings: Settings, resources: string) {
       config = settings
       if (resource !== resources) {
         resource = resources
-        ++generation
         for (const { element } of nodes.values()) element.remove()
         nodes.clear()
       }
@@ -75,16 +73,15 @@ export function strip(root: HTMLElement, icon: (id: number) => Promise<string | 
         element.setAttribute('aria-label', action.name)
         if (action.icon && !element.dataset.requested) {
           element.dataset.requested = 'true'
-          const current = generation
-          void icon(action.id).then((url) => {
-            // A failed read is asked for again with the next state.
-            if (!url) delete element.dataset.requested
-            if (!url || current !== generation || !element.isConnected) return
-            const image = document.createElement('img')
-            image.src = url
-            image.alt = action.name
-            element.replaceChildren(image)
-          })
+          const image = document.createElement('img')
+          image.alt = action.name
+          // An icon that fails to load gives way to the action ID and is asked for again with the next state.
+          image.onerror = () => {
+            delete element.dataset.requested
+            element.textContent = String(action.id)
+          }
+          image.src = `/client/icon/action/${action.id}`
+          element.replaceChildren(image)
         }
       }
     },
@@ -117,7 +114,6 @@ export function strip(root: HTMLElement, icon: (id: number) => Promise<string | 
       })
     },
     dispose() {
-      ++generation
       root.replaceChildren()
       nodes.clear()
     },
@@ -145,41 +141,9 @@ async function main() {
   app.append(surface)
   let stopped = false,
     frame = 0,
-    resource = '',
-    imageGeneration = 0
-  const urls = new Map<number, Promise<string | null>>()
-  const allocated = new Set<string>()
-  const clearImages = () => {
-    ++imageGeneration
-    for (const url of allocated) URL.revokeObjectURL(url)
-    allocated.clear()
-    urls.clear()
-  }
+    resource = ''
   const bridge = await connectView()
-  const display = strip(surface, (id) => {
-    let request = urls.get(id)
-    if (!request) {
-      const generation = imageGeneration
-      const pending: Promise<string | null> = bridge
-        .command('display', { type: 'icon', id })
-        .then((result) => {
-          const icon = result as unknown as GameIcon | null
-          if (!icon || stopped || generation !== imageGeneration) return null
-          const url = URL.createObjectURL(new Blob([new Uint8Array(icon.data)], { type: icon.mime }))
-          allocated.add(url)
-          return url
-        })
-        .catch(() => null)
-        .then((url) => {
-          // Only an icon that was read is kept; a failure is not remembered.
-          if (!url && urls.get(id) === pending) urls.delete(id)
-          return url
-        })
-      request = pending
-      urls.set(id, request)
-    }
-    return request
-  })
+  const display = strip(surface)
   let state: DisplayState | null = null,
     current: Anchor | null = null,
     busy = false
@@ -241,7 +205,6 @@ async function main() {
     if (resource !== value.resources) {
       resource = value.resources
       current = null
-      clearImages()
     }
     state = value
     current = anchor(current, value.clock, performance.now())
@@ -287,7 +250,6 @@ async function main() {
       cancelAnimationFrame(frame)
       subscription.dispose()
       display.dispose()
-      clearImages()
     },
     { once: true },
   )

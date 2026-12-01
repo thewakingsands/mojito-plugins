@@ -13,7 +13,7 @@ SDK 导出的只读数组 `ordinaryCapabilities` 和 `sensitiveCapabilities` 分
 | `session.read` | “读取会话状态” | 读取会话的状态和变化。 | `session.get`、`session.subscribe`；`observations.subscribe` 设置了 `initial: true` 时也需要它。 |
 | `game.read` | “读取游戏状态” | 读取玩家、实体、目标、小队、区域等结构化的游戏状态。 | `game.getPlayer`、`game.getCombatants`、`game.subscribe`；`observations.subscribe` 选择了 `memory` 或设置了 `initial: true` 时也需要它。 |
 | `events.read` | “读取战斗事件” | 订阅解析后的游戏事件。 | `events.subscribe`；`observations.subscribe` 选择了 `events` 时也需要它。 |
-| `data.read` | “读取游戏资料” | 读取游戏的表格数据、名称、资源、图标和地图。 | `data` 的全部方法。 |
+| `data.read` | “读取游戏资料” | 读取游戏的表格数据、名称、资源、图标和地图。 | `data` 的全部方法，以及页面中 `/client/` 开头的图片地址。 |
 | `ui.register` | “注册功能页面与悬浮窗” | 注册功能页、首页面板、设置页、悬浮窗和设置搜索的条目。 | `ui.registerFeature`、`ui.registerOverlay`、`ui.setPreferenceItems`。 |
 | `ui.overlayplugin` | “使用 OverlayPlugin 兼容页面” | 注册兼容 OverlayPlugin 的悬浮窗。 | 带有 `compatibility` 的 `ui.registerOverlay`，同时还需要 `ui.register`。 |
 | `ui.overlayplugin.remote` | “加载远程悬浮窗” | 加载托管在网上的 OverlayPlugin 悬浮窗。页面的地址由用户在透镜草中保存，插件通过 profile ID 引用其中属于自己的页面。 | `compatibility.source.kind` 为 `remote` 的 `ui.registerOverlay`，同时还需要 `ui.register` 和 `ui.overlayplugin`。 |

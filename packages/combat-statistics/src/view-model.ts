@@ -62,7 +62,6 @@ export type Command =
   | { kind: 'current' }
   | { kind: 'settings'; value: Settings }
   | { kind: 'clear' }
-  | { kind: 'icon'; key: string }
   | { kind: 'replay'; visitId: string; fightId: string }
   | { kind: 'visits'; query: VisitQuery; page: number }
 

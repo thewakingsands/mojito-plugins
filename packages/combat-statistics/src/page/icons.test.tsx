@@ -1,132 +1,48 @@
 // @vitest-environment jsdom
-import type { Value } from '@ffcafe/mojito-plugin-sdk'
-import type { ViewBridge } from '@ffcafe/mojito-plugin-sdk/view'
-import { cleanup, render, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Command } from '../view-model.js'
-import { Bridge } from './bridge.js'
-import { SkillIcon } from './icons.js'
+import { cleanup, fireEvent, render } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
+import { JobIcon, SkillIcon } from './icons.js'
 
-const command = async (input: Command): Promise<Value> =>
-  input.kind === 'icon' ? ({ mime: 'image/png', data: new Uint8Array([1]) } as unknown as Value) : null
-const icon = (skill: string) => (
-  <Bridge.Provider value={{ view: {} as ViewBridge, command }}>
-    <SkillIcon skill={skill} />
-  </Bridge.Provider>
-)
-
-beforeEach(() => {
-  let count = 0
-  vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:icon-${++count}`)
-})
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
-  vi.restoreAllMocks()
 })
 
-it('draws an icon that has loaded in the first render, and never the icon of the skill before', async () => {
-  const first = render(icon('action:1'))
-  await waitFor(() => expect(first.container.querySelector('img.icon')).not.toBeNull())
-  const url = first.container.querySelector('img.icon')!.getAttribute('src')
+const src = (view: { container: HTMLElement }) => view.container.querySelector('img.icon')?.getAttribute('src')
+
+it('draws the icons from the addresses of the host', () => {
+  expect(src(render(<JobIcon job={24} abbreviation="白" />))).toBe('/client/icon/job/24')
+  expect(src(render(<SkillIcon skill="action:10" />))).toBe('/client/icon/action/10')
+  expect(src(render(<SkillIcon skill="status:49" />))).toBe('/client/icon/status/49')
+  // A skill of the limit break row has the icon of its action
+  expect(src(render(<SkillIcon skill="action:203@source:1:1" />))).toBe('/client/icon/action/203')
+})
+
+it('draws the fallback without an address', () => {
+  const job = render(<JobIcon job={null} abbreviation={undefined} />)
+  expect(job.container.innerHTML).toBe('<span class="icon"></span>')
+  const skill = render(<SkillIcon skill="unknown" fallback={<b>?</b>} />)
+  expect(skill.container.innerHTML).toBe('<b>?</b>')
+})
+
+it('draws the fallback once an icon fails to load, and at once where it shows again', () => {
+  const job = render(<JobIcon job={28} abbreviation="学" />)
+  fireEvent.error(job.container.querySelector('img')!)
+  expect(job.container.querySelector('img')).toBeNull()
+  expect(job.container.querySelector('.job-tag.role-healer')?.textContent).toBe('学')
+  job.unmount()
+  expect(render(<JobIcon job={28} abbreviation="学" />).container.querySelector('img')).toBeNull()
+
+  const skill = render(<SkillIcon skill="status:7001" />)
+  fireEvent.error(skill.container.querySelector('img')!)
+  expect(skill.container.innerHTML).toBe('<span class="icon"></span>')
+})
+
+it('tries an icon that failed to load again a minute later', () => {
+  vi.useFakeTimers()
+  const first = render(<SkillIcon skill="action:7101" />)
+  fireEvent.error(first.container.querySelector('img')!)
   first.unmount()
-
-  const again = render(icon('action:1'))
-  expect(again.container.querySelector('img.icon')?.getAttribute('src')).toBe(url)
-
-  again.rerender(icon('action:2'))
-  expect(again.container.querySelector('img.icon')).toBeNull()
-  await waitFor(() => expect(again.container.querySelector('img.icon')).not.toBeNull())
-  expect(again.container.querySelector('img.icon')!.getAttribute('src')).not.toBe(url)
-})
-
-const png = { mime: 'image/png', data: new Uint8Array([1]) } as unknown as Value
-const icons = (run: (input: Command) => Promise<Value>, skills: string[]) => (
-  <Bridge.Provider value={{ view: {} as ViewBridge, command: run }}>
-    {skills.map((skill, i) => (
-      <SkillIcon key={i} skill={skill} />
-    ))}
-  </Bridge.Provider>
-)
-/** A command that answers each call with the next of the outcomes, the last one repeating */
-function scripted(...outcomes: ('icon' | 'none' | string)[]) {
-  const run = vi.fn(async (_input: Command): Promise<Value> => {
-    const outcome = outcomes[Math.min(run.mock.calls.length - 1, outcomes.length - 1)]
-    if (outcome === 'icon') return png
-    if (outcome === 'none') return null
-    throw { code: outcome }
-  })
-  return run
-}
-const shown = (view: { container: HTMLElement }) => view.container.querySelectorAll('img.icon').length
-
-it('asks for every icon of a review at once', async () => {
-  const run = vi.fn(async (_input: Command): Promise<Value> => {
-    await new Promise((resolve) => setTimeout(resolve, 1))
-    return png
-  })
-  const view = render(
-    icons(
-      run,
-      Array.from({ length: 300 }, (_, i) => `action:${6001 + i}`),
-    ),
-  )
-  await waitFor(() => expect(shown(view)).toBe(300), { timeout: 3000 })
-  expect(run).toHaveBeenCalledTimes(300)
-})
-
-it('asks again five seconds after a request fails', async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-  const run = scripted('quota_exceeded', 'icon')
-  const view = render(icons(run, ['action:7001']))
-  await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
-  expect(shown(view)).toBe(0)
-  await vi.advanceTimersByTimeAsync(5000)
-  await waitFor(() => expect(shown(view)).toBe(1))
-  expect(run).toHaveBeenCalledTimes(2)
-})
-
-it('keeps asking while the game data stays unavailable', async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-  const run = scripted('unavailable', 'unavailable', 'unavailable', 'icon')
-  const view = render(icons(run, ['action:7101']))
-  await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
-  for (let i = 0; i < 3; i++) await vi.advanceTimersByTimeAsync(5000)
-  await waitFor(() => expect(shown(view)).toBe(1))
-  expect(run).toHaveBeenCalledTimes(4)
-})
-
-it('never asks again for an icon the game data lacks', async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-  const run = scripted('none')
-  const first = render(icons(run, ['action:7201']))
-  await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
-  await vi.advanceTimersByTimeAsync(15000)
-  expect(run).toHaveBeenCalledTimes(1)
-  first.unmount()
-  render(icons(run, ['action:7201']))
-  await vi.advanceTimersByTimeAsync(5000)
-  expect(run).toHaveBeenCalledTimes(1)
-})
-
-it('stops asking once the icon is no longer shown', async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-  const run = scripted('unavailable')
-  const view = render(icons(run, ['action:7301']))
-  await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
-  view.unmount()
-  await vi.advanceTimersByTimeAsync(15000)
-  expect(run).toHaveBeenCalledTimes(1)
-})
-
-it('shares one request among the icons of the same key', async () => {
-  const run = scripted('icon')
-  const view = render(
-    icons(
-      run,
-      Array.from({ length: 5 }, () => 'action:7401'),
-    ),
-  )
-  await waitFor(() => expect(shown(view)).toBe(5))
-  expect(run).toHaveBeenCalledTimes(1)
+  vi.advanceTimersByTime(60_000)
+  expect(src(render(<SkillIcon skill="action:7101" />))).toBe('/client/icon/action/7101')
 })

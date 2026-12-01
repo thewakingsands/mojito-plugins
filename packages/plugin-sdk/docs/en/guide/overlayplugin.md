@@ -200,34 +200,17 @@ When the page calls `getCombatants`, LookingGrass passes the fields of the call,
 
 ### Game icons
 
-`getGameIcon` is an extra call LookingGrass provides, which lets a page show in-game icons, such as job icons:
+A page can show in-game icons, such as job icons, directly through addresses that LookingGrass provides:
 
-```js
-OverlayPluginApi.callHandler(JSON.stringify({ call: 'getGameIcon', type: 'job', id: 21 }), (result) => {
-  const url = JSON.parse(result) // the icon's address, null, or { error }
-})
+```html
+<img src="/client/icon/job/21" alt="">
 ```
 
-LookingGrass passes `{ type, id }` to the background's `${channel}/icons` command, and the background decides which types to support. The official overlay plugins use `type: 'job'` with the ClassJob row number for job icons, and `action` and `status` for ability and status icons. The background can read icons with the `data.read` permission and return the address obtained from `context.data.image`, or `null` if it can't be found. The following example supports only job icons:
-
-```ts
-await context.views.onCommand('combat/icons', async (input) => {
-  const { type, id } = input as { type: string; id: number }
-  if (type !== 'job' || !Number.isSafeInteger(id) || id < 1) return { error: 'invalid_argument' }
-  // Job icons are in the 062000 directory, and the file name is 62100 plus the ClassJob row number
-  const iconId = 62100 + id
-  const path = `ui/icon/062000/${String(iconId).padStart(6, '0')}`
-  return (await context.data.image(`${path}_hr1.tex`)) ?? context.data.image(`${path}.tex`)
-})
-```
-
-This code needs the `data.read` permission declared in the manifest. For how to read game images, see [Game Data](./game-data.md).
-
-`legacy-dom` pages in the plugin package can also call `getGameIcon`, and it is the only feature they can use through `callHandler`.
+Action and status icons are `/client/icon/action/<row ID>` and `/client/icon/status/<row ID>`; for the complete list of addresses, see [Game data](./game-data.md#images). Using these addresses requires declaring the `data.read` permission in the manifest. `modern`, `legacy-dom` and `actws` pages can all use them, and so can an overlay opened in OBS. If the page used to load icons from elsewhere, just change the addresses to these.
 
 ### Calling the plugin's own commands (Plugin API 2.4)
 
-Since Plugin API 2.4, a `modern` page can call any command registered by the plugin it belongs to. When a page calls `callHandler`, and the call name isn't one of those LookingGrass handles itself (`subscribe`, `unsubscribe`, `getLanguage`, `endEncounter`, `getCombatants`, `getGameIcon` and `makeScreenshot`), and it isn't empty and contains no `/`, LookingGrass forwards it to the background's `${channel}/<call name>` command, and all fields other than `call` and `rseq` are passed to the background as parameters.
+Since Plugin API 2.4, a `modern` page can call any command registered by the plugin it belongs to. When a page calls `callHandler`, and the call name isn't one of those LookingGrass handles itself (`subscribe`, `unsubscribe`, `getLanguage`, `endEncounter`, `getCombatants` and `makeScreenshot`), and it isn't empty and contains no `/`, LookingGrass forwards it to the background's `${channel}/<call name>` command, and all fields other than `call` and `rseq` are passed to the background as parameters.
 
 For example, to let a page read a piece of text aloud, the page calls:
 
@@ -306,4 +289,5 @@ Only pages that belong to the same website (origin) as the address the user fill
 - An overlay page written for ACT can be put into the plugin package as it is and registered as an overlay with `compatibility`.
 - Choose `protocol` according to the interface the page uses: `modern`, `legacy-dom` or `actws`.
 - The background uses the combat statistics service and publishes the state to `channel` with `overlayProducer`.
-- The page's `getCombatants`, `getGameIcon` and other calls are converted into commands that start with `channel`, and are implemented by the background.
+- The page's `getCombatants` and other calls are converted into commands that start with `channel`, and are implemented by the background.
+- Pages show game icons directly through addresses such as `/client/icon/…`.
