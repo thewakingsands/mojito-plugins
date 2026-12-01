@@ -311,7 +311,7 @@ function showResult(verification, bytes) {
   if (bytes) {
     downloadUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }))
     element('download').href = downloadUrl
-    element('download').download = `${manifest.id ?? 'plugin'}-${manifest.version ?? 'package'}.mojito`
+    element('download').download = `${manifest.id ?? 'plugin'}-${manifest.version ?? 'package'}.lgpkg`
     element('download').hidden = false
   }
   // Without a download the copy button is the entry's main action
@@ -346,7 +346,7 @@ async function verifyFile(file) {
       show('done', `${file.name}：签名与全部文件校验通过。`)
     },
     '校验未通过',
-    '文件已损坏、在签名后被改动，或者不是 Mojito 插件包。',
+    '文件已损坏、在签名后被改动，或者不是透镜草插件包。',
   )
 }
 element('choose-package').addEventListener('click', () => element('package-file').click())
@@ -357,7 +357,7 @@ element('package-file').addEventListener('change', async (event) => {
 })
 dropzone('package-drop', async (transfer) => {
   const files = Array.from(transfer.files)
-  if (files.length !== 1) return showError(new Error('一次拖入一个 .mojito 文件。'), '无法校验')
+  if (files.length !== 1) return showError(new Error('一次拖入一个 .lgpkg 文件。'), '无法校验')
   await verifyFile(files[0])
 })
 

@@ -10,7 +10,7 @@ const cli = fileURLToPath(
   new URL(`../target/release/mojito-package${process.platform === 'win32' ? '.exe' : ''}`, import.meta.url),
 )
 const example = fileURLToPath(new URL('../examples/catalog/', import.meta.url))
-const examplePackage = path.join(example, 'first.mojito')
+const examplePackage = path.join(example, 'first.lgpkg')
 const exampleBytes = await readFile(examplePackage)
 const inspection = JSON.parse(execFileSync(cli, ['verify', examplePackage], { encoding: 'utf8' }))
 const manifest = JSON.parse(await readFile(path.join(example, 'plugin/plugin.json'), 'utf8'))
@@ -30,7 +30,7 @@ assert.deepEqual(JSON.parse(await readFile(path.join(example, 'catalog.json'), '
       pluginId: manifest.id,
       version: manifest.version,
       apiVersion: manifest.apiVersion,
-      downloadUrl: 'https://plugins.example.test/first.mojito',
+      downloadUrl: 'https://plugins.example.test/first.lgpkg',
       size: exampleBytes.length,
       sha256: createHash('sha256').update(exampleBytes).digest('hex'),
       manifest: inspection.metadata.manifest,
@@ -61,7 +61,7 @@ try {
     mode: 0o600,
   })
   for (const compression of ['copy', 'lzma2']) {
-    const output = path.join(root, `${compression}.mojito`)
+    const output = path.join(root, `${compression}.lgpkg`)
     const packed = JSON.parse(execFileSync(cli, ['pack', input, key, output, compression], { encoding: 'utf8' }))
     const verified = JSON.parse(execFileSync(cli, ['verify', output, packed.signer.fingerprint], { encoding: 'utf8' }))
     assert.equal(verified.signatureValid, true)
@@ -71,7 +71,7 @@ try {
     assert.throws(() => execFileSync(cli, ['pack', input, key, output, 'unsupported'], { stdio: 'pipe' }))
     const changed = await readFile(output)
     changed[changed.length - 1] ^= 1
-    const tampered = path.join(root, `${compression}-tampered.mojito`)
+    const tampered = path.join(root, `${compression}-tampered.lgpkg`)
     await writeFile(tampered, changed)
     assert.throws(() => execFileSync(cli, ['verify', tampered], { stdio: 'pipe' }))
   }

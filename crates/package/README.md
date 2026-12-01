@@ -1,4 +1,4 @@
-# Mojito plugin package
+# LookingGrass plugin package
 
 English | [简体中文](README.zh-CN.md)
 
@@ -13,7 +13,7 @@ Plugin authors can use the [npm tool](../../packages/package/README.md) with Nod
 ```sh
 npx @ffcafe/mojito-package keygen
 npx @ffcafe/mojito-package pack ./dist
-npx @ffcafe/mojito-package verify ./dist.mojito
+npx @ffcafe/mojito-package verify ./dist.lgpkg
 ```
 
 It includes precompiled WASM and prints the complete file's catalog `size` and `sha256`. The native CLI below is built from source for host and server development.
@@ -48,10 +48,10 @@ panics at the ABI boundary; it cannot recover from process aborts or allocation
 failure. Keep the loaded library alive through all calls and buffer releases.
 
 ```sh
-mojito-package pack ./plugin ./private.jwk ./plugin.mojito lzma2
-mojito-package inspect ./plugin.mojito
-mojito-package verify ./plugin.mojito EXPECTED_SHA256_FINGERPRINT
-mojito-package read ./plugin.mojito backend/index.mjs
+mojito-package pack ./plugin ./private.jwk ./plugin.lgpkg lzma2
+mojito-package inspect ./plugin.lgpkg
+mojito-package verify ./plugin.lgpkg EXPECTED_SHA256_FINGERPRINT
+mojito-package read ./plugin.lgpkg backend/index.mjs
 ```
 
 Input must contain `plugin.json` and its declared entry. Keep the private Ed25519 JWK
@@ -61,7 +61,7 @@ symlinks, special files and paths that conflict on Windows are rejected. No pack
 scripts or plugin code execute while packing. CLI verification checks all member CRCs.
 
 An Ed25519 private JWK uses `kty: "OKP"`, `crv: "Ed25519"`, a base64url public `x`,
-and private 32-byte seed `d`. Existing Mojito signing keys are accepted. Node can
+and private 32-byte seed `d`. Existing LookingGrass signing keys are accepted. Node can
 create one with `generateKeyPairSync('ed25519').privateKey.export({format:'jwk'})`.
 Keep the private key confidential and distribute the public fingerprint separately.
 
@@ -75,7 +75,7 @@ API compatibility and signer continuity rules.
 
 ## Publication
 
-Each `.mojito` carries its signature. The distribution package's
+Each `.lgpkg` carries its signature. The distribution package's
 `preparePublication(bytes, downloadUrl)` verifies the package and returns the catalog
 release for that artifact. The installer stores worker packages as archives and
 extracts native packages according to the signed manifest entry.
@@ -95,7 +95,7 @@ New keys must be exported before packing, and keys are kept in the current page 
 and use the same key for each update: changing it changes the publisher and, if users continue the
 update, deletes the old plugin's data and permissions.
 
-Packing and verification display the complete `.mojito` file's `size` and `sha256` for the catalog.
+Packing and verification display the complete `.lgpkg` file's `size` and `sha256` for the catalog.
 Manifest, member and signer details can be expanded. A valid self-signature does not authenticate
 a publisher's identity.
 
@@ -118,13 +118,13 @@ keeps the existing Windows x64 native ABI; cross-platform packing does not expan
 native runtime support.
 
 The signed digest covers the inner 7z, while catalog size/hash describe the complete
-`.mojito` artifact. Parsing uses the declared prefix length, never a magic scan.
+`.lgpkg` artifact. Parsing uses the declared prefix length, never a magic scan.
 Duplicate JSON keys, unsupported fields/algorithms, noncanonical base64url, changed
 bytes, inconsistent manifests, solid blocks, unsafe/conflicting paths, links and
 oversized content are rejected. Limits: 256 MiB package, 256 MiB expanded, 32 MiB per
 member, 4096 entries. 7z header parsing uses sevenz-rust2; data blocks accept Copy/LZMA2.
 
-Mojito installs JS packages as one immutable archive snapshot and serves their ESM,
+LookingGrass installs JS packages as one immutable archive snapshot and serves their ESM,
 HTML and assets through `mojito-plugin:`. Reading compressed JS still decodes it in
 memory. Native packages are extracted to the version directory before loading. Both
 modes retain the existing transaction journal, rollback and publisher-key binding.

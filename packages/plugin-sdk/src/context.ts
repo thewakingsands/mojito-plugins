@@ -236,14 +236,14 @@ export interface UiService {
   setPreferenceItems(items: readonly PreferenceItem[]): Promise<void>
 }
 export interface PluginNotification {
-  /** 1 to 80 characters */
+  /** Must not be empty */
   title: string
-  /** 0 to 500 characters; an empty string when omitted */
+  /** An empty string when omitted */
   detail?: string
 }
 export interface NotificationsService {
   /**
-   * Adds a notification to the Mojito notification list, kept until Mojito exits.
+   * Adds a notification to the LookingGrass notification list, kept until LookingGrass exits.
    * @since Plugin API 1.6.0
    */
   send(notification: PluginNotification, options?: SubscribeOptions): Promise<void>

@@ -1,8 +1,8 @@
-# Matcha for Mojito
+# Matcha（透镜草插件版）
 
 [English](README.md) | 简体中文
 
-Matcha 的 Mojito 插件版。后端迁移自 `Cafe.Matcha`，界面使用 `vendor/matcha-overlay` 的固定提交，沿用 AGPL-3.0 许可。
+Matcha 的透镜草插件版。后端迁移自 `Cafe.Matcha`，界面使用 `vendor/matcha-overlay` 的固定提交，沿用 AGPL-3.0 许可。
 
 ## 构建和安装
 
@@ -17,15 +17,15 @@ pnpm --filter @ffcafe/mojito-matcha... build
 构建结果位于 `packages/matcha/dist`。用现有 Rust CLI 和自己的 Ed25519 私钥 JWK 签名：
 
 ```sh
-mojito-package pack packages/matcha/dist private-key.json Matcha-4.0.0-mojito.10.mojito lzma2
-mojito-package verify Matcha-4.0.0-mojito.10.mojito
+mojito-package pack packages/matcha/dist private-key.json Matcha-4.0.0-mojito.10.lgpkg lzma2
+mojito-package verify Matcha-4.0.0-mojito.10.lgpkg
 ```
 
-在 Mojito 的插件页安装生成的 `.mojito` 包，按需授予敏感权限，然后启用。启动后提供 **Matcha** 悬浮窗，以及“设置 › 插件设置”里的 **Matcha 设置**页。主窗口里没有 Matcha 的功能页，全部功能都在悬浮窗里。
+在透镜草的插件页安装生成的 `.lgpkg` 包，按需授予敏感权限，然后启用。启动后提供 **Matcha** 悬浮窗，以及“设置 › 插件设置”里的 **Matcha 设置**页。主窗口里没有 Matcha 的功能页，全部功能都在悬浮窗里。
 
-悬浮窗的界面来自 `vendor/matcha-overlay`，和 ACT 版共用同一套界面：固定的深色半透明底，配色、字号和控件沿用 Mojito 的深色主题。设置页使用宿主的 `/host/mojito-base.css`，修改立即生效。
+悬浮窗的界面来自 `vendor/matcha-overlay`，和 ACT 版共用同一套界面：固定的深色半透明底，配色、字号和控件沿用透镜草的深色主题。设置页使用宿主的 `/host/mojito-base.css`，修改立即生效。
 
-包格式和 worker 的状态发布使用当前的 Mojito SDK。需要 Plugin API 2.0；能力以 `context.capabilities.get()` 报告的状态为准，运行中修改授权无需重启。通知使用 SDK 的 `context.notifications.send`。
+包格式和 worker 的状态发布使用当前的透镜草 SDK。需要 Plugin API 2.0；能力以 `context.capabilities.get()` 报告的状态为准，运行中修改授权无需重启。通知使用 SDK 的 `context.notifications.send`。
 
 官方构建将插件主页指向 Matcha 包的实际构建提交，`SOURCE.txt` 记录 UI 子模块提交。Geist 与 Geist Mono 的许可证从锁定依赖复制到 `third-party/`。
 
@@ -44,9 +44,9 @@ mojito-package verify Matcha-4.0.0-mojito.10.mojito
 
 `matcha-overlay` 可独立构建、部署为静态网站，用在 ACT OverlayPlugin。原有 `OVERLAY_WS` WebSocket 参数及 `OverlayPluginApi` 接入继续可用。
 
-在 Mojito 内加载时自动使用 SDK bridge。可以用 `?source=mojito` 显式选择；此模式需要真正的 Mojito bridge。ACT 与 Mojito 模式分别使用各自的配置存储，不会共享两个宿主的个人数据。
+在透镜草内加载时自动使用 SDK bridge。可以用 `?source=mojito` 显式选择；此模式需要真正的透镜草 bridge。ACT 与透镜草模式分别使用各自的配置存储，不会共享两个宿主的个人数据。
 
-Mojito 模式通过宿主本地数据接口读取物品、地图、图标、FATE、副本、世界、钓鱼和潜水艇数据。宝图坐标由游戏的藏宝点与地图表换算，FATE 和临界遭遇通过客户端场景资源关联区域，以太之光的位置也取自场景资源；预设从 RelicNote 读取。客户端版本或数据语言变化后重新加载，读取失败时显示不可用，不回退到静态游戏表或 XIVAPI。ACT 模式单独加载原有数据，Mojito 构建不包含这批静态表。
+透镜草模式通过宿主本地数据接口读取物品、地图、图标、FATE、副本、世界、钓鱼和潜水艇数据。宝图坐标由游戏的藏宝点与地图表换算，FATE 和临界遭遇通过客户端场景资源关联区域，以太之光的位置也取自场景资源；预设从 RelicNote 读取。客户端版本或数据语言变化后重新加载，读取失败时显示不可用，不回退到静态游戏表或 XIVAPI。ACT 模式单独加载原有数据，透镜草构建不包含这批静态表。
 
 装备魔晶石槽位从本地装备详情图集读取，优先高清版。图集缺失、尺寸变化或无法加载时，槽位显示等级或空槽符号，禁断槽以 `+` 区分。ACT 版使用自带的槽位 PNG。
 
@@ -68,7 +68,7 @@ node packages/matcha/scripts/package.mjs --origin=https://your-service.example
 
 ## 数据与兼容性
 
-数据包使用 Mojito 提供的类型名称，不引入另一套 opcode 或扫描器。二进制字段沿用 Matcha 的已知布局；实际游戏版本仍须由宿主提供匹配的客户端配置。采集属性只读，不能读取时不编造数值，也不会上传不完整的钓鱼样本。
+数据包使用透镜草提供的类型名称，不引入另一套 opcode 或扫描器。二进制字段沿用 Matcha 的已知布局；实际游戏版本仍须由宿主提供匹配的客户端配置。采集属性只读，不能读取时不编造数值，也不会上传不完整的钓鱼样本。
 
 后端迁移来源：Cafe.Matcha `15b2d4adece864c7a0f15729d7179e5b7d2ab821`；前端的版本由 `vendor/matcha-overlay` 子模块提交固定。本包不包含源仓库的私密配置、发布凭据或本地验收记录。
 

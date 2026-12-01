@@ -5,7 +5,7 @@ import { officialTemplates } from './templates.mjs'
 const [reportPath, ...selected] = process.argv.slice(2)
 assert(reportPath, 'Usage: node scripts/overlay-templates/verify-browser-release.mjs <report.json> [template ...]')
 const report = JSON.parse(await readFile(reportPath, 'utf8'))
-assert(typeof report.host === 'string' && report.host.length > 0, 'Record the tested Mojito build')
+assert(typeof report.host === 'string' && report.host.length > 0, 'Record the tested LookingGrass build')
 assert(Array.isArray(report.templates), 'Missing browser acceptance results')
 for (const name of selected.length ? new Set(selected) : officialTemplates) {
   assert(officialTemplates.includes(name), `Not an official release template: ${name}`)

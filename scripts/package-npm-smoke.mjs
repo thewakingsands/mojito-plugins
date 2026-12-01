@@ -33,12 +33,12 @@ try {
   await writeFile(key, generatePrivateKey(), { mode: 0o600, flag: 'wx' })
   for (const compression of ['copy', 'lzma2']) {
     const wasmBytes = packFiles(files, await readFile(key, 'utf8'), compression)
-    const wasmFile = path.join(root, `wasm-${compression}.mojito`)
+    const wasmFile = path.join(root, `wasm-${compression}.lgpkg`)
     await writeFile(wasmFile, wasmBytes)
     const nativeResult = JSON.parse(run(native, ['verify', wasmFile]))
     assert.deepEqual(nativeResult.metadata.manifest, manifest)
     assert.equal(run(native, ['read', wasmFile, 'backend/main.mjs']), source.toString())
-    const nativeFile = path.join(root, `native-${compression}.mojito`)
+    const nativeFile = path.join(root, `native-${compression}.lgpkg`)
     run(native, ['pack', input, key, nativeFile, compression])
     assert.deepEqual(verifyPackage(await readFile(nativeFile)).metadata.manifest, manifest)
   }
@@ -72,7 +72,7 @@ try {
     env,
   })
   const cli = path.join(app, 'node_modules/@ffcafe/mojito-package/dist/cli.js')
-  const output = path.join(root, 'installed.mojito')
+  const output = path.join(root, 'installed.lgpkg')
   run(process.execPath, [cli, 'pack', input, '--key', key, '--output', output], { cwd: app, env })
   const result = JSON.parse(run(process.execPath, [cli, 'verify', output], { cwd: app, env }))
   assert.deepEqual(

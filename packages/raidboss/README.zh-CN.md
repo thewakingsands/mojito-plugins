@@ -3,15 +3,15 @@
 [English](README.md) | 简体中文
 
 本包改编自 [vendor/cactbot/PROVENANCE.md](vendor/cactbot/PROVENANCE.md) 中记录的固定 cactbot 版本。
-它消费结构化的 Mojito 事件；正式匹配从不合成战斗日志行。对应的普通 Worker 插件是
+它消费结构化的透镜草事件；正式匹配从不合成战斗日志行。对应的普通 Worker 插件是
 `@ffcafe/mojito-plugin-raidboss`，附带固定的上游规则和时间轴集合。P1N 是验收的参考战斗。
 每条规则分别报告不支持或不可用的输入。
 
 先构建 SDK 和运行时，再构建 `@ffcafe/mojito-plugin-raidboss`。用现有的包 CLI 为生成的目录签名：
 
 ```sh
-mojito-package pack packages/plugin-raidboss/dist private-key.json Raidboss.mojito lzma2
-mojito-package verify Raidboss.mojito
+mojito-package pack packages/plugin-raidboss/dist private-key.json Raidboss.lgpkg lzma2
+mojito-package verify Raidboss.lgpkg
 ```
 
 私钥是 Ed25519 JWK，放在包之外。签名后的包通过普通的插件界面安装。插件需要 Plugin API 2.0。

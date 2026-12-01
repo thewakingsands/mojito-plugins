@@ -14,7 +14,7 @@ node packages/raidboss-tools/dist/cli.js \
   --key /path/to/private-key.json \
   --id author.raidboss-rules --name 'My Raidboss rules' --version 1.0.0 \
   --entry /path/to/rules.ts --timeline /path/to/timeline.txt \
-  --out /path/to/MyRaidbossRules.mojito
+  --out /path/to/MyRaidbossRules.lgpkg
 ```
 
 `--entry` and `--timeline` may be repeated. Entries must be local `.js`, `.mjs` or
@@ -37,7 +37,7 @@ Compilation does not execute the input; enabling the resulting ordinary Worker p
 does execute it under the existing host permissions.
 
 The result includes the shared management page, overlay, fixed runtime provenance and
-license. It uses the existing Rust codec to produce a signed `.mojito` envelope and 7z archive,
+license. It uses the existing Rust codec to produce a signed `.lgpkg` envelope and 7z archive,
 the generated envelope can be verified with the same CLI. `--key` is an Ed25519 private JWK;
 keep it outside source and plugin directories. Import
 it through the normal plugin installer and enable only one Raidboss plugin. Audio is

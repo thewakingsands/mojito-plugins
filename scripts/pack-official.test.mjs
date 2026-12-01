@@ -58,11 +58,11 @@ test('official packages and checksums contain only the approved plugins', async 
         return { ...m, homepage: record.source }
       }),
     ])
-    const expected = manifests.map((m) => `${m.id}-${m.version}.mojito`).sort()
+    const expected = manifests.map((m) => `${m.id}-${m.version}.lgpkg`).sort()
     for (const scenario of ['clean', 'stale']) {
       if (scenario === 'stale') {
         await mkdir(output, { recursive: true })
-        await writeFile(path.join(output, 'ffcafe.overlay-mopimopi2-0.2.0.mojito'), 'old package')
+        await writeFile(path.join(output, 'ffcafe.overlay-mopimopi2-0.2.0.lgpkg'), 'old package')
         await writeFile(path.join(output, 'mopimopi2-source.tar.gz'), 'old archive')
         await writeFile(path.join(output, 'kagerou-source.tar.gz'), 'old approved-template archive')
         await writeFile(path.join(output, 'SHA256SUMS'), 'old checksums')
@@ -83,7 +83,7 @@ test('official packages and checksums contain only the approved plugins', async 
       )
       assert.deepEqual(actualSums, expectedSums.sort(), scenario)
       for (const manifest of manifests) {
-        const file = path.join(output, `${manifest.id}-${manifest.version}.mojito`)
+        const file = path.join(output, `${manifest.id}-${manifest.version}.lgpkg`)
         const { metadata, signer, files } = verifyPackage(await readFile(file))
         assert.equal(signer.fingerprint, fingerprint)
         const packaged = metadata.manifest
@@ -101,7 +101,7 @@ test('official packages and checksums contain only the approved plugins', async 
         if (manifest.id === 'ffcafe.matcha') assert(!files.some(({ path }) => path === 'SOURCE.json'))
       }
       const matcha = manifests.find((m) => m.id === 'ffcafe.matcha')
-      const matchaFile = path.join(output, `${matcha.id}-${matcha.version}.mojito`)
+      const matchaFile = path.join(output, `${matcha.id}-${matcha.version}.lgpkg`)
       assert.equal(
         execFileSync(cli, ['read', matchaFile, 'SOURCE.txt'], { encoding: 'utf8' }),
         `https://github.com/thewakingsands/matcha-overlay/tree/${uiRevision}\n`,
@@ -122,7 +122,7 @@ test('official packages and checksums contain only the approved plugins', async 
           assert.deepEqual(
             execFileSync(cli, [
               'read',
-              path.join(output, `${manifest.id}-${manifest.version}.mojito`),
+              path.join(output, `${manifest.id}-${manifest.version}.lgpkg`),
               `licenses/${font}-LICENSE`,
             ]),
             await readFile(path.join(root, `scripts/overlay-templates/font-licenses/${font}-LICENSE`)),

@@ -132,7 +132,7 @@ function buildFields() {
   prepend(
     'output-fields',
     switchRow('output.tts', '语音播报'),
-    switchRow('output.toast', 'Mojito 通知', '在 Mojito 的通知列表里显示提醒。'),
+    switchRow('output.toast', '透镜草通知', '在透镜草的通知列表里显示提醒。'),
   )
   prepend(
     'fishing-fields',

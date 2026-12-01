@@ -25,7 +25,7 @@ for (const [id, directory] of plugins) {
   const parsed = manifest(JSON.parse(await readFile(path.join(input, 'plugin.json'), 'utf8')))
   assert.equal(parsed.id, id)
   assert(parsed.homepage && parsed.license, `Build official source and license metadata for ${id} first`)
-  const filename = `${id}-${parsed.version}.mojito`
+  const filename = `${id}-${parsed.version}.lgpkg`
   const file = path.join(output, filename)
   execFileSync(cli, ['pack', input, path.resolve(key), file, 'lzma2'], { stdio: ['ignore', 'pipe', 'pipe'] })
   execFileSync(cli, ['verify', file, fingerprint], { stdio: ['ignore', 'pipe', 'pipe'] })

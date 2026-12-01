@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Build `@ffcafe/mojito-combat-model` and `@ffcafe/mojito-combat-statistics`, and build a compatible Mojito host. Run the following from the plugin repository. Output directories must be disposable; the driver installs the plugin and clears its own history.
+Build `@ffcafe/mojito-combat-model` and `@ffcafe/mojito-combat-statistics`, and build a compatible LookingGrass host. Run the following from the plugin repository. Output directories must be disposable; the driver installs the plugin and clears its own history.
 
 ```sh
 MOJITO_ACCEPTANCE_OUTPUT=/absolute/capacity.json \
@@ -31,12 +31,12 @@ Memory measurements and snapshot errors are diagnostic. Only the deterministic c
 
 ## Real recordings and Windows
 
-The host already has `scripts/plugin-isolation/combat-replay-main.cjs`, which reads an `.mjrec` through the production ParserService, PacketSession and plugin host:
+The host already has `scripts/plugin-isolation/combat-replay-main.cjs`, which reads an `.lgrec` through the production ParserService, PacketSession and plugin host:
 
 ```sh
 MOJITO_COMBAT_OUTPUT=/absolute/disposable-profile \
   /absolute/electron /absolute/mojito/scripts/plugin-isolation/combat-replay-main.cjs \
-  --plugins-root /absolute/mojito-plugins --recording /absolute/sample.mjrec \
+  --plugins-root /absolute/mojito-plugins --recording /absolute/sample.lgrec \
   --speed 1 --out /absolute/private-results.json
 ```
 

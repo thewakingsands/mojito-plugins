@@ -1,141 +1,92 @@
-# Mojito plugins
+# LookingGrass Plugins
 
 English | [简体中文](README.zh-CN.md)
 
-[Plugin development documentation](https://thewakingsands.github.io/mojito-plugins/docs/en/): API, permissions, views, style, signing and publication.
+This repository holds the LookingGrass plugin SDK, the packaging tool, developer examples and all official plugins. Damage statistics, raid callouts, overlays and the other features of LookingGrass are all provided by plugins.
 
-The Mojito plugin SDK, package codec, author examples and official plugins.
-Use Node 24, pnpm 12.13.0 and stable Rust. Clone this repository on its own:
+- **Built on web technologies**: The plugin background is a standard ES module and pages are ordinary web pages, built with frontend tools such as Vite and React; pages support HMR during development.
+- **Runs without packaging**: Register the plugin folder in LookingGrass to run it, without changing LookingGrass itself.
+- **Complete TypeScript types**: The session, game state, combat events and game data are obtained through subscriptions, and the SDK ships complete type declarations.
+- **Consistent interface style**: The host injects `--mojito-*` style variables into every page and offers an optional base stylesheet, so plugin pages match the main window and follow the light and dark themes.
+- **Self-publishing**: Sign the plugin package with your own key and put it on any static website with a `catalog.json`; users add that plugin repository to install and update the plugin.
+- **Native plugin support**: When lower-level access is needed, write a native Windows DLL plugin through the C ABI.
+
+## Getting started
+
+A plugin needs only two files. `plugin.json` declares the plugin's ID, entry and the permissions it needs:
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "example.hello-lookinggrass",
+  "name": "Hello LookingGrass",
+  "version": "0.1.0",
+  "apiVersion": "^2.0.0",
+  "entry": { "kind": "worker", "path": "entry.mjs" },
+  "capabilities": ["session.read"],
+  "networkOrigins": []
+}
+```
+
+`entry.mjs` is the plugin's background; LookingGrass calls `activate(context)` when it starts the plugin:
+
+```js
+export async function activate(context) {
+  const subscription = context.session.subscribe((batch) => {
+    for (const session of batch.items) context.log.info('Session changed', { state: session.state })
+  })
+  await subscription.ready
+  return () => subscription.dispose()
+}
+```
+
+Register the folder in the LookingGrass developer tools and start it, and the plugin logs show each change of the session state. For the full steps, as well as pages, overlays, permissions, packaging and publishing, see the [plugin documentation](https://thewakingsands.github.io/mojito-plugins/docs/en/).
+
+Plugins can be packaged and verified with the npm tool [`@ffcafe/mojito-package`](packages/package/README.md), or with the in-browser [package workbench](https://thewakingsands.github.io/mojito-plugins/), which keeps keys and files on your machine.
+
+## Developer examples
+
+- [`examples/plugin-worker`](examples/plugin-worker): a plugin with only a background, which subscribes to the session state, writes logs and saves its configuration.
+- [`examples/plugin-views`](examples/plugin-views/README.md): a plugin with pages and overlays, showing how the background and pages communicate and how to use HMR during development.
+- [`examples/tts-provider`](examples/tts-provider): a plugin that provides two beep voices for text-to-speech and speaks in two TTS channels.
+- [`examples/plugin-native-rust`](examples/plugin-native-rust): a native plugin written in Rust.
+- [`examples/catalog`](examples/catalog/README.md): a statically published plugin repository with signed `.lgpkg` packages and their repository metadata.
+- [`examples/overlayplugin-fixture`](examples/overlayplugin-fixture/README.md): a set of synthetic input data for testing OverlayPlugin-compatible overlays.
+
+## Official plugins
+
+The source of every official plugin is in this repository and serves as a complete reference implementation.
+
+| Plugin            | Directory                       | Description                                                                                       |
+| ----------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Combat Statistics | `packages/combat-statistics`    | Tracks damage, healing and damage taken for the party, records every encounter for review, and provides combat data to overlay plugins |
+| Raidboss          | `packages/plugin-raidboss`      | Gives text, sound and voice callouts for encounter mechanics and shows an ability timeline; the triggers come from cactbot |
+| Damage meters     | `packages/overlay-plugins`      | Includes damage meters written for OverlayPlugin, such as Kagerou, Ember and MopiMopi             |
+| Matcha            | `packages/matcha`               | Provides notifications for FATEs, duty finder and treasure hunts, along with market board prices, submarine voyages and fishing logs |
+| SkillDisplay      | `packages/plugin-skill-display` | Shows the abilities you use on a timeline                                                         |
+| DeepSeek Voices   | `packages/deepseek-tts`         | Provides DeepSeek's Stella and Tide voices for text-to-speech                                     |
+| ACT Log           | `packages/act-log`              | Writes a live capture or a replayed recording to an ACT-format log file                           |
+
+The combat model of Combat Statistics (`packages/combat-model`) splits damage over time and attributes damage to buffs. The Raidboss runtime and rule sets are in `packages/raidboss`, and the build tool for community rule packs is in `packages/raidboss-tools`. Overlay templates are built from pinned upstream commits with the patches kept in this repository.
+
+## Package format
+
+Plugins ship as `.lgpkg` files: 7z archives signed with Ed25519, verified against the signature, the signed manifest and every file in the archive. A single Rust codec (`crates/package`) provides the command-line tool, a Node-API addon and the WASM build shared by Node and browsers, and the LookingGrass host uses it to verify packages too. The native plugin protocol and C headers are in `crates/plugin-protocol` and `include`.
+
+## Contributing
+
+You need Node.js 24, pnpm 12 and stable Rust.
 
 ```sh
-git submodule update --init --recursive
+git clone --recurse-submodules https://github.com/thewakingsands/mojito-plugins.git
+cd mojito-plugins
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.129 --locked
 pnpm install --frozen-lockfile
-pnpm build:official
-pnpm typecheck
+pnpm build
 pnpm test
-pnpm test:package
-pnpm test:official
-pnpm lint
 ```
 
-`build:official` builds the SDK, Rust CLI, WASM packaging tool and official plugins without a signing key.
-The overlays fetch the upstream URLs and full commits recorded in
-`scripts/overlay-templates/build.mjs`, then apply the checked-in patches and lockfiles.
-Their runtime trees retain source links and applicable licenses.
-Skyline records the pinned upstream commit time as its build date.
+`pnpm docs:dev` previews the plugin documentation locally. Repository conventions and all check commands are in [AGENTS.md](AGENTS.md) (Chinese), and the release process for the SDK, the packaging tool and official plugins is in [docs/releasing.md](docs/releasing.md) (Chinese).
 
-## Packages
-
-- `packages/plugin-sdk`: `@ffcafe/mojito-plugin-sdk` and its public exports.
-- `packages/package`: `@ffcafe/mojito-package`, the Node CLI and shared browser WASM API. Plugin authors only need Node 24 to use the published package.
-- `packages/matcha`: Matcha worker, settings and bundled UI from `vendor/matcha-overlay`.
-- `packages/combat-model`: the combat model (periodic damage splits, buff attribution, potency samples).
-- `packages/combat-statistics`: combat statistics and its overlay service.
-- `packages/overlay-plugins`: the OverlayPlugin template plugins (Kagerou, Skyline, MopiMopi2 and others).
-- `packages/raidboss`: the fixed Raidboss runtime and rule corpus.
-- `packages/plugin-raidboss`: the official Raidboss plugin and shared views.
-- `packages/raidboss-tools`: the community rule package builder.
-- `packages/plugin-skill-display`: SkillDisplay, described below.
-- `packages/deepseek-tts`: DeepSeek voices, described below.
-- `crates/plugin-protocol` and `include`: the shared native protocol and C ABI.
-- `crates/package`: the CLI, codec, native verifier and browser package workbench.
-
-Package names and plugin IDs remain stable. The host consumes the SDK as a git dependency
-on a fixed commit of this repository, which pnpm builds with its `prepare` script, and
-the native packages through a Cargo git tag. Do not push an `sdk-v*` tag for such a
-commit: the tag publishes the SDK to npm. When changing both repositories, use temporary
-local links or Cargo overrides for development, then commit locked git sources. Keep
-those local overrides out of commits.
-
-## Publishing the SDK
-
-Push `sdk-v<version>` after setting the version in `packages/plugin-sdk/package.json`.
-The tag must match that version and point to a commit on `main`. The SDK workflow
-builds, type-checks and tests the SDK before publishing it to npm through OIDC.
-
-Configure the trusted publisher of `@ffcafe/mojito-plugin-sdk` on npm with repository
-`thewakingsands/mojito-plugins`, workflow `sdk-publish.yml`, no environment, and
-permission to run `npm publish`. No npm token secret is required.
-Complete the first publish within two days of adding the npm trusted publisher.
-
-```sh
-npm trust github @ffcafe/mojito-plugin-sdk --repo thewakingsands/mojito-plugins --file sdk-publish.yml --allow-publish
-```
-
-## Publishing the packaging tool
-
-`pnpm build:package:npm` builds the WASM and JavaScript package; `pnpm test:package:npm` checks the CLI, native interoperability and an installed npm tarball without Rust on its PATH.
-Confirm the tool's license and include its text and metadata in the npm package before publishing. Configure the trusted npm publisher for `@ffcafe/mojito-package` with workflow `package-publish.yml` in this repository.
-An authorized `package-v<version>` tag must match `packages/package/package.json` and point to a commit on `main`. The workflow builds and tests the package before publishing through OIDC.
-
-## Signing official packages
-
-Before the first official release, generate one Ed25519 JWK for all official plugins
-and retain it for future updates. Keep the key outside the repository and plugin
-input directories:
-
-```sh
-pnpm pack:official /path/to/official.jwk EXPECTED_FINGERPRINT
-```
-
-Run `pnpm build:official` first. The build records fixed GitHub source links in the plugin
-manifests. The signing command clears `dist/official` and writes one verified `.mojito` per
-official plugin and `SHA256SUMS`. Plugin versions come from their manifests.
-
-The `official-v*` tag workflow builds without secrets, transfers the runtime trees and
-CLI through an artifact, then signs in a separate job. Configure `OFFICIAL_SIGNING_JWK`
-as the shared private key secret and `OFFICIAL_SIGNER_FINGERPRINT` as its public
-fingerprint variable. Signed artifacts remain available as GitHub Release attachments.
-
-The upload job sends the signed `.mojito` packages to `POST /api/admin/drafts`
-using short-lived GitHub Actions OIDC tokens. Set `MOJITO_SERVER_URL` to the server's
-HTTPS `public_url` as a repository variable or a repository secret. The variable takes
-precedence when both are set. The upload URL is also
-the token audience. Restrict `official-v*` tag writes to trusted release maintainers.
-Use an `official-vX.Y.Z-ember` tag to publish an Ember-only release and upload only its draft.
-Confirm the signer and publish to TEST and PROD in the administration interface.
-Use Actions' **Re-run failed jobs** after an upload failure to reuse the original signed
-artifact. Re-uploading an identical published package succeeds; changed bytes require
-bumping the corresponding plugin's manifest version.
-Publishing SDK versions, tags and official packages requires the corresponding release
-authorization. The `v0.1.0` source tag used by Cargo is separate from official release tags.
-
-## Author examples
-
-`examples/plugin-worker` runs in a Worker, [`examples/plugin-views`](examples/plugin-views/README.md)
-demonstrates pages and development HMR, and `examples/plugin-native-rust` is an independent native author
-project. [`examples/overlayplugin-fixture`](examples/overlayplugin-fixture/README.md) provides synthetic
-overlay inputs. `examples/tts-provider` offers two beep voices and speaks in two TTS channels.
-[`examples/catalog`](examples/catalog/README.md) provides a static publication example
-with a signed `.mojito` package and matching catalog metadata.
-Run plugins in an installed Mojito host; building them requires this repository only.
-Host integration drivers stay in [Mojito](https://github.com/thewakingsands/mojito).
-
-## Codec and web CI
-
-Codec validation runs on Linux and Windows when its Rust sources, protocol, headers,
-test scripts, the catalog example or shared Rust build inputs change. On pull requests, the web build watches its codec
-library, web assets, npm packaging tool, build scripts and shared Rust inputs. Workspace dependency changes also trigger the web build. Changes to the checks workflow trigger both.
-
-The browser package workbench is built into `dist/package-web` with relative Worker and WASM
-URLs, so it works under the `/mojito-plugins/` Pages path. When the repository variable
-`PAGES_DEPLOY_ENABLED` is `true`, each push to `main` builds the workbench and documentation
-into one `dist/pages` artifact, with documentation under `docs/`, and deploys through
-the `github-pages` environment. Enable
-Pages with GitHub Actions as its source, allow `main` in that environment, and authorize
-deployment before setting that variable; the workflow does not enable settings automatically.
-
-## SkillDisplay
-
-`packages/plugin-skill-display` shows a time strip of your own executed skills. Add SkillDisplay
-from the host's overlay manager, then choose the time window, icon size and direction in the plugin
-settings. The settings page includes a looping preview; topmost, lock and click-through use the
-host's overlay controls.
-
-## DeepSeek voices
-
-`packages/deepseek-tts` gives Mojito DeepSeek's 海星 (stella) and 暗潮 (tide) TTS voices. It needs your
-own DeepSeek API key: enter it on the plugin's settings page and the voices become available in Mojito's
-TTS settings. The settings page also shows the cost so far, estimated at list price.
+The host application is in the [Mojito](https://github.com/thewakingsands/Mojito) repository.

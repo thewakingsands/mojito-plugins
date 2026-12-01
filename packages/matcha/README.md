@@ -1,8 +1,8 @@
-# Matcha for Mojito
+# Matcha for LookingGrass
 
 English | [简体中文](README.zh-CN.md)
 
-Matcha as a Mojito plugin. The backend is ported from `Cafe.Matcha`; the UI uses a fixed commit of `vendor/matcha-overlay` and keeps its AGPL-3.0 license.
+Matcha as a LookingGrass plugin. The backend is ported from `Cafe.Matcha`; the UI uses a fixed commit of `vendor/matcha-overlay` and keeps its AGPL-3.0 license.
 
 ## Build and install
 
@@ -17,15 +17,15 @@ pnpm --filter @ffcafe/mojito-matcha... build
 The output is in `packages/matcha/dist`. Sign it with the existing Rust CLI and your own Ed25519 private JWK:
 
 ```sh
-mojito-package pack packages/matcha/dist private-key.json Matcha-4.0.0-mojito.10.mojito lzma2
-mojito-package verify Matcha-4.0.0-mojito.10.mojito
+mojito-package pack packages/matcha/dist private-key.json Matcha-4.0.0-mojito.10.lgpkg lzma2
+mojito-package verify Matcha-4.0.0-mojito.10.lgpkg
 ```
 
-Install the generated `.mojito` package on Mojito's plugin page, grant the sensitive capabilities you want, then enable it. Once running it provides the **Matcha** overlay and the **Matcha 设置** page under Settings › Plugin settings. The main window has no Matcha feature page; everything is in the overlay.
+Install the generated `.lgpkg` package on LookingGrass's plugin page, grant the sensitive capabilities you want, then enable it. Once running it provides the **Matcha** overlay and the **Matcha 设置** page under Settings › Plugin settings. The main window has no Matcha feature page; everything is in the overlay.
 
-The overlay UI comes from `vendor/matcha-overlay` and is shared with the ACT version: a fixed dark translucent background, with colors, type sizes and controls following Mojito's dark theme. The settings page uses the host's `/host/mojito-base.css`, and changes apply immediately.
+The overlay UI comes from `vendor/matcha-overlay` and is shared with the ACT version: a fixed dark translucent background, with colors, type sizes and controls following LookingGrass's dark theme. The settings page uses the host's `/host/mojito-base.css`, and changes apply immediately.
 
-The package format and the worker's state publishing use the current Mojito SDK. Plugin API 2.0 is required; capabilities follow the state reported by `context.capabilities.get()`, and changing grants while running needs no restart. Notifications use the SDK's `context.notifications.send`.
+The package format and the worker's state publishing use the current LookingGrass SDK. Plugin API 2.0 is required; capabilities follow the state reported by `context.capabilities.get()`, and changing grants while running needs no restart. Notifications use the SDK's `context.notifications.send`.
 
 The official build points the plugin homepage to the exact Matcha package revision. `SOURCE.txt` records the UI submodule revision. Geist and Geist Mono licenses are copied from the locked dependencies into `third-party/`.
 
@@ -44,9 +44,9 @@ One worker collects data and maintains shared state. Opening the settings page o
 
 `matcha-overlay` can be built on its own and deployed as a static site for ACT OverlayPlugin. The existing `OVERLAY_WS` WebSocket parameter and `OverlayPluginApi` integration keep working.
 
-When loaded inside Mojito it uses the SDK bridge automatically. `?source=mojito` selects it explicitly; this mode requires a real Mojito bridge. ACT and Mojito modes use separate settings storage, so personal data is never shared between the two hosts.
+When loaded inside LookingGrass it uses the SDK bridge automatically. `?source=mojito` selects it explicitly; this mode requires a real LookingGrass bridge. ACT and LookingGrass modes use separate settings storage, so personal data is never shared between the two hosts.
 
-Mojito mode reads item, map, icon, FATE, duty, world, fishing and submersible data through the host's local data interface. Treasure map coordinates are converted from the game's treasure spot and map sheets; FATEs and critical engagements are tied to areas through client scene resources, which also provide aetheryte positions; presets are read from RelicNote. Data reloads when the client version or data language changes; a failed read shows as unavailable and does not fall back to static game tables or XIVAPI. ACT mode loads its original data separately, and the Mojito build does not include those static tables.
+LookingGrass mode reads item, map, icon, FATE, duty, world, fishing and submersible data through the host's local data interface. Treasure map coordinates are converted from the game's treasure spot and map sheets; FATEs and critical engagements are tied to areas through client scene resources, which also provide aetheryte positions; presets are read from RelicNote. Data reloads when the client version or data language changes; a failed read shows as unavailable and does not fall back to static game tables or XIVAPI. ACT mode loads its original data separately, and the LookingGrass build does not include those static tables.
 
 Gear materia slots use the local item-detail atlas, preferring its high-resolution texture. If the atlas is missing, unreadable or has unexpected dimensions, each slot shows its grade or an empty marker, with `+` for overmelds. The ACT overlay uses its bundled slot PNGs.
 
@@ -68,7 +68,7 @@ Custom origins cannot bypass host restrictions through settings; HTTP requests a
 
 ## Data and compatibility
 
-Packets use the type names Mojito provides; no separate opcode table or scanner is introduced. Binary fields follow Matcha's known layouts; the host must still provide a client configuration matching the actual game version. Gathering attributes are read-only; when they cannot be read no values are made up, and incomplete fishing samples are never uploaded.
+Packets use the type names LookingGrass provides; no separate opcode table or scanner is introduced. Binary fields follow Matcha's known layouts; the host must still provide a client configuration matching the actual game version. Gathering attributes are read-only; when they cannot be read no values are made up, and incomplete fishing samples are never uploaded.
 
 Backend port source: Cafe.Matcha `15b2d4adece864c7a0f15729d7179e5b7d2ab821`; the frontend version is fixed by the `vendor/matcha-overlay` submodule commit. This package contains none of the source repository's private configuration, release credentials or local acceptance records.
 

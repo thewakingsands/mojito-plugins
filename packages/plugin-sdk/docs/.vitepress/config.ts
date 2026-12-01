@@ -3,53 +3,68 @@ import llmstxt from 'vitepress-plugin-llms'
 
 function sidebar(english: boolean): DefaultTheme.SidebarItem[] {
   const prefix = english ? '/en/' : '/'
+  const group = (en: string, zh: string, items: string[][]): DefaultTheme.SidebarItem => ({
+    text: english ? en : zh,
+    items: items.map(([en, zh, path]) => ({ text: english ? en : zh, link: `${prefix}${path}` })),
+  })
   return [
-    {
-      text: english ? 'Get started' : '开始',
-      items: [
-        ['Overview', '概览', ''],
-        ['Getting started', '快速开始', 'getting-started'],
-        ['Core concepts', '核心概念', 'concepts'],
-      ].map(([en, zh, path]) => ({ text: english ? en : zh, link: `${prefix}${path}` })),
-    },
-    {
-      text: english ? 'Build a plugin' : '开发插件',
-      items: [
-        ['Pages and overlays', '页面与悬浮窗', 'features'],
-        ['Style', '样式', 'style'],
-        ['Development', '开发与调试', 'development'],
-        ['Manifest', 'Manifest', 'manifest'],
-        ['Permissions', '权限', 'permissions'],
-        ['Native plugins', '原生插件', 'native'],
-      ].map(([en, zh, path]) => ({ text: english ? en : zh, link: `${prefix}${path}` })),
-    },
-    {
-      text: 'Plugin API',
-      items: [
-        ['Services and lifecycle', '服务与生命周期', 'context'],
-        ['Data and events', '数据与事件', 'data-model'],
-        ['View bridge', '页面 bridge', 'view'],
-        ['SDK entry points', 'SDK 入口', 'exports'],
-      ].map(([en, zh, path]) => ({ text: english ? en : zh, link: `${prefix}api/${path}` })),
-    },
-    {
-      text: english ? 'Distribute' : '分发插件',
-      items: [
-        ['Package and sign', '打包与签名', 'packaging'],
-        ['Publish and update', '发布与更新', 'publishing'],
-      ].map(([en, zh, path]) => ({ text: english ? en : zh, link: `${prefix}${path}` })),
-    },
+    group('Get started', '开始', [
+      ['Introduction', '简介', ''],
+      ['Quick start', '快速开始', 'guide/quick-start'],
+      ['Tutorial: combat timer', '教程：战斗计时器', 'guide/tutorial'],
+    ]),
+    group('Essentials', '基础', [
+      ['Plugin structure', '插件的结构', 'guide/structure'],
+      ['Activation and cleanup', '激活与清理', 'guide/activation'],
+      ['Permissions', '权限', 'guide/permissions'],
+      ['Reading game state', '读取会话与游戏状态', 'guide/game-state'],
+      ['Subscriptions and batches', '订阅与批次', 'guide/subscriptions'],
+      ['Game events', '游戏事件', 'guide/events'],
+      ['Pages', '页面', 'guide/pages'],
+      ['Pages and the background', '页面与后台通信', 'guide/views'],
+      ['Overlays', '悬浮窗', 'guide/overlays'],
+      ['Config and storage', '配置与存储', 'guide/storage'],
+      ['Development and debugging', '开发与调试', 'guide/debugging'],
+    ]),
+    group('In depth', '深入', [
+      ['Sessions, characters and clocks', '会话、角色与时钟', 'guide/sessions'],
+      ['Ordered observations', '有序观测', 'guide/observations'],
+      ['Game data', '游戏数据', 'guide/game-data'],
+      ['Sound', '声音', 'guide/sound'],
+      ['Network requests', '网络请求', 'guide/network'],
+      ['Services between plugins', '插件之间的服务', 'guide/services'],
+      ['Settings search', '设置搜索', 'guide/settings-search'],
+      ['OverlayPlugin-compatible overlays', '兼容 OverlayPlugin 的悬浮窗', 'guide/overlayplugin'],
+      ['Native plugins', '原生插件', 'guide/native'],
+      ['Unit testing', '单元测试', 'guide/testing'],
+    ]),
+    group('Interface', '界面', [['Style guide', '样式指引', 'guide/style']]),
+    group('Distribute', '分发', [
+      ['Package and sign', '打包与签名', 'guide/packaging'],
+      ['Publish and update', '发布与更新', 'guide/publishing'],
+    ]),
+    group('Reference', '参考', [
+      ['Manifest', 'Manifest 字段', 'reference/manifest'],
+      ['Capabilities', '权限列表', 'reference/capabilities'],
+      ['Error codes', '错误码', 'reference/errors'],
+      ['Services API', '服务 API', 'reference/context'],
+      ['Data types', '数据类型', 'reference/data'],
+      ['Page API', '页面 API', 'reference/view'],
+      ['SDK entry points', 'SDK 入口', 'reference/sdk'],
+    ]),
   ]
 }
 
 export default defineConfig({
-  title: 'Mojito',
-  description: 'Mojito plugin development documentation · Mojito 插件开发文档',
+  title: 'LookingGrass',
+  description: 'LookingGrass plugin development documentation · 透镜草插件开发文档',
   base: '/mojito-plugins/docs/',
   markdown: { languageAlias: { mjs: 'javascript' } },
   locales: {
     root: {
       label: '简体中文',
+      title: '透镜草',
+      description: '透镜草插件开发文档',
       lang: 'zh-CN',
       themeConfig: {
         nav: [
@@ -66,6 +81,8 @@ export default defineConfig({
     },
     en: {
       label: 'English',
+      title: 'LookingGrass',
+      description: 'LookingGrass plugin development documentation',
       lang: 'en',
       themeConfig: {
         nav: [

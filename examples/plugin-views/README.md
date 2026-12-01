@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Build the SDK before starting this example; load it in an installed Mojito host. The development server runs on port 5173 with Vite 8.3.4. Enable its existing configuration with `MOJITO_DEV_HMR=1 pnpm exec vite --config examples/plugin-views/vite.config.ts` (PowerShell: set `$env:MOJITO_DEV_HMR = '1'` first).
+Build the SDK before starting this example; load it in an installed LookingGrass host. The development server runs on port 5173 with Vite 8.3.4. Enable its existing configuration with `MOJITO_DEV_HMR=1 pnpm exec vite --config examples/plugin-views/vite.config.ts` (PowerShell: set `$env:MOJITO_DEV_HMR = '1'` first).
 
 Register through the host's developer registration action, with this example's absolute `plugin.json` path:
 
@@ -51,7 +51,7 @@ The example also registers `home.html` with `placement: 'home'` and
 current `prefers-color-scheme`; the host's Appearance setting changes both pages.
 Both pages take every colour, size and control style from the host: the
 `--mojito-*` variables the host injects, and `/host/mojito-base.css`. See the SDK's
-`docs/style.md`.
+`docs/guide/style.md`.
 `main.html` and `details.html` keep the default sidebar placement. Each page calls
 `connectView()`; it receives only its document-bound view bridge.
 The worker also submits the three settings of `settings.html` with

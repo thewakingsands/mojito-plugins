@@ -1,4 +1,4 @@
-# Mojito 插件包
+# 透镜草插件包
 
 [English](README.md) | 简体中文
 
@@ -13,7 +13,7 @@
 ```sh
 npx @ffcafe/mojito-package keygen
 npx @ffcafe/mojito-package pack ./dist
-npx @ffcafe/mojito-package verify ./dist.mojito
+npx @ffcafe/mojito-package verify ./dist.lgpkg
 ```
 
 工具内置预编译 WASM，并输出完整文件的 catalog `size` 和 `sha256`。下文的原生 CLI 由宿主和服务端开发者从源码构建。
@@ -44,10 +44,10 @@ C 导出只有 `mojito_package_verify` 和 `mojito_package_free`。校验会读�
 进程 abort 和内存分配失败无法恢复。在所有调用和缓冲区释放完成之前，保持库处于加载状态。
 
 ```sh
-mojito-package pack ./plugin ./private.jwk ./plugin.mojito lzma2
-mojito-package inspect ./plugin.mojito
-mojito-package verify ./plugin.mojito EXPECTED_SHA256_FINGERPRINT
-mojito-package read ./plugin.mojito backend/index.mjs
+mojito-package pack ./plugin ./private.jwk ./plugin.lgpkg lzma2
+mojito-package inspect ./plugin.lgpkg
+mojito-package verify ./plugin.lgpkg EXPECTED_SHA256_FINGERPRINT
+mojito-package read ./plugin.lgpkg backend/index.mjs
 ```
 
 输入目录必须包含 `plugin.json` 及其声明的入口。Ed25519 私钥 JWK 和输出文件要放在输入目录之外。
@@ -56,7 +56,7 @@ mojito-package read ./plugin.mojito backend/index.mjs
 CLI 校验会检查所有成员的 CRC。
 
 Ed25519 私钥 JWK 使用 `kty: "OKP"`、`crv: "Ed25519"`、base64url 编码的公钥 `x`，以及 32 字节的
-私钥种子 `d`。现有的 Mojito 签名密钥可以直接使用。Node 可以用
+私钥种子 `d`。现有的透镜草签名密钥可以直接使用。Node 可以用
 `generateKeyPairSync('ed25519').privateKey.export({format:'jwk'})` 生成。私钥须保密，公钥指纹另行分发。
 
 宿主的 `@ffcafe/mojito-rust` Node 入口导出同步的 `packFiles(files, privateJwk, compression?)`，
@@ -67,7 +67,7 @@ API 兼容性和签名者连续性规则由宿主按 SDK 执行。
 
 ## 发布
 
-每个 `.mojito` 自带签名。分发包的 `preparePublication(bytes, downloadUrl)` 校验包并返回该产物的
+每个 `.lgpkg` 自带签名。分发包的 `preparePublication(bytes, downloadUrl)` 校验包并返回该产物的
 仓库（catalog）发布条目。安装程序把 worker 包按归档保存，原生包则按签名 manifest 中的入口解压。
 
 ## 浏览器
@@ -83,7 +83,7 @@ pnpm build:web
 新生成的私钥须先导出再打包，私钥仅在当前页面中使用。请妥善备份并在每次更新时使用同一私钥：
 私钥更换后发布者会变化，用户继续更新时，旧插件的全部数据和权限会被删除。
 
-打包和校验后直接显示完整 `.mojito` 的 `size`、`sha256`，供 catalog 发布条目使用。
+打包和校验后直接显示完整 `.lgpkg` 的 `size`、`sha256`，供 catalog 发布条目使用。
 manifest、文件和签名者信息可在详情中查看。签名有效不能证明发布者的身份。
 
 `@ffcafe/mojito-package/web` 导出 `init`、`generatePrivateKey`、`validatePrivateKey`、`packFiles` 和 `verifyPackage`，使用前先等待 `init()`。私钥统一使用 JWK JSON 文本，独立私钥校验只返回公钥和指纹；包校验结果包含完整文件的 `size` 和 `sha256`。
@@ -102,13 +102,13 @@ payload 包含 `formatVersion`、完整的 `manifest`、`archiveSize` 和小写�
 宿主解压原生条目，worker 条目则直接从归档中读取。版本 1 沿用现有的 Windows x64 原生 ABI；
 跨平台打包并不扩大原生运行时的支持范围。
 
-签名摘要覆盖内层 7z，而仓库（catalog）中的大小和哈希描述的是完整的 `.mojito` 产物。
+签名摘要覆盖内层 7z，而仓库（catalog）中的大小和哈希描述的是完整的 `.lgpkg` 产物。
 解析按声明的前缀长度进行，不扫描魔数。重复的 JSON 键、不支持的字段或算法、非规范的 base64url、
 被改动的字节、不一致的 manifest、固实块、不安全或冲突的路径、链接以及超大内容都会被拒绝。
 上限：包 256 MiB，解压后 256 MiB，单个成员 32 MiB，4096 个条目。7z 头部用 sevenz-rust2 解析；
 数据块只接受 Copy/LZMA2。
 
-Mojito 把 JS 包作为一个不可变的归档快照安装，并通过 `mojito-plugin:` 提供其中的 ESM、HTML 和资源。
+透镜草把 JS 包作为一个不可变的归档快照安装，并通过 `mojito-plugin:` 提供其中的 ESM、HTML 和资源。
 读取压缩过的 JS 仍需在内存中解码。原生包在加载前解压到版本目录。两种方式都保留现有的事务日志、
 回滚和发布者密钥绑定。
 

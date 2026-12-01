@@ -1,7 +1,7 @@
 # AGENTS.md
 
-本仓库是 Mojito 的插件 SDK、包格式编解码器、开发者示例和官方插件的 pnpm monorepo，另有一个 Cargo workspace。
-使用说明见 [README.zh-CN.md](README.zh-CN.md)。
+本仓库是透镜草的插件 SDK、包格式编解码器、开发者示例和官方插件的 pnpm monorepo，另有一个 Cargo workspace。
+使用说明见 [README.zh-CN.md](README.zh-CN.md)，SDK、打包工具和官方插件的发布流程见 [docs/releasing.md](docs/releasing.md)。
 
 ## 文档规则
 
@@ -11,7 +11,7 @@
 - **规范与设计记录分开**：
   - 规范写给之后改代码的人和 Agent，用“要／不要”的句式，适用于新功能。
   - 设计记录写某个页面或流程现在是什么样、为什么这样。
-  - 本仓库的规范是本文件和 SDK 的 `docs/style.md`（插件样式规则）；SDK 的 `GUIDE.md`、`docs/features.md` 是对外文档。
+  - 本仓库的规范是本文件和 SDK 的 `docs/guide/style.md`（插件样式规则）；SDK 的 `GUIDE.md` 和 `docs/` 中的其余页面是对外文档。
 - **随代码更新**：改变规范或页面行为的提交，在同一个提交里更新对应的文档。文档和代码不一致时修正文档，不保留过时的段落。
 - 提交信息和代码注释用英文。
 
@@ -21,7 +21,7 @@ SDK 开发文档在 `packages/plugin-sdk/docs/`，中文位于根目录，英文
 
 - `packages/plugin-sdk`：`@ffcafe/mojito-plugin-sdk`，插件作者使用的 SDK，以 LGPL-3.0-only 发布到 npm。
 - `packages/package`：`@ffcafe/mojito-package`，Node CLI 和浏览器共用的 WASM 工具包。
-- `packages/*` 的其余目录：官方插件及其依赖（`matcha`、`combat-model`、`combat-statistics`、`overlay-plugins`、`raidboss`、`plugin-raidboss`、`raidboss-tools`、`plugin-skill-display`、`deepseek-tts`）。这些包都是 `private`，不发布到 npm；官方插件以签名的 `.mojito` 包发布，列表见 `scripts/pack-official.mjs`。
+- `packages/*` 的其余目录：官方插件及其依赖（`matcha`、`combat-model`、`combat-statistics`、`overlay-plugins`、`raidboss`、`plugin-raidboss`、`raidboss-tools`、`plugin-skill-display`、`deepseek-tts`）。这些包都是 `private`，不发布到 npm；官方插件以签名的 `.lgpkg` 包发布，列表见 `scripts/pack-official.mjs`。
 - `examples/*`：开发者示例和测试插件，同属 pnpm workspace。
 - `crates/package`：包格式编解码器、CLI `mojito-package`、C ABI（`ffi` feature）和插件包工作台（`crates/package/web`）。
 - `crates/plugin-protocol` 和 `include/`：原生插件协议和 C 头文件。

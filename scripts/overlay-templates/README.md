@@ -21,11 +21,11 @@ Supplemental licenses for bundled Aldrich, Lato and Material Icons fonts are rec
 
 ## Browser acceptance before release
 
-Before releasing a changed official template supported by Mojito’s browser access, test its actual build with the current or candidate host. Copy the address from Mojito and open it in a regular browser and Linux OBS. Check combat rows, transparent clearing, reconnect, refresh, and settings. Use an isolated profile with synthetic combat data.
+Before releasing a changed official template supported by LookingGrass’s browser access, test its actual build with the current or candidate host. Copy the address from LookingGrass and open it in a regular browser and Linux OBS. Check combat rows, transparent clearing, reconnect, refresh, and settings. Use an isolated profile with synthetic combat data.
 
 Check that the bridge consumes `#access=` before the template starts and that the template can navigate and refresh its own `location.hash`. For hash routers, also check opening and leaving settings, back and forward navigation, and rebuilding the source on scene changes. Record the version, pinned source, and observed results. Redact address credentials from the evidence.
 
-Record a JSON object with `host` (the tested Mojito build) and a `templates` array. Each record has `name`, package `version`, `source` from `SOURCE.json`, `fragment`, `browser`, `obs`, and `evidence` (where to find the evidence). Set the three results to `pass` after the actual checks pass. Then run:
+Record a JSON object with `host` (the tested LookingGrass build) and a `templates` array. Each record has `name`, package `version`, `source` from `SOURCE.json`, `fragment`, `browser`, `obs`, and `evidence` (where to find the evidence). Set the three results to `pass` after the actual checks pass. Then run:
 
 ```sh
 node scripts/overlay-templates/verify-browser-release.mjs browser-report.json skyline kagerou

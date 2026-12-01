@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-先构建 SDK，再启动本示例；示例在已安装的 Mojito 宿主中加载。开发服务器使用 Vite 8.3.4，端口 5173。用 `MOJITO_DEV_HMR=1 pnpm exec vite --config examples/plugin-views/vite.config.ts` 启用现成的配置（PowerShell 中先执行 `$env:MOJITO_DEV_HMR = '1'`）。
+先构建 SDK，再启动本示例；示例在已安装的透镜草宿主中加载。开发服务器使用 Vite 8.3.4，端口 5173。用 `MOJITO_DEV_HMR=1 pnpm exec vite --config examples/plugin-views/vite.config.ts` 启用现成的配置（PowerShell 中先执行 `$env:MOJITO_DEV_HMR = '1'`）。
 
 通过宿主的开发者注册操作注册，传入本示例 `plugin.json` 的绝对路径：
 
@@ -49,7 +49,7 @@ node /path/to/mojito/scripts/plugin-isolation/run-vite-hmr.mjs /absolute/path/to
 本示例还以 `placement: 'home'` 注册了 `home.html`，以 `placement: 'settings'` 注册了
 `settings.html`。两个页面显示自己的 placement 和当前的 `prefers-color-scheme`；宿主的外观设置会同时改变这两个页面。
 两个页面的颜色、尺寸和控件样式都取自宿主：宿主注入的 `--mojito-*` 变量和 `/host/mojito-base.css`。见 SDK 的
-`docs/style.md`。
+`docs/guide/style.md`。
 `main.html` 和 `details.html` 使用默认的侧栏 placement。每个页面调用
 `connectView()`，只拿到绑定在自己文档上的视图 bridge。
 worker 还通过 `context.ui.setPreferenceItems` 提交 `settings.html` 的三项设置。在宿主的设置搜索或 Ctrl K 中

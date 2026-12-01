@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 This package adapts the fixed cactbot revision recorded in
 [vendor/cactbot/PROVENANCE.md](vendor/cactbot/PROVENANCE.md). It consumes structured
-Mojito events; production matching never synthesizes combat log lines. The ordinary
+LookingGrass events; production matching never synthesizes combat log lines. The ordinary
 Worker plugin is `@ffcafe/mojito-plugin-raidboss`, with the fixed upstream rule and timeline corpus. P1N is the reference acceptance
 encounter. Each rule reports unsupported or unavailable inputs separately.
 
@@ -12,8 +12,8 @@ Build the SDK and runtime, then `@ffcafe/mojito-plugin-raidboss`. Sign the gener
 with the existing package CLI:
 
 ```sh
-mojito-package pack packages/plugin-raidboss/dist private-key.json Raidboss.mojito lzma2
-mojito-package verify Raidboss.mojito
+mojito-package pack packages/plugin-raidboss/dist private-key.json Raidboss.lgpkg lzma2
+mojito-package verify Raidboss.lgpkg
 ```
 
 The private key is an Ed25519 JWK and stays outside the package. The signed package installs

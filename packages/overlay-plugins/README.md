@@ -6,7 +6,7 @@ Build the SDK and this workspace to produce one runtime tree per OverlayPlugin t
 `kagerou`, `skyline`, `faceroll`, `horizoverlay`, `cmskin`, `mopimopi1`, `ikegami`, `ember`,
 `amethyst`, `klondike` and `glass`. The build fetches the fixed upstream commits into its own temporary directory.
 
-Ember and Glass require Mojito Plugin API 2.4.0. The other plugins require API 2.0.0.
+Ember and Glass require LookingGrass Plugin API 2.4.0. The other plugins require API 2.0.0.
 All require the `ffcafe.combat-statistics/overlay` service v1. Install
 and enable combat statistics, then enable the overlay plugin. Restore a stopped provider and re-enable the
 consumer to reconnect.
@@ -22,7 +22,7 @@ abbreviation. Ember also supports action and status icons.
 
 Glass uses structured actions for cooldowns and combat statistics for death and encounter alerts. It also plays the death alert if the game reports your death shortly after leaving combat.
 Reopening Glass restores cooldowns that have time remaining. For sound alerts, enter the packaged path
-`sounds/glass-alert.wav` in Glass Settings. Speech uses the voice configured in Mojito.
+`sounds/glass-alert.wav` in Glass Settings. Speech uses the voice configured in LookingGrass.
 
 Template builds retain WOFF2 wherever available and copy only the font weights used by the pages.
 
@@ -31,14 +31,14 @@ Horizoverlay includes base combat classes in the default combatant list. Enable 
 Use the existing Rust CLI with a private Ed25519 JWK to create each package, for example:
 
 ```sh
-mojito-package pack dist/kagerou private-key.json Kagerou.mojito lzma2
-mojito-package pack dist/skyline private-key.json Skyline.mojito lzma2
-mojito-package verify Kagerou.mojito
+mojito-package pack dist/kagerou private-key.json Kagerou.lgpkg lzma2
+mojito-package pack dist/skyline private-key.json Skyline.lgpkg lzma2
+mojito-package verify Kagerou.lgpkg
 ```
 
 Normal builds need no signing key. Each plugin homepage opens its pinned upstream
 source. The runtime tree records the matching patch in `SOURCE.txt` and retains the
-license notices. Template pages load directly from installed `.mojito` resources.
+license notices. Template pages load directly from installed `.lgpkg` resources.
 
 `registerCombatants(ctx, channel)` in `src/combatants.ts` registers `${channel}/combatants` for modern
 `getCombatants` calls; register it before opening the overlay and dispose it when stopping. Ember uses `combat`.

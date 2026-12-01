@@ -320,9 +320,9 @@ export type OverlayDefinition = {
 export interface PreferenceItem {
   /** The format of a feature ID; unique within one submission */
   id: string
-  /** 1–100 characters */
+  /** Must not be empty */
   title: string
-  /** 0–300 characters */
+  /** May be empty */
   description: string
 }
 /** The user chose a preference item in the host's settings search or command palette. */

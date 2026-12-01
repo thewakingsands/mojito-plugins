@@ -43,7 +43,7 @@ export function App() {
   // the list arrives the side bar stays, so that the page does not jump when it opens.
   const blank =
     visitsState !== null && !visits.length && !filtering(query) && visitsState.page === 0 && !visitsState.reading
-  const status = [statistics?.paused && 'Mojito没有正常返回游戏数据，统计已暂停。', statistics?.inputError]
+  const status = [statistics?.paused && '透镜草没有正常返回游戏数据，统计已暂停。', statistics?.inputError]
     .filter(Boolean)
     .join(' · ')
   return (

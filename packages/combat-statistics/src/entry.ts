@@ -1119,7 +1119,7 @@ export async function activate(ctx: PluginContext) {
         timer()
       } else {
         ctx.log.info('输入源已恢复，统计继续')
-        if (pauseNotified && !stopped && session?.state !== 'idle') notify('统计已恢复', 'Mojito已恢复返回游戏数据。')
+        if (pauseNotified && !stopped && session?.state !== 'idle') notify('统计已恢复', '透镜草已恢复返回游戏数据。')
         pauseNotified = false
         await publishNow()
       }
@@ -1155,7 +1155,7 @@ export async function activate(ctx: PluginContext) {
     await updatePause()
     if (paused && !pauseNotified) {
       pauseNotified = true
-      notify('统计已暂停', 'Mojito没有正常返回游戏数据，恢复后会自动继续统计。')
+      notify('统计已暂停', '透镜草没有正常返回游戏数据，恢复后会自动继续统计。')
     }
   }
   function syncPlayer(sample: Sample<GameTopics['player']>) {

@@ -2,37 +2,15 @@
 
 [中文开发文档](docs/index.md) · [English documentation](docs/en/index.md)
 
-文档包含 Plugin API 2 的快速开始、manifest、权限、服务与页面、样式、开发调试、打包签名及发布流程。完整方法签名随 SDK 的 `.d.ts` 提供。
+这是透镜草（LookingGrass）的插件 SDK，用来开发透镜草的插件。透镜草的代号是 Mojito，所以包名为 `@ffcafe/mojito-plugin-sdk`，样式变量也以 `--mojito-` 开头。
 
-也可以阅读[在线文档](https://thewakingsands.github.io/mojito-plugins/docs/)或从 [llms.txt](https://thewakingsands.github.io/mojito-plugins/docs/llms.txt) 按主题读取 Markdown。
+开发文档针对 Plugin API 2，按照从入门到深入的顺序编写：
 
-## 按来源顺序记录观测
+- [简介](docs/index.md)介绍插件能做什么，以及后台、页面和 manifest 分别负责什么。
+- [快速开始](docs/guide/quick-start.md)带你在几分钟内运行第一个插件。
+- [教程](docs/guide/tutorial.md)一步一步地做一个完整的战斗计时器插件，包括页面、悬浮窗、设置和打包。
+- “基础”和“深入”两部分的指南逐一讲解各个概念，“参考”部分列出每个字段、权限、错误码和方法的准确定义。
 
-清单要求 Plugin API `^2.2.0` 时，旧宿主会在启动插件前提示版本不兼容。以下示例只记录队伍变化。快照可能分批，空闲或空回放没有可虚构的开始时间。文件由用户在系统保存对话框中选择。
+所有方法的完整签名也都在 SDK 的类型声明（`.d.ts`）中，你可以直接在编辑器中查看。
 
-```ts
-import type { PluginContext } from '@ffcafe/mojito-plugin-sdk'
-
-async function recordParty(ctx: PluginContext) {
-  const file = await ctx.host.openWriteFile({ extensions: ['txt'] })
-  if (!file) return
-  const encoder = new TextEncoder()
-  let initialized = false
-  const sub = ctx.observations.subscribe({ memory: ['party'], initial: true }, async batch => {
-    for (const { value } of batch.items) {
-      if (value.kind === 'snapshotEnd') initialized = true
-      if (value.kind === 'snapshotParty' && value.party.state === 'ok')
-        await file.write(encoder.encode(value.party.value.memberIds.join(',') + '\n'))
-      if (initialized && value.kind === 'memory' && value.memory.kind === 'party')
-        await file.write(encoder.encode(value.memory.memberIds.join(',') + '\n'))
-    }
-  })
-  const done = sub.closed.then(async result => {
-    await file.close()
-    if (result.reason !== 'completed') throw new Error(result.error?.message ?? result.reason)
-  })
-  return { ready: sub.ready, done, stop: () => sub.finish() }
-}
-```
-
-页面停止命令调用 `stop()`。调用方同时处理 `ready` 和 `done` 的失败，只有 `done` 成功后才能显示写入完成。跨订阅回调不保证顺序；需要合流时在同一个 selection 中选取所需输入。
+文档也可以在[网上阅读](https://thewakingsands.github.io/mojito-plugins/docs/)。如果你使用编码 Agent，可以让它从 [llms.txt](https://thewakingsands.github.io/mojito-plugins/docs/llms.txt) 中找到相关主题的 Markdown 页面。

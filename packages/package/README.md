@@ -1,13 +1,13 @@
-# Mojito package tools
+# LookingGrass package tools
 
 English | [简体中文](README.zh-CN.md)
 
-Package, sign and verify Mojito plugins with Node 24 or later. The npm package includes the same WASM codec used by the browser tool.
+Package, sign and verify LookingGrass plugins with Node 24 or later. The npm package includes the same WASM codec used by the browser tool.
 
 ```sh
 npx @ffcafe/mojito-package keygen
 npx @ffcafe/mojito-package pack ./dist
-npx @ffcafe/mojito-package verify ./dist.mojito
+npx @ffcafe/mojito-package verify ./dist.lgpkg
 ```
 
 Generate the private key once and back it up. The default location is `.mojito-keys/author.jwk` in your user directory. Existing keys are preserved. Losing or replacing the key changes the plugin's publisher; continuing such an update deletes the old plugin's data and permissions.
@@ -31,7 +31,7 @@ const result = verifyPackage(bytes)
 
 Browser and module worker consumers import the same operations plus `init` from `@ffcafe/mojito-package/web`, then `await init()` before use. The module loads its included WASM using a relative URL. Key generation uses the runtime's secure random source. Files are processed locally.
 
-See the [plugin developer guide](https://thewakingsands.github.io/mojito-plugins/docs/en/packaging).
+See the [plugin developer guide](https://thewakingsands.github.io/mojito-plugins/docs/en/guide/packaging).
 
 ## License
 

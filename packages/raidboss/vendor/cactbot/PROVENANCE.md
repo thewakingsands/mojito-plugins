@@ -4,7 +4,7 @@ Rule corpus and required runtime files from https://github.com/quisquous/cactbot
 `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, under the included Apache-2.0 LICENSE.
 Original file paths are retained. No upstream NOTICE file was present.
 
-Mojito adaptations are documented here as they are introduced. Source files are
+LookingGrass adaptations are documented here as they are introduced. Source files are
 preserved in this directory so algorithm changes remain reviewable against the
 pinned upstream. This is not a claim of complete cactbot compatibility.
 
@@ -20,7 +20,7 @@ pinned upstream. This is not a claim of complete cactbot compatibility.
   It retains the highest text level per invocation for speech channel selection.
   Clock delays, generation/fault cancellation and outputs replace browser facilities.
 - `timeline_parser.ts` retains parsing/windows/labels/jumps/duration/translation;
-  structured sync uses Mojito's field matcher. Legacy log sync fails the timeline.
+  structured sync uses LookingGrass's field matcher. Legacy log sync fails the timeline.
 - `timeline.ts` retains scheduling/jump/bar algorithms, injects session-clock timers,
   and accepts structured events. Browser/log-line controllers are omitted. Parser
   errors or a required missing sync field stop the timeline through the caller.

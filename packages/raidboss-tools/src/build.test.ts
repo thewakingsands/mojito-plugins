@@ -15,7 +15,7 @@ const cli = fileURLToPath(
 async function readPackage(bytes: Uint8Array) {
   const directory = await mkdtemp(join(tmpdir(), 'raidboss-package-check-'))
   directories.push(directory)
-  const file = join(directory, 'plugin.mojito')
+  const file = join(directory, 'plugin.lgpkg')
   await writeFile(file, bytes)
   const inspection = JSON.parse(execFileSync(cli, ['inspect', file], { encoding: 'utf8' }))
   const files = new Map(

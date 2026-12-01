@@ -148,7 +148,7 @@ export async function buildCommunity(input: BuildInput): Promise<Buffer> {
       await writeFile(destination, body, { flag: 'wx' })
     }
     const key = join(temporary, 'private.jwk')
-    const output = join(temporary, 'plugin.mojito')
+    const output = join(temporary, 'plugin.lgpkg')
     await writeFile(key, input.privateJwk, { mode: 0o600 })
     const cli = resolve(packageRoot, '../target/release', `mojito-package${process.platform === 'win32' ? '.exe' : ''}`)
     execFileSync(cli, ['pack', directory, key, output, 'lzma2'], { stdio: ['ignore', 'pipe', 'pipe'] })

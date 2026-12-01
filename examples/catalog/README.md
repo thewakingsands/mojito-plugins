@@ -3,11 +3,11 @@
 English | [简体中文](README.zh-CN.md)
 
 This example contains a signed no-op Worker plugin for Plugin API 2.0. Its source is
-in `plugin`; `first.mojito` contains that source and an embedded signature.
-`catalog.json` records the size and SHA-256 of the complete `.mojito` file.
+in `plugin`; `first.lgpkg` contains that source and an embedded signature.
+`catalog.json` records the size and SHA-256 of the complete `.lgpkg` file.
 No private signing key is included. Use these artifacts only for testing.
 
-Upload `catalog.json` and `first.mojito` to static hosting. Replace
+Upload `catalog.json` and `first.lgpkg` to static hosting. Replace
 the catalog's `downloadUrl` with the package's permanent absolute HTTPS URL.
 Changing the download URL does not require signing the package again. Changing any
 package bytes does.
@@ -20,7 +20,7 @@ HTTP is accepted only on loopback hosts, such as `http://127.0.0.1:18080/catalog
 HTTPS redirects cannot downgrade to HTTP. ETag and Last-Modified are optional.
 
 Each release requires `pluginId`, `version`, `apiVersion`, `downloadUrl`, `size`,
-`sha256`, `manifest` (the package's signed `plugin.json`, from which Mojito shows the
+`sha256`, `manifest` (the package's signed `plugin.json`, from which LookingGrass shows the
 plugin's details before downloading) and `signer` (the SHA-256 fingerprint of its
 signing key). `changelog` is optional. Native plugins specify `os: win32`
 and `arch: x64` together; Worker plugins omit both. Signatures are embedded in the
@@ -30,7 +30,7 @@ Build the CLI and verify the example locally:
 
 ```sh
 pnpm build:package
-./target/release/mojito-package verify examples/catalog/first.mojito
+./target/release/mojito-package verify examples/catalog/first.lgpkg
 node scripts/package-cli-smoke.mjs
 ```
 
@@ -40,7 +40,7 @@ a publisher; supply a separately trusted fingerprint to `verify` when needed.
 
 To build your own package, keep your private JWK outside the plugin directory and
 use the [package CLI](../../crates/package/README.md). Generate the catalog entry from the
-resulting `.mojito` file with the host's `tools/catalog/entry.mjs` instead of writing it
+resulting `.lgpkg` file with the host's `tools/catalog/entry.mjs` instead of writing it
 by hand: it records the file's size, SHA-256 and signer and copies the signed manifest. The host's
 [catalog validator](https://github.com/thewakingsands/mojito/tree/master/tools/catalog)
 checks metadata with the client's parser and enforces the 2 MiB catalog limit.

@@ -14,7 +14,7 @@ node packages/raidboss-tools/dist/cli.js \
   --key /path/to/private-key.json \
   --id author.raidboss-rules --name 'My Raidboss rules' --version 1.0.0 \
   --entry /path/to/rules.ts --timeline /path/to/timeline.txt \
-  --out /path/to/MyRaidbossRules.mojito
+  --out /path/to/MyRaidbossRules.lgpkg
 ```
 
 `--entry` 和 `--timeline` 可以重复。入口必须是同一文件系统根下的本地 `.js`、`.mjs` 或 `.ts` 文件。
@@ -33,7 +33,7 @@ npm 脚本、构建插件或 tsconfig。编译不会执行输入代码；启用�
 权限下执行。
 
 生成结果包含共用的管理页、悬浮窗、固定运行时的来源说明和许可证。它用现有的 Rust 编解码器生成签名的
-`.mojito` 外壳和 7z 归档，生成的包可以用同一个 CLI 校验。`--key` 是 Ed25519 私钥 JWK；把它放在源码和
+`.lgpkg` 外壳和 7z 归档，生成的包可以用同一个 CLI 校验。`--key` 是 Ed25519 私钥 JWK；把它放在源码和
 插件目录之外。通过普通的插件安装程序导入，并且只启用一个 Raidboss 插件。音频是可选的。规则能加载
 并不代表与真实游戏兼容：不支持的字段、旧的整行匹配和不可用的时间轴同步仍按原样报告单条规则的诊断。
 在插件设置中用 type/netRegex 补全旧的匹配器，并保留所有来源/目标约束；时间轴同步需要转换时，编辑时间轴源文件

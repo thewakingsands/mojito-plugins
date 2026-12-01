@@ -19,11 +19,11 @@
 
 ## 发布前浏览器验收
 
-发布改动过且已得到 Mojito 浏览器接入支持的官方模板前，用这一版实际构建产物及当前宿主或候选构建验收。用 Mojito 复制的地址在普通浏览器和 Linux OBS 打开，检查实际战斗行、透明清屏、重连、刷新和设置页。使用只含合成数据的隔离配置。
+发布改动过且已得到透镜草浏览器接入支持的官方模板前，用这一版实际构建产物及当前宿主或候选构建验收。用透镜草复制的地址在普通浏览器和 Linux OBS 打开，检查实际战斗行、透明清屏、重连、刷新和设置页。使用只含合成数据的隔离配置。
 
 检查 `#access=` 已在模板启动前被消耗，模板自身的 `location.hash` 仍可导航和刷新。使用哈希路由的模板还要检查进入与退出设置、浏览器前进后退和场景切换后重建来源。在验收记录中写明版本、固定源码与实际操作结果，地址去掉凭据。
 
-记录为 JSON。根对象含 `host`（测试的 Mojito 构建）和 `templates` 数组。每条记录写 `name`、包 `version`、`SOURCE.json` 的 `source`、`fragment`、`browser`、`obs` 和 `evidence`（证据位置）。实际通过后，三个结果写 `pass`。完成后运行：
+记录为 JSON。根对象含 `host`（测试的透镜草构建）和 `templates` 数组。每条记录写 `name`、包 `version`、`SOURCE.json` 的 `source`、`fragment`、`browser`、`obs` 和 `evidence`（证据位置）。实际通过后，三个结果写 `pass`。完成后运行：
 
 ```sh
 node scripts/overlay-templates/verify-browser-release.mjs browser-report.json skyline kagerou

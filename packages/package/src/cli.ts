@@ -87,7 +87,7 @@ async function run(): Promise<void> {
     if (positionals.length !== 1) throw new Error(usage)
     const input = await realpath(positionals[0])
     const key = await realpath(values.key ?? defaultKey())
-    const output = path.resolve(values.output ?? `${input}.mojito`)
+    const output = path.resolve(values.output ?? `${input}.lgpkg`)
     outside(input, key)
     outside(input, path.join(await realpath(path.dirname(output)), path.basename(output)))
     const bytes = packFiles(

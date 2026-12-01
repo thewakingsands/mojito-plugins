@@ -38,13 +38,13 @@ test('CLI defaults, key protection, git confirmation, output replacement and inp
     assert.match(invoke(['keygen'], 1).stderr, /EEXIST/)
     assert.equal(await readFile(key, 'utf8'), saved)
     const packed = JSON.parse(invoke(['pack', input]).stdout)
-    const output = `${input}.mojito`
+    const output = `${input}.lgpkg`
     assert.equal(packed.size, (await readFile(output)).length)
     assert.deepEqual(JSON.parse(invoke(['verify', output]).stdout), packed)
     await writeFile(path.join(input, 'index.mjs'), 'export default 2')
     const replacement = JSON.parse(invoke(['pack', input]).stdout)
     assert.notEqual(replacement.sha256, packed.sha256)
-    invoke(['pack', input, '--key', key, '--output', path.join(root, 'custom.mojito'), '--compression', 'copy'])
+    invoke(['pack', input, '--key', key, '--output', path.join(root, 'custom.lgpkg'), '--compression', 'copy'])
     const repository = path.join(root, 'repo')
     await mkdir(path.join(repository, '.git'), { recursive: true })
     const gitKey = path.join(repository, 'author.jwk')
@@ -54,7 +54,7 @@ test('CLI defaults, key protection, git confirmation, output replacement and inp
     await writeFile(path.join(input, 'author.jwk'), saved)
     assert.match(invoke(['pack', input, '--key', path.join(input, 'author.jwk')], 1).stderr, /outside/)
     await rm(path.join(input, 'author.jwk'))
-    assert.match(invoke(['pack', input, '--output', path.join(input, 'output.mojito')], 1).stderr, /outside/)
+    assert.match(invoke(['pack', input, '--output', path.join(input, 'output.lgpkg')], 1).stderr, /outside/)
     await symlink(
       process.platform === 'win32' ? path.dirname(key) : key,
       path.join(input, 'linked-key'),

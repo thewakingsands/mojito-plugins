@@ -11,7 +11,7 @@ entry/model/permission/finalization test and replaces only its HTTP transport.
 Set `TEST_TELEMETRY_PLUGINS_DIR` and `TEST_TELEMETRY_CLIENT_DATABASE_URL` when
 running that test in mojito-server; the database must be fresh and disposable.
 
-For an actual Worker and settings page, build a Plugin API 2.0-compatible Mojito host, then run
+For an actual Worker and settings page, build a Plugin API 2.0-compatible LookingGrass host, then run
 with its Electron binary:
 
 ```sh

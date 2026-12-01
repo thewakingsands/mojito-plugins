@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-构建 `@ffcafe/mojito-combat-model`、`@ffcafe/mojito-combat-statistics` 及兼容的 Mojito 宿主后，在插件仓库运行下列命令。输出目录必须可丢弃；驱动会安装插件并清空自己的历史。
+构建 `@ffcafe/mojito-combat-model`、`@ffcafe/mojito-combat-statistics` 及兼容的透镜草宿主后，在插件仓库运行下列命令。输出目录必须可丢弃；驱动会安装插件并清空自己的历史。
 
 ```sh
 MOJITO_ACCEPTANCE_OUTPUT=/absolute/capacity.json \
@@ -31,12 +31,12 @@ Electron 驱动使用正式宿主、Worker 和功能/设置页面。相同合成
 
 ## 真实录制与 Windows
 
-宿主已有 `scripts/plugin-isolation/combat-replay-main.cjs`，通过正式 ParserService、PacketSession 和插件宿主读取 `.mjrec`：
+宿主已有 `scripts/plugin-isolation/combat-replay-main.cjs`，通过正式 ParserService、PacketSession 和插件宿主读取 `.lgrec`：
 
 ```sh
 MOJITO_COMBAT_OUTPUT=/absolute/disposable-profile \
   /absolute/electron /absolute/mojito/scripts/plugin-isolation/combat-replay-main.cjs \
-  --plugins-root /absolute/mojito-plugins --recording /absolute/sample.mjrec \
+  --plugins-root /absolute/mojito-plugins --recording /absolute/sample.lgrec \
   --speed 1 --out /absolute/private-results.json
 ```
 

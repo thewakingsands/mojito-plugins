@@ -11,7 +11,7 @@
 在 mojito-server 中运行该测试时，设置 `TEST_TELEMETRY_PLUGINS_DIR` 和
 `TEST_TELEMETRY_CLIENT_DATABASE_URL`；数据库必须是全新的、可丢弃的。
 
-要测试真实的 Worker 和设置页，先构建一个兼容 Plugin API 2.0 的 Mojito 宿主，再用它的 Electron
+要测试真实的 Worker 和设置页，先构建一个兼容 Plugin API 2.0 的透镜草宿主，再用它的 Electron
 可执行文件运行：
 
 ```sh

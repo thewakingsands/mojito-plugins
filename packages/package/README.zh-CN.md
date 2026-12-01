@@ -1,13 +1,13 @@
-# Mojito 打包工具
+# 透镜草打包工具
 
 [English](README.md) | 简体中文
 
-使用 Node 24 或更新版本打包、签名和校验 Mojito 插件。npm 包内置与浏览器工具相同的 WASM 编解码器。
+使用 Node 24 或更新版本打包、签名和校验透镜草插件。npm 包内置与浏览器工具相同的 WASM 编解码器。
 
 ```sh
 npx @ffcafe/mojito-package keygen
 npx @ffcafe/mojito-package pack ./dist
-npx @ffcafe/mojito-package verify ./dist.mojito
+npx @ffcafe/mojito-package verify ./dist.lgpkg
 ```
 
 私钥只生成一次并妥善备份，默认保存在用户目录的 `.mojito-keys/author.jwk`，已有私钥不会覆盖。私钥丢失或更换会导致插件发布者变化，用户继续安装此类更新时会删除旧插件的数据和权限。
@@ -31,7 +31,7 @@ const result = verifyPackage(bytes)
 
 浏览器和 module worker 从 `@ffcafe/mojito-package/web` 导入同名操作及 `init`，使用前先 `await init()`。模块通过相对 URL 加载自带的 WASM。私钥生成使用运行环境的安全随机源，文件在本地处理。
 
-详见[插件开发文档](https://thewakingsands.github.io/mojito-plugins/docs/packaging)。
+详见[插件开发文档](https://thewakingsands.github.io/mojito-plugins/docs/guide/packaging)。
 
 ## 许可证
 

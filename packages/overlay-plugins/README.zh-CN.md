@@ -6,7 +6,7 @@
 `kagerou`、`skyline`、`faceroll`、`horizoverlay`、`cmskin`、`mopimopi1`、`ikegami`、`ember`、
 `amethyst`、`klondike` 和 `glass`。构建会把固定的上游提交拉取到自己的临时目录。
 
-Ember 和 Glass 需要 Mojito Plugin API 2.4.0，其他插件需要 API 2.0.0。
+Ember 和 Glass 需要透镜草 Plugin API 2.4.0，其他插件需要 API 2.0.0。
 所有插件都需要 `ffcafe.combat-statistics/overlay` 服务 v1。先安装并启用战斗统计，
 再启用悬浮窗插件。服务提供方停止后，恢复它并重新启用使用方即可重新连接。
 
@@ -18,7 +18,7 @@ Ember 通过结构化游戏数据更新队伍名单、技能和状态计时，�
 CMSkin、Ember、Faceroll、Glass、Horizoverlay、Ikegami 的旧式图标模式、Kagerou 和 MopiMopi1 通过 `getGameIcon` 按 ClassJob 行号读取游戏职业图标，缺图时显示职业缩写。Ember 也支持技能和状态图标。
 
 Glass 使用结构化动作更新冷却计时，通过战斗统计判断死亡和场次警报。游戏在退出战斗后才报告本人阵亡时，Glass 也会播放死亡警报。重新打开 Glass 会恢复尚未结束的冷却计时。
-在 Glass 设置里填入包内路径 `sounds/glass-alert.wav` 即可使用提示音，语音使用 Mojito 中配置的音色。
+在 Glass 设置里填入包内路径 `sounds/glass-alert.wav` 即可使用提示音，语音使用透镜草中配置的音色。
 
 模板构建优先保留 WOFF2，并且只复制页面使用的字体字重。
 
@@ -27,13 +27,13 @@ Horizoverlay 默认在战斗统计列表中显示基础战斗职业。开启无�
 用现有的 Rust CLI 和 Ed25519 私钥 JWK 为每个插件生成包，例如：
 
 ```sh
-mojito-package pack dist/kagerou private-key.json Kagerou.mojito lzma2
-mojito-package pack dist/skyline private-key.json Skyline.mojito lzma2
-mojito-package verify Kagerou.mojito
+mojito-package pack dist/kagerou private-key.json Kagerou.lgpkg lzma2
+mojito-package pack dist/skyline private-key.json Skyline.lgpkg lzma2
+mojito-package verify Kagerou.lgpkg
 ```
 
 普通构建不需要签名密钥。插件主页链接到固定的上游源码，运行时目录通过 `SOURCE.txt` 记录
-对应的补丁，并保留许可声明。模板页面直接从已安装的 `.mojito` 资源加载。
+对应的补丁，并保留许可声明。模板页面直接从已安装的 `.lgpkg` 资源加载。
 
 `src/combatants.ts` 的 `registerCombatants(ctx, channel)` 注册 `${channel}/combatants`，供现代页面的
 `getCombatants` 调用。应在打开悬浮窗前注册，停止时释放；Ember 使用 `combat`。查询按 ID 与名称的并集筛选，
