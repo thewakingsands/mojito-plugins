@@ -51,14 +51,14 @@ DLL 与透镜草之间的交互分为两层：
     "arch": "x64",
     "abiVersion": 1
   },
-  "capabilities": ["session.read"],
+  "capabilities": [],
   "networkOrigins": []
 }
 ```
 
 `kind` 为 `native`，`path` 指向插件包中的 DLL，扩展名需要是 `.dll`。`os`、`arch` 和 `abiVersion` 目前只能分别是 `win32`、`x64` 和 `1`。请只为在 Windows x64 上实际测试过的 DLL 声明平台支持。
 
-原生插件通过协议调用透镜草的 API 时，与 Worker 后台一样，也需要在 `capabilities` 中声明相应的权限。例如，示例要读取会话，所以声明了 `session.read`。
+原生插件拥有全部权限，不需要在 `capabilities` 中声明，所以示例中的 `capabilities` 是空数组。它的 `http.request` 也可以访问任何网站，不受 `networkOrigins` 的限制。用户安装原生插件时看到的风险提示已经说明了这一点，插件详情的“权限”一节也只会显示“原生插件拥有全部权限”。`capabilities` 和 `networkOrigins` 这两个字段仍然需要写，可以都写成空数组。
 
 ## ABI
 

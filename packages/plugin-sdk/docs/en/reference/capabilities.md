@@ -1,6 +1,6 @@
 # Permission list
 
-Every permission (capability) a plugin uses has to be written in `capabilities` in the manifest. This page lists all the permissions and the methods each one covers. For the concept of permissions, how they are granted, and how to handle permission changes, see [Permissions](../guide/permissions.md).
+Every permission (capability) a plugin uses has to be written in `capabilities` in the manifest. Native plugins are the exception: they have every permission automatically, see [Native plugins](../guide/native.md). This page lists all the permissions and the methods each one covers. For the concept of permissions, how they are granted, and how to handle permission changes, see [Permissions](../guide/permissions.md).
 
 The read-only arrays `ordinaryCapabilities` and `sensitiveCapabilities`, exported by the SDK, list all ordinary permissions and all sensitive permissions respectively. If the manifest contains a name outside them, LookingGrass rejects the manifest and suggests rebuilding the plugin against the current Plugin API.
 

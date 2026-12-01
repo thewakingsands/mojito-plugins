@@ -60,7 +60,7 @@ After installation, users can change these switches at any time in the “权限
 For a development instance registered in the Developer tools, all sensitive permissions are off by default. If your plugin needs a sensitive permission, first turn on the switch in the “权限” section of the development plugin's details, and then start the plugin. You can't change these switches while the plugin is running. See [Development and debugging](./debugging.md) for details.
 :::
 
-For native plugins, see [Native plugins](./native.md).
+Native plugins aren't limited by permission management: they have every permission automatically and don't need to declare any, see [Native plugins](./native.md).
 
 ## What happens when a sensitive permission is missing
 

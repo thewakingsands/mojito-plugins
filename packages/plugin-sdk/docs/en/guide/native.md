@@ -51,14 +51,14 @@ A native plugin's `entry` must state the DLL's path, the platform it runs on and
     "arch": "x64",
     "abiVersion": 1
   },
-  "capabilities": ["session.read"],
+  "capabilities": [],
   "networkOrigins": []
 }
 ```
 
 `kind` is `native`, and `path` points to the DLL in the plugin package, whose extension must be `.dll`. `os`, `arch` and `abiVersion` can currently only be `win32`, `x64` and `1` respectively. Declare platform support only for DLLs you have actually tested on Windows x64.
 
-When a native plugin calls LookingGrass's APIs through the protocol, it also needs to declare the matching permissions in `capabilities`, just like a Worker background. For example, the example reads the session, so it declares `session.read`.
+A native plugin has every permission and doesn't need to declare any in `capabilities`, which is why `capabilities` is an empty array in the example. Its `http.request` can also reach any website, without the `networkOrigins` restriction. The risk warning users see when they install a native plugin already covers this, and the "权限" (Permissions) section of the plugin details only shows "原生插件拥有全部权限" (Native plugins have all permissions). The `capabilities` and `networkOrigins` fields still have to be present, and both can be empty arrays.
 
 ## The ABI
 

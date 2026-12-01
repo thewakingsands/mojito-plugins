@@ -1,6 +1,6 @@
 # 权限列表
 
-插件用到的每一项权限（capability），都需要写在 manifest 的 `capabilities` 中。本页列出全部权限，以及每项权限对应的方法。权限的概念、授予方式和处理权限变化的方法见[权限](../guide/permissions.md)。
+插件用到的每一项权限（capability），都需要写在 manifest 的 `capabilities` 中。原生插件例外，它们自动拥有全部权限，见[原生插件](../guide/native.md)。本页列出全部权限，以及每项权限对应的方法。权限的概念、授予方式和处理权限变化的方法见[权限](../guide/permissions.md)。
 
 SDK 导出的只读数组 `ordinaryCapabilities` 和 `sensitiveCapabilities` 分别列出了全部普通权限和全部敏感权限。manifest 中出现它们以外的名称时，透镜草会拒绝这个 manifest，并提示按当前的 Plugin API 重新构建插件。
 
