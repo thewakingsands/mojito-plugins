@@ -31,7 +31,7 @@ A plugin consists of three parts. The first is `plugin.json`, which tells Lookin
   "id": "example.combat-state",
   "name": "Combat state",
   "version": "0.1.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": []
@@ -139,8 +139,6 @@ The "Reference" section lists the exact definition of every field, permission, e
 
 ## Plugin API versions
 
-This documentation corresponds to Plugin API **2.6**.
+The API that LookingGrass provides to plugins has its own version number, called the Plugin API version, which is unrelated to LookingGrass's own version number. This documentation corresponds to Plugin API **1.0**.
 
-The API that LookingGrass provides to plugins has its own version number, called the Plugin API version, which is unrelated to LookingGrass's own version number. A plugin declares the range of versions it is compatible with in the `apiVersion` field of its manifest. For example, `"^2.0.0"` means compatible with 2.0 and all later 2.x versions. A plugin can start only when this range includes LookingGrass's current Plugin API version.
-
-For features added after Plugin API 2.0, the documentation notes the version in which they became available. If your plugin uses them, raise the lower bound of `apiVersion` accordingly. For example, if you use `targetEnmity`, which was added in 2.6, write `"^2.6.0"`. Then older versions of LookingGrass will clearly report the version incompatibility before starting the plugin, and the plugin won't fail at runtime.
+Write `"apiVersion": "^1.0.0"` in your manifest. As LookingGrass updates, it keeps plugins written this way working.

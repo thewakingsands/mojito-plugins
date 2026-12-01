@@ -32,7 +32,7 @@ export async function buildCommunity(input: BuildInput): Promise<Buffer> {
     id: input.id,
     name: input.name,
     version: input.version,
-    apiVersion: '^2.0.0',
+    apiVersion: '^1.0.0',
     entry: { kind: 'worker', path: 'entry.mjs' },
     capabilities: ['session.read', 'game.read', 'events.read', 'ui.register', 'audio.play', 'tts.say', 'identity.read'],
     networkOrigins: [],

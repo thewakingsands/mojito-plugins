@@ -43,7 +43,7 @@ DLL 与透镜草之间的交互分为两层：
   "id": "example.native-session-notes",
   "name": "Native session notes example",
   "version": "0.1.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": {
     "kind": "native",
     "path": "mojito_native_example.dll",

@@ -134,8 +134,7 @@ export class EntityCache {
         : new Map<number, Status | null>()
     if (event.type === 'statusesReplaced') {
       for (const status of event.data.statuses) {
-        if (status.slot === undefined)
-          throw new Error('Host did not provide status-list slots; Plugin API 1.7.0 is required')
+        if (status.slot === undefined) throw new Error('Host did not provide status-list slots')
         changes.set(status.slot, status)
       }
     } else changes.set(event.data.slot, event.data.status)

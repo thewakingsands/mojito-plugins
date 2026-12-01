@@ -324,7 +324,7 @@ export async function activate(ctx: PluginContext) {
     await log.flush()
     checkLogError()
   }
-  /** A host older than Plugin API 1.6.0 and a stopping plugin both reject the notification; statistics go on without it. */
+  /** A host without notifications and a stopping plugin both reject the notification; statistics go on without it. */
   function notify(title: string, detail: string) {
     void ctx.notifications
       .send({ title, detail })

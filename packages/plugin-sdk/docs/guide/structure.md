@@ -44,7 +44,7 @@ dist/
   "id": "example.combat-timer",
   "name": "战斗计时器",
   "version": "1.0.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": [],
@@ -73,7 +73,7 @@ manifest 格式本身的版本，目前固定为 `1`。它描述的是 `plugin.j
 
 ### `apiVersion`
 
-插件兼容的 Plugin API 版本范围，例如 `^2.0.0`。只有当这个范围包含透镜草当前的 Plugin API 版本时，插件才能启动，详见下文的 [Plugin API 版本范围](#plugin-api-版本范围)。
+插件兼容的 Plugin API 版本范围，请写 `^1.0.0`。只有当这个范围包含透镜草当前的 Plugin API 版本时，插件才能启动，详见下文的 [Plugin API 版本范围](#plugin-api-版本范围)。
 
 ### `entry`
 
@@ -176,11 +176,9 @@ manifest 中的 `version` 和 `apiVersion` 都是版本号，但它们的作用�
 
 ### Plugin API 版本范围
 
-透镜草提供给插件的 API 有自己的版本号，称为 Plugin API 版本，当前为 **2.6**。`apiVersion` 使用 SemVer 范围的写法，最常见的是 `^2.0.0`，表示兼容 2.0 及以后的所有 2.x 版本。
+透镜草提供给插件的 API 有自己的版本号，称为 Plugin API 版本，本文档对应 **1.0**。`apiVersion` 使用 SemVer 范围的写法，请写 `^1.0.0`。透镜草更新时，会让这样写的插件继续正常工作。
 
 启动插件之前，透镜草会检查这个范围是否包含自己的 Plugin API 版本。如果不包含，插件不会启动，错误码为 `incompatible_version`。
-
-那么应该写哪个版本呢？请写插件实际用到的功能所需要的**最低**版本。如果插件只用到了 2.0 就有的功能，写 `^2.0.0`，这样，使用旧版本透镜草的用户也能运行它。如果插件用到了后来新增的功能，例如 2.6 新增的 `targetEnmity`，就写 `^2.6.0`。这样，旧版本的透镜草会在启动之前明确提示版本不兼容，插件也就不会在运行时因为调用了不存在的功能而出错。本文档会注明每个新增功能从哪个版本开始提供。
 
 ## 入口文件
 
@@ -238,5 +236,5 @@ manifest 中写的路径，以及插件包中每一个文件的路径，都需�
 - 插件包是一个根目录中有 `plugin.json` 的目录，里面放的是构建好的文件。
 - `plugin.json` 声明了插件的 ID、名称、版本、入口、权限和可以访问的网站，透镜草会严格检查它。
 - ID 由小写字母、数字、短横线和下划线组成，中间有一个点。发布以后不要修改它。
-- `version` 是插件自己的版本，`apiVersion` 是插件需要的 Plugin API 版本范围，请写实际需要的最低版本。
+- `version` 是插件自己的版本，`apiVersion` 是插件需要的 Plugin API 版本范围，写 `^1.0.0` 即可。
 - 入口文件是一个导出 `activate` 的 JavaScript 模块，运行在浏览器的 Web Worker 中。

@@ -44,7 +44,7 @@ Here is a typical manifest. This plugin reads the player's combat state and show
   "id": "example.combat-timer",
   "name": "Combat timer",
   "version": "1.0.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": [],
@@ -73,7 +73,7 @@ The plugin's own version number, such as `1.0.0`. You need to change it every ti
 
 ### `apiVersion`
 
-The range of Plugin API versions the plugin is compatible with, such as `^2.0.0`. The plugin can start only when this range includes LookingGrass's current Plugin API version; see [Plugin API version range](#plugin-api-version-range) below.
+The range of Plugin API versions the plugin is compatible with. Write `^1.0.0`. The plugin can start only when this range includes LookingGrass's current Plugin API version; see [Plugin API version range](#plugin-api-version-range) below.
 
 ### `entry`
 
@@ -176,11 +176,9 @@ Raise `version` every time you release a new version, and keep the ID unchanged.
 
 ### Plugin API version range
 
-The API that LookingGrass provides to plugins has its own version number, called the Plugin API version, currently **2.6**. `apiVersion` uses SemVer range syntax. The most common value is `^2.0.0`, which means compatible with 2.0 and all later 2.x versions.
+The API that LookingGrass provides to plugins has its own version number, called the Plugin API version. This documentation corresponds to **1.0**. `apiVersion` uses SemVer range syntax; write `^1.0.0`. As LookingGrass updates, it keeps plugins written this way working.
 
 Before starting a plugin, LookingGrass checks whether this range includes its own Plugin API version. If it doesn't, the plugin doesn't start, and the error code is `incompatible_version`.
-
-So which version should you write? Write the **lowest** version required by the features the plugin actually uses. If the plugin uses only features that exist in 2.0, write `^2.0.0`, so that users on older versions of LookingGrass can run it too. If the plugin uses a feature added later, such as `targetEnmity`, which was added in 2.6, write `^2.6.0`. Then older versions of LookingGrass will clearly report the version incompatibility before starting, and the plugin won't fail at runtime because it called a feature that doesn't exist. This documentation notes the version in which each new feature became available.
 
 ## Entry file
 
@@ -238,5 +236,5 @@ The paths written in the manifest, and the path of every file in the plugin pack
 - A plugin package is a directory with `plugin.json` in its root, containing the built files.
 - `plugin.json` declares the plugin's ID, name, version, entry, permissions and the websites it may access, and LookingGrass checks it strictly.
 - An ID consists of lowercase letters, digits, hyphens and underscores, with one dot in the middle. Don't change it after publishing.
-- `version` is the plugin's own version, and `apiVersion` is the range of Plugin API versions the plugin needs. Write the lowest version actually required.
+- `version` is the plugin's own version, and `apiVersion` is the range of Plugin API versions the plugin needs. Write `^1.0.0`.
 - The entry file is a JavaScript module that exports `activate`, and runs in a browser Web Worker.

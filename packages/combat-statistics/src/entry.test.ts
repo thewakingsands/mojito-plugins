@@ -75,7 +75,7 @@ async function setup(
   const debugs: { message: string; fields: unknown }[] = []
   /** Notifications the plugin sent, in order */
   const notices: { title: string; detail?: string }[] = []
-  // While set, notifications.send rejects as a host older than Plugin API 1.6.0 does.
+  // While set, notifications.send rejects as a host without notifications does.
   let noticeRejection: string | null = null
   // While set, every storage write fails with this message.
   let writeError: string | null = null

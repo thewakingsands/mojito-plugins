@@ -58,3 +58,11 @@ CI（`.github/workflows/checks.yml`）的 plugins job 依次运行 `pnpm install
 - 宿主从不含 submodule 的 GitHub tarball 安装 SDK，因此 Matcha 用 `link:` 引用 `vendor/matcha-overlay`，`pnpm-workspace.yaml` 设置 `frozenLockfile: false`。本仓库的检查仍要使用 `--frozen-lockfile`。
 - 同时改两个仓库时，开发阶段用临时的本地链接或 Cargo override，最后提交锁定的 git 源；不要提交本地 override。
 - SDK 包的 `files` 包含 `dist`、`GUIDE.md`、`docs` 和 `COPYING`；移动或重命名这些文档时同步修改 `files`。
+
+## Plugin API 版本
+
+Plugin API 的版本是 `packages/plugin-sdk/src/schema.ts` 中的 `pluginApiVersion`，宿主从 SDK 读取它。
+
+- 增加新的接口或功能时，只提高第三段（`1.0.0` → `1.0.1`），前两段保持不变。
+- 不要引入破坏性变更，主版本原则上永远不变。声明 `^1.0.0` 的现有插件要能继续工作。
+- 不要在文档和 SDK 的类型注释中标注某项功能从哪个版本开始提供（包括 `@since`）。文档只让作者写 `^1.0.0`。

@@ -14,7 +14,7 @@ mojito-package pack packages/plugin-raidboss/dist private-key.json Raidboss.lgpk
 mojito-package verify Raidboss.lgpkg
 ```
 
-私钥是 Ed25519 JWK，放在包之外。签名后的包通过普通的插件界面安装。插件需要 Plugin API 2.0。
+私钥是 Ed25519 JWK，放在包之外。签名后的包通过普通的插件界面安装。插件需要 Plugin API 1.0。
 收集运行期间，管理页中提供收集策略的默认值和已保存的覆盖设置。设置了
 `resetWhenOutOfCombat: false` 的收集会一直保留状态，直到显式重置或来源、区域变化。
 

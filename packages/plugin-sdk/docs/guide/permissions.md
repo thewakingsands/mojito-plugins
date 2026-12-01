@@ -194,10 +194,6 @@ export async function activate(context: PluginContext) {
 - **用 `permission_denied` 判断用户是否拒绝了权限。** `permission_denied` 只表示插件没有声明某项普通权限。用户拒绝敏感权限时，插件收到的是 `unavailable`。
 - **长期保存替身 ID。** 没有 `identity.read` 时，玩家 ID 只在当前会话中有效，下次会话中同一个玩家的 ID 可能不同。
 
-::: tip 从 Plugin API 1.x 升级
-Plugin API 2 将所有权限合并到了 `capabilities` 一个数组中，语音权限改名为 `tts.say`，服务名称改为 `pluginId/name` 的写法。从 1.x 升级时，请按照当前的 manifest 格式修改并重新构建插件。
-:::
-
 ## 小结
 
 - 插件用到的每一项权限都要写在 `capabilities` 中。

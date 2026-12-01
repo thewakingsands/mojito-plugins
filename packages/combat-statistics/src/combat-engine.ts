@@ -157,7 +157,7 @@ function p99(values: readonly number[]): number {
 
 /**
  * Runs the combat model of one data source: hands it the events of the host, and gives back its results as the events
- * the host sent before Plugin API 1.9.0, with their meta and packet. A tick, and the split of its damage, take those of
+ * older hosts sent, with their meta and packet. A tick, and the split of its damage, take those of
  * the tick; a potency sample and the split of a hit those of the effect. The revisions have no packet, and take the
  * source clock when they come.
  */

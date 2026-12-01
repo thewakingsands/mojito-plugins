@@ -3,7 +3,7 @@
   "id": "ffcafe.combat-statistics",
   "name": "Synthetic overlay fixture",
   "version": "1.0.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

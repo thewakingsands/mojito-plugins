@@ -1,7 +1,5 @@
 # Ordered observations
 
-> The features in this chapter are available from Plugin API 2.2. A plugin that uses them should set `apiVersion` in its manifest to `^2.2.0` or higher.
-
 Most plugins only need to subscribe to events, game state or raw packets separately. But some plugins need a **complete, ordered record**, for example writing the course of a fight to a log file for other tools to analyze. This chapter covers ordered observations, designed for that need, and how to save the record to a file the user chooses.
 
 ## Why ordered observations
@@ -189,7 +187,7 @@ For session, character and clock changes, see [Sessions, characters and clocks](
 
 ## Saving to a file the user chooses
 
-Once a record is written, it usually needs to be handed to the user. `context.host.openWriteFile` opens the system's save dialog and lets the user choose the file's location and name. It requires no permission, because every save is confirmed by the user in person. This method is available from Plugin API 2.2.
+Once a record is written, it usually needs to be handed to the user. `context.host.openWriteFile` opens the system's save dialog and lets the user choose the file's location and name. It requires no permission, because every save is confirmed by the user in person.
 
 ```ts
 import type { PluginContext } from '@ffcafe/mojito-plugin-sdk'

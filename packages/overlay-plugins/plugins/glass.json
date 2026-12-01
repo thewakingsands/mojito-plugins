@@ -3,8 +3,8 @@
   "id": "ffcafe.overlay-glass",
   "name": "Glass",
   "description": "半透明玻璃质感的伤害统计悬浮窗，提供默认、深色与浅色三种主题，可切换伤害、治疗与承伤视图。",
-  "version": "0.1.5",
-  "apiVersion": "^2.4.0",
+  "version": "0.2.0",
+  "apiVersion": "^1.0.0",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

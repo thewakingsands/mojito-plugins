@@ -9,7 +9,7 @@ import type { GameEventMap as HostEventMap, GameEvent as HostGameEvent } from '@
 export type { AttributionDelta, AttributionPart }
 
 /**
- * The results of the combat model as the plugin hands them on, with the shapes Plugin API 1.8.0 gave them: the log,
+ * The results of the combat model as the plugin hands them on, with the shapes older hosts gave them: the log,
  * the ledger and the review read them, and the log keeps them. estimatorGeneration numbers the engine of the data
  * source that gave them.
  */
@@ -33,9 +33,9 @@ export interface CombatResultMap {
     /** The product of the damage multipliers of the statuses the model knows */
     multiplier: number
     factors: { statusId: number; sourceId: number | null; holder: 'caster' | 'target'; value: number }[]
-    /** Logs written with hosts older than Plugin API 1.8.0 lack it, and their samples are not critical */
+    /** Logs written with older hosts can lack it, and their samples are not critical */
     critical?: boolean
-    /** Logs written with hosts older than Plugin API 1.8.0 lack it, and their samples are not direct */
+    /** Logs written with older hosts can lack it, and their samples are not direct */
     direct?: boolean
   }
   attributionRevision: { estimatorGeneration: number; records: AttributionDelta[] }

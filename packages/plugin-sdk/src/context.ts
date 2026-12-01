@@ -201,7 +201,7 @@ export interface DataService {
     language: string,
     options?: SubscribeOptions,
   ): Promise<string>
-  /** With columns, cells are returned in the requested EXDSchema field order (Plugin API 2.1). */
+  /** With columns, cells are returned in the requested EXDSchema field order. */
   rows(
     sheet: string,
     ids: number[],
@@ -211,7 +211,6 @@ export interface DataService {
   /**
    * The version of the open game data, the content of ffxivgame.ver in the game directory; null when the file is
    * missing or empty. Read again on each call, so it changes once the game is updated.
-   * @since Plugin API 1.4.0
    */
   version(options?: SubscribeOptions): Promise<string | null>
 }
@@ -222,7 +221,6 @@ export interface UiService {
    * Replaces every preference item submitted before with these; an empty array clears them. The host's settings search
    * and command palette find them while the plugin has a settings page. They belong to this activation and are gone
    * once the plugin stops. On failure the previous items stay.
-   * @since Plugin API 1.5.0
    */
   setPreferenceItems(items: readonly PreferenceItem[]): Promise<void>
 }
@@ -233,10 +231,7 @@ export interface PluginNotification {
   detail?: string
 }
 export interface NotificationsService {
-  /**
-   * Adds a notification to the LookingGrass notification list, kept until LookingGrass exits.
-   * @since Plugin API 1.6.0
-   */
+  /** Adds a notification to the LookingGrass notification list, kept until LookingGrass exits. */
   send(notification: PluginNotification, options?: SubscribeOptions): Promise<void>
 }
 export interface ViewsService {
@@ -271,7 +266,6 @@ export interface VoiceProvider {
   update(voices: Voice[]): Promise<void>
   dispose(): Promise<void>
 }
-/** @since Plugin API 2.0.0 */
 export interface TtsService {
   /**
    * Speaks text in one of the channels the manifest declares, with the voice and playback mode the user chose for it.

@@ -21,7 +21,7 @@ A plugin needs only two files. `plugin.json` declares the plugin's ID, entry and
   "id": "example.hello-lookinggrass",
   "name": "Hello LookingGrass",
   "version": "0.1.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read"],
   "networkOrigins": []

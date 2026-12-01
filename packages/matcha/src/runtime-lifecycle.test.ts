@@ -584,7 +584,7 @@ describe('Matcha runtime lifecycle', () => {
     await start(f)
     await f.packet('PlayerSetup', setupData())
     f.setCapability('packets.read', { state: 'denied' })
-    // API 2.0 keeps denied packet subscriptions open but silent.
+    // The host keeps denied packet subscriptions open but silent.
     await flush()
     await f.advance(1000)
     expect(latest(f).notebook).toBeNull()

@@ -52,7 +52,7 @@ my-meter/
   "id": "example.my-meter",
   "name": "我的伤害统计",
   "version": "0.1.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["ui.register", "ui.overlayplugin", "services.consume"],
   "networkOrigins": [],
@@ -208,9 +208,9 @@ await producer.onEnd(async (encounterId) => {
 
 技能和状态的图标分别是 `/client/icon/action/<行 ID>` 和 `/client/icon/status/<行 ID>`，完整的地址见[游戏数据](./game-data.md#图片)。使用这些地址需要在 manifest 中声明 `data.read` 权限。`modern`、`legacy-dom` 和 `actws` 页面都可以使用它们，在 OBS 中打开悬浮窗时也一样。如果页面原来从别处加载图标，把地址换成这些地址即可。
 
-### 调用插件自己的命令（Plugin API 2.4）
+### 调用插件自己的命令
 
-从 Plugin API 2.4 起，`modern` 页面可以调用所属插件注册的任意命令。页面调用 `callHandler` 时，如果调用名不是透镜草自己处理的那些（`subscribe`、`unsubscribe`、`getLanguage`、`endEncounter`、`getCombatants` 和 `makeScreenshot`），并且不为空、不含 `/`，透镜草就会把它转发给后台的 `${channel}/<调用名>` 命令，除 `call` 和 `rseq` 以外的字段都会作为参数交给后台。
+`modern` 页面可以调用所属插件注册的任意命令。页面调用 `callHandler` 时，如果调用名不是透镜草自己处理的那些（`subscribe`、`unsubscribe`、`getLanguage`、`endEncounter`、`getCombatants` 和 `makeScreenshot`），并且不为空、不含 `/`，透镜草就会把它转发给后台的 `${channel}/<调用名>` 命令，除 `call` 和 `rseq` 以外的字段都会作为参数交给后台。
 
 例如，让页面可以朗读一段文字。页面中这样调用：
 
@@ -231,7 +231,7 @@ await context.views.onCommand('combat/say', (input): Value => {
 })
 ```
 
-后台的返回值会转换为 JSON 字符串交给页面的回调。如果后台没有注册这个命令，回调会收到 `{ error: "unsupported_call" }`；如果命令执行失败，回调会收到 `{ error: "unavailable" }`。使用这项功能时，请把 `apiVersion` 设为 `^2.4.0`。
+后台的返回值会转换为 JSON 字符串交给页面的回调。如果后台没有注册这个命令，回调会收到 `{ error: "unsupported_call" }`；如果命令执行失败，回调会收到 `{ error: "unavailable" }`。
 
 ### 截图
 
@@ -247,9 +247,9 @@ OverlayPluginApi.callHandler(JSON.stringify({ call: 'makeScreenshot' }), (result
 
 以上调用都以 `callHandler` 为例。如果 `modern` 页面是通过 `OVERLAY_WS` 连接 WebSocket 的，它可以在 WebSocket 上发送同样的 JSON 消息，回复会带上请求中的 `rseq`，与在 OverlayPlugin 中一样。
 
-## 附加自定义数据（Plugin API 2.3）
+## 附加自定义数据
 
-有时，后台想把战斗数据以外的信息交给页面，例如从插件设置中读取的显示选项。从 Plugin API 2.3 起，可以在 `OverlayState` 的 `custom` 字段中附带任意 JSON 数据：
+有时，后台想把战斗数据以外的信息交给页面，例如从插件设置中读取的显示选项。这时可以在 `OverlayState` 的 `custom` 字段中附带任意 JSON 数据：
 
 ```ts
 await producer.publish({ ...state, custom: { theme: 'compact', showPets: false } })
@@ -263,7 +263,7 @@ document.addEventListener('mojitoOverlayCustomData', (event) => {
 })
 ```
 
-`custom` 与状态的其他部分一样，按照 `overlayProducer` 的方式合并发送，也受相同的消息大小限制。只有插件包中的页面才能收到它，从网上加载的页面（见下文）收不到。使用这项功能时，请把 `apiVersion` 设为 `^2.3.0`。
+`custom` 与状态的其他部分一样，按照 `overlayProducer` 的方式合并发送，也受相同的消息大小限制。只有插件包中的页面才能收到它，从网上加载的页面（见下文）收不到。
 
 ## 从网上加载的页面
 

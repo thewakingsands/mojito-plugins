@@ -219,7 +219,7 @@ If you need to compute results such as damage breakdowns, you can refer to the p
 
 ## Handling gaps
 
-The data source can have gaps, and the events in a gap can never be received. Since Plugin API 2.5, an event subscription sets `gapBefore: true` on the first batch after a gap, and even when no matching event follows the gap, an empty batch with this flag may still be delivered. The batch's `complete` says whether there has been no gap from the start of the subscription until now.
+The data source can have gaps, and the events in a gap can never be received. An event subscription sets `gapBefore: true` on the first batch after a gap, and even when no matching event follows the gap, an empty batch with this flag may still be delivered. The batch's `complete` says whether there has been no gap from the start of the subscription until now.
 
 A statistics plugin should mark the results for the period as incomplete when a gap occurs:
 

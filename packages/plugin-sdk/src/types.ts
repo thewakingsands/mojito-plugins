@@ -144,7 +144,7 @@ export interface EffectTarget {
   targetIndex?: number
   targetId: number | null
   effects: Effect[]
-  /** The 8 effect entries of the target as the packet holds them, each as [low u32, high u32]; hosts >=1.9.0 */
+  /** The 8 effect entries of the target as the packet holds them, each as [low u32, high u32] */
   rawEntries: [number, number][]
 }
 export interface GameEventMap {
@@ -204,7 +204,7 @@ export interface GameEventMap {
     /** The global sequence of an EffectResult(Basic) entry, equal to that of its actionEffect; null for UpdateHpMpTp */
     sequence: number | null
   }
-  /** Slot is present on hosts >=1.7.0; older persisted events can lack it. */
+  /** Events persisted by older hosts can lack the slot. */
   statusesReplaced: { actorId: number | null; statuses: (Status & { slot?: number })[] }
   statusChanged: { actorId: number | null; slot: number; status: Status | null }
   /**
@@ -313,10 +313,7 @@ export type OverlayDefinition = {
   | { entry: string; compatibility?: never }
   | { entry?: never; compatibility: import('./overlayplugin.js').OverlayCompatibility }
 )
-/**
- * A setting on the plugin's settings page that the host's settings search and command palette can find.
- * @since Plugin API 1.5.0
- */
+/** A setting on the plugin's settings page that the host's settings search and command palette can find. */
 export interface PreferenceItem {
   /** The format of a feature ID; unique within one submission */
   id: string

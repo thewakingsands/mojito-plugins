@@ -132,20 +132,20 @@ npx @ffcafe/mojito-package verify ./MyPlugin-0.1.0.lgpkg
   "metadata": {
     "formatVersion": 1,
     "manifest": { "id": "example.static-catalog", "version": "1.0.0", "…": "…" },
-    "archiveSha256": "dd6205c4…",
-    "archiveSize": 352
+    "archiveSha256": "012604a1…",
+    "archiveSize": 351
   },
   "signer": {
-    "publicKey": "GKoQF4QG…",
-    "fingerprint": "83b2b626af08d925f9dc103e1b3515797b2bb097b073291e5516afb751cf9af4"
+    "publicKey": "gYyh0sOj…",
+    "fingerprint": "b41bf8d761518122af79386884bf5e4b47b6d23a48aa14df17c2fb2c011232ac"
   },
   "signatureValid": true,
   "files": [
     { "path": "entry.mjs", "size": 30 },
     { "path": "plugin.json", "size": 243 }
   ],
-  "size": 1071,
-  "sha256": "46a937c4…"
+  "size": 1070,
+  "sha256": "997e9d93…"
 }
 ```
 

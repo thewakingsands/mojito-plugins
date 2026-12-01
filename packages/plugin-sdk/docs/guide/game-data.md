@@ -102,9 +102,7 @@ export async function readSheet(context: PluginContext, sheet: string, language:
 
 ### 按列名读取
 
-> 从 Plugin API 2.1 开始提供。
-
-按位置读取单元格时，你需要知道每一列在第几个。从 Plugin API 2.1 起，可以改用列名读取：在第四个参数中写明 `columns`，返回的单元格就会按照你请求的列名的顺序排列。列名使用 EXDSchema 中的名称。
+按位置读取单元格时，你需要知道每一列在第几个。也可以改用列名读取：在第四个参数中写明 `columns`，返回的单元格就会按照你请求的列名的顺序排列。列名使用 EXDSchema 中的名称。
 
 ```ts
 const [row] = await context.data.rows('Map', [mapId], 'none', { columns: ['Id', 'TerritoryType'] })

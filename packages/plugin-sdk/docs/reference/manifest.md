@@ -12,7 +12,7 @@
 | `id` | `string` | 是 | 插件的唯一标识，规则见下文的[插件 ID](#插件-id)。 |
 | `name` | `string` | 是 | 插件的名称，不能为空。 |
 | `version` | `string` | 是 | 插件的版本号，使用规范的 SemVer 格式，例如 `1.2.0`。 |
-| `apiVersion` | `string` | 是 | 插件兼容的 Plugin API 版本范围，使用 SemVer 范围的写法，例如 `^2.0.0`。 |
+| `apiVersion` | `string` | 是 | 插件兼容的 Plugin API 版本范围，使用 SemVer 范围的写法。请写 `^1.0.0`。 |
 | `entry` | `object` | 是 | 插件的后台入口，见[入口](#entry)。 |
 | `capabilities` | `string[]` | 是 | 插件需要的权限，可以是空数组，见[权限列表](./capabilities.md)。 |
 | `networkOrigins` | `string[]` | 是 | 插件可以访问的网站，可以是空数组，见 [networkOrigins](#networkorigins)。 |
@@ -37,7 +37,7 @@
 
 ## `apiVersion`
 
-只有当这个范围包含透镜草当前的 Plugin API 版本时，插件才能启动，否则启动失败，错误码为 `incompatible_version`。当前的 Plugin API 版本是 2.6。用到了 2.0 之后新增的功能时，请相应地提高范围的下限，例如 `^2.6.0`。各个方法从哪个版本开始提供，见[服务 API](./context.md)。
+SemVer 范围，请写 `^1.0.0`。只有当这个范围包含透镜草当前的 Plugin API 版本时，插件才能启动，否则启动失败，错误码为 `incompatible_version`。
 
 ## `entry`
 
@@ -115,7 +115,7 @@ manifest 中引用的路径，以及插件包中所有文件的路径，都需�
   "id": "example.raid-helper",
   "name": "副本助手",
   "version": "1.0.0",
-  "apiVersion": "^2.6.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["game.read", "events.read", "ui.register", "tts.say", "services.consume"],
   "networkOrigins": ["https://api.example.com"],

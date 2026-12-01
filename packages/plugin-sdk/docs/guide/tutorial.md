@@ -65,7 +65,7 @@ npm pkg set scripts.dev=vite "scripts.build=vite build" "scripts.typecheck=tsc -
   "id": "example.combat-timer",
   "name": "战斗计时器",
   "version": "0.1.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": []

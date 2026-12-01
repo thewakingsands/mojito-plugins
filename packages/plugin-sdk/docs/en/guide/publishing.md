@@ -30,12 +30,12 @@ A `catalog.json` with only one plugin looks like this:
     {
       "pluginId": "example.my-plugin",
       "version": "0.1.0",
-      "apiVersion": "^2.0.0",
+      "apiVersion": "^1.0.0",
       "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1071,
-      "sha256": "46a937c4c4e517ba7a29cd6064d70b437e5d3f0b8cb862e9c05aa749620fa331",
+      "size": 1070,
+      "sha256": "997e9d934ba94177452e7bd28c31059f8f783344bfdc57a43d2fb2b6292d46c0",
       "manifest": { "schemaVersion": 1, "id": "example.my-plugin", "version": "0.1.0", "…": "…" },
-      "signer": "83b2b626af08d925f9dc103e1b3515797b2bb097b073291e5516afb751cf9af4",
+      "signer": "b41bf8d761518122af79386884bf5e4b47b6d23a48aa14df17c2fb2c011232ac",
       "changelog": "The first version."
     }
   ]
@@ -146,9 +146,9 @@ Run `verify`, and following the instructions in [Getting the release entry detai
     {
       "pluginId": "example.my-plugin",
       "version": "0.1.0",
-      "apiVersion": "^2.0.0",
+      "apiVersion": "^1.0.0",
       "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1071,
+      "size": 1070,
       "sha256": "…",
       "manifest": { "…": "copied as it is from metadata.manifest" },
       "signer": "…",
@@ -232,7 +232,7 @@ Only versions that meet the following conditions are offered to users as updates
 - They are signed with **the same private key** as the installed version.
 - They are compatible with the Plugin API version of the user's current LookingGrass.
 
-If the new version uses a new Plugin API, raise the lower bound of `apiVersion` at the same time, and older versions of LookingGrass won't offer it as an update. If the new version requests a new permission, explain why in `changelog`, so users know why the permission is needed.
+If the new version requests a new permission, explain why in `changelog`, so users know why the permission is needed.
 
 If you've only changed the download address and the file itself hasn't changed, you don't need to repackage. Just change `downloadUrl`.
 

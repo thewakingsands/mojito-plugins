@@ -4,12 +4,12 @@
     {
       "pluginId": "example.static-catalog",
       "version": "1.0.0",
-      "apiVersion": "^2.0.0",
+      "apiVersion": "^1.0.0",
       "downloadUrl": "https://plugins.example.test/first.lgpkg",
-      "size": 1071,
-      "sha256": "46a937c4c4e517ba7a29cd6064d70b437e5d3f0b8cb862e9c05aa749620fa331",
+      "size": 1070,
+      "sha256": "997e9d934ba94177452e7bd28c31059f8f783344bfdc57a43d2fb2b6292d46c0",
       "manifest": {
-        "apiVersion": "^2.0.0",
+        "apiVersion": "^1.0.0",
         "capabilities": [],
         "entry": {
           "kind": "worker",
@@ -21,7 +21,7 @@
         "schemaVersion": 1,
         "version": "1.0.0"
       },
-      "signer": "83b2b626af08d925f9dc103e1b3515797b2bb097b073291e5516afb751cf9af4"
+      "signer": "b41bf8d761518122af79386884bf5e4b47b6d23a48aa14df17c2fb2c011232ac"
     }
   ]
 }

@@ -111,7 +111,7 @@ export class GameDataCache {
   /**
    * Follows the game data the host has open, null when none is: drops everything when its version is not the one
    * stored, and switches the names to its language. A version that cannot be read keeps what is cached; a host
-   * older than plugin API 1.4.0 has no version at all, so what is read there stays in memory.
+   * that cannot report a version at all keeps what is read in memory.
    */
   validate(language: string | null): Promise<void> {
     const next = this.checking.then(() => this.check(language))

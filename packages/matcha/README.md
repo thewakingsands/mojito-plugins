@@ -25,7 +25,7 @@ Install the generated `.lgpkg` package on LookingGrass's plugin page, grant the 
 
 The overlay UI comes from `vendor/matcha-overlay` and is shared with the ACT version: a fixed dark translucent background, with colors, type sizes and controls following LookingGrass's dark theme. The settings page uses the host's `/host/mojito-base.css`, and changes apply immediately.
 
-The package format and the worker's state publishing use the current LookingGrass SDK. Plugin API 2.0 is required; capabilities follow the state reported by `context.capabilities.get()`, and changing grants while running needs no restart. Notifications use the SDK's `context.notifications.send`.
+The package format and the worker's state publishing use the current LookingGrass SDK. Plugin API 1.0 is required; capabilities follow the state reported by `context.capabilities.get()`, and changing grants while running needs no restart. Notifications use the SDK's `context.notifications.send`.
 
 The official build points the plugin homepage to the exact Matcha package revision. `SOURCE.txt` records the UI submodule revision. Geist and Geist Mono licenses are copied from the locked dependencies into `third-party/`.
 
@@ -64,7 +64,7 @@ The default network origins are `https://universalis.app` and `https://api.ffxiv
 node packages/matcha/scripts/package.mjs --origin=https://your-service.example
 ```
 
-Custom origins cannot bypass host restrictions through settings; HTTP requests and redirects must match `networkOrigins`, use the system proxy, and time out only as the caller specifies. Settings backups include webhook request headers; keep them safe. The archive keeps Matcha's own single-file storage budget; API 2.0 hosts no longer enforce that budget.
+Custom origins cannot bypass host restrictions through settings; HTTP requests and redirects must match `networkOrigins`, use the system proxy, and time out only as the caller specifies. Settings backups include webhook request headers; keep them safe. The archive keeps Matcha's own single-file storage budget; the host does not enforce that budget.
 
 ## Data and compatibility
 

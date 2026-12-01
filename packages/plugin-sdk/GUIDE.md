@@ -4,7 +4,7 @@
 
 这是透镜草（LookingGrass）的插件 SDK，用来开发透镜草的插件。透镜草的代号是 Mojito，所以包名为 `@ffcafe/mojito-plugin-sdk`，样式变量也以 `--mojito-` 开头。
 
-开发文档针对 Plugin API 2，按照从入门到深入的顺序编写：
+开发文档针对 Plugin API 1.0，按照从入门到深入的顺序编写：
 
 - [简介](docs/index.md)介绍插件能做什么，以及后台、页面和 manifest 分别负责什么。
 - [快速开始](docs/guide/quick-start.md)带你在几分钟内运行第一个插件。

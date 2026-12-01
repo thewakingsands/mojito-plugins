@@ -52,7 +52,7 @@
 | `firstSeq`、`lastSeq` | `number` | 这一批数据的序号范围，在同一个订阅中递增。 |
 | `initial` | `boolean` | 这一批是否是订阅建立后的第一批数据。对于会话和游戏状态，它就是当前的状态。 |
 | `complete` | `boolean` | 从订阅开始到现在，数据是否一直完整。出现过一次缺口以后，它就会一直为 `false`。 |
-| `gapBefore` | `boolean`（可选） | 为 `true` 时，表示在这一批数据之前检测到了一个缺口。这一批也可能是空的。事件和原始数据包的订阅从 Plugin API 2.5 开始带有这个字段。 |
+| `gapBefore` | `boolean`（可选） | 为 `true` 时，表示在这一批数据之前检测到了一个缺口。这一批也可能是空的。事件和原始数据包的订阅带有这个字段。 |
 | `items` | `T[]` | 这一批数据，按顺序排列。 |
 
 事件和原始数据包的订阅，以及建立时还没有值的页面 channel 订阅，第一批是一个 `items` 为空、`initial` 为 `true` 的批次。
@@ -120,7 +120,7 @@ SDK 导出的 `iterateBatches(register)` 可以把订阅转换为异步迭代器
 | --- | --- | --- |
 | `player` | `PlayerState` | 玩家自己的状态。每个请求的字段都是一个 `Field`。 |
 | `target` | `Field<number \| null>` | 玩家当前的目标的 ID，没有目标时为 `null`。 |
-| `targetEnmity` | `TargetEnmity` | 当前的目标和仇恨列表，从 Plugin API 2.6 开始提供。 |
+| `targetEnmity` | `TargetEnmity` | 当前的目标和仇恨列表。 |
 | `entities` | `{ entities: CombatantState[]; missingIds: number[] }` | 实体的列表，以及请求了、但没有找到的 ID。每个 `CombatantState` 都有 `id`，其余是请求的字段。 |
 | `party` | `{ isInParty: Field<boolean>; members: Field<{ slot, id, name, ownParty }[]> }` | 是否在小队中，以及小队成员。`ownParty` 表示这名成员是否在玩家自己的小队中。 |
 | `zone` | `{ territoryType: Field<number>; mapId: Field<number> }` | 当前的区域和地图。 |

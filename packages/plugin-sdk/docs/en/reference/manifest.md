@@ -12,7 +12,7 @@ LookingGrass rejects a manifest that contains unknown fields, is missing require
 | `id` | `string` | Yes | The plugin's unique identifier. For the rules, see [Plugin ID](#plugin-id) below. |
 | `name` | `string` | Yes | The plugin's name. It can't be empty. |
 | `version` | `string` | Yes | The plugin's version number, in canonical SemVer format, for example `1.2.0`. |
-| `apiVersion` | `string` | Yes | The range of Plugin API versions the plugin is compatible with, written as a SemVer range, for example `^2.0.0`. |
+| `apiVersion` | `string` | Yes | The range of Plugin API versions the plugin is compatible with, written as a SemVer range. Write `^1.0.0`. |
 | `entry` | `object` | Yes | The plugin's backend entry. See [Entry](#entry). |
 | `capabilities` | `string[]` | Yes | The permissions the plugin needs. It can be an empty array. See the [permission list](./capabilities.md). |
 | `networkOrigins` | `string[]` | Yes | The websites the plugin can access. It can be an empty array. See [networkOrigins](#networkorigins). |
@@ -37,7 +37,7 @@ LookingGrass identifies plugins by ID, and a plugin whose ID has been changed is
 
 ## `apiVersion`
 
-The plugin can start only if this range includes LookingGrass's current Plugin API version. Otherwise startup fails with the error code `incompatible_version`. The current Plugin API version is 2.6. When you use features added after 2.0, raise the lower bound of the range accordingly, for example `^2.6.0`. For the version in which each method became available, see the [Service API](./context.md).
+A SemVer range; write `^1.0.0`. The plugin can start only if this range includes LookingGrass's current Plugin API version. Otherwise startup fails with the error code `incompatible_version`.
 
 ## `entry`
 
@@ -115,7 +115,7 @@ Paths referenced in the manifest, and the paths of all files in the package, hav
   "id": "example.raid-helper",
   "name": "Duty Helper",
   "version": "1.0.0",
-  "apiVersion": "^2.6.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["game.read", "events.read", "ui.register", "tts.say", "services.consume"],
   "networkOrigins": ["https://api.example.com"],

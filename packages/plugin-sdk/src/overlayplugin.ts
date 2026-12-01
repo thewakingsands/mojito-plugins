@@ -23,7 +23,7 @@ export interface OverlayState {
   zone: { id: number; name: string | null } | null
   language: string | null
   inCombat: boolean | null
-  /** Optional JSON delivered only to bound documents in this plugin's own package. @since Plugin API 2.3.0 */
+  /** Optional JSON delivered only to bound documents in this plugin's own package. */
   custom?: Json
   availability: Record<'combatData' | 'primaryPlayer' | 'zone' | 'language' | 'inCombat', Availability>
 }

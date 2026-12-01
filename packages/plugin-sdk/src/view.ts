@@ -11,7 +11,6 @@ export interface ViewBridge {
   /**
    * Listens to an event the host sends to this page and returns a function that stops listening. An event that
    * arrives while it has no listener is kept, only the latest of each name, and given to the first listener added.
-   * @since Plugin API 1.5.0
    */
   on<K extends keyof ViewEvents>(name: K, listener: (value: ViewEvents[K]) => void): () => void
 }

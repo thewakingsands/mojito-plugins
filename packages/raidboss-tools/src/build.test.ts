@@ -63,7 +63,7 @@ it('compiles default and Options registrations without executing input or npm sc
   expect(pkg.metadata.formatVersion).toBe(1)
   expect(pkg.signer.fingerprint).toMatch(/^[a-f0-9]{64}$/)
   expect(pkg.manifest.id).toBe('community.synthetic')
-  expect(pkg.manifest.apiVersion).toBe('^2.0.0')
+  expect(pkg.manifest.apiVersion).toBe('^1.0.0')
   const official = JSON.parse(
     await readFile(new URL('../../plugin-raidboss/dist/plugin.json', import.meta.url), 'utf8'),
   )
