@@ -161,7 +161,7 @@ The handler must return one of the following results: `ended` (it has ended), `a
 
 Build the background as `entry.mjs`, then register the `plugin.json` in the plugin directory in the developer tools and start it. The overlay appears in the "视图" (Views) section of the development plugin's details, and you can open it by clicking "预览" (Preview); see [Development and Debugging](./debugging.md).
 
-Note that a development instance can only use services provided by other development instances under the same development profile name, and can't see the installed combat statistics plugin (see [Services Between Plugins](./services.md#using-services-during-development)). So during development, register combat statistics as a development instance under the same development profile name too, and start it first.
+A development instance can use the services of the installed combat statistics plugin directly (see [Services Between Plugins](./services.md#using-services-during-development)), so as long as combat statistics is enabled, the development instance receives combat data.
 
 ## What the page receives
 
