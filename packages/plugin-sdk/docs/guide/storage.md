@@ -147,7 +147,7 @@ async function saveFight(context: PluginContext, fight: Fight) {
 }
 ```
 
-`totalBytes` 是插件全部数据的预算，`fileBytes` 是单个文件的预算。如果不声明，总预算为 32 MiB，单个文件的预算为 3 MiB。声明时，两者都需要是整数，并且不能低于默认值，单个文件的预算也不能超过总预算。原生插件只能使用默认的单个文件预算。
+`totalBytes` 是插件全部数据的预算，`fileBytes` 是单个文件的预算。如果不声明，总预算为 64 MiB，单个文件的预算为 3 MiB。声明时，两者都需要是整数，并且不能低于默认值，单个文件的预算也不能超过总预算。原生插件只能使用默认的单个文件预算。
 
 插件运行时，可以从 `context.limits` 中的 `storage.pluginBytes` 和 `storage.fileBytes` 读到这两个值。
 

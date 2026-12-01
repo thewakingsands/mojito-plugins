@@ -229,7 +229,7 @@ If the data you need isn't covered by the methods above, you can use `data.resou
 const bytes = await context.data.resource('exd/Action.exh')
 ```
 
-What you read is the game file's own format, and the plugin has to parse it itself. If the file exceeds 32 MiB (3 MiB for native plugins), the call fails with the error code `quota_exceeded`.
+What you read is the game file's own format, and the plugin has to parse it itself. If the file exceeds 64 MiB (3 MiB for native plugins), the call fails with the error code `quota_exceeded`.
 
 ## Caching and game versions
 

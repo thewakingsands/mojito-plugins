@@ -51,7 +51,6 @@ impl Package {
     let mut files = Vec::new();
     let mut total = 0u64;
     for entry in &archive.files {
-      ensure(entry.size <= MAX_FILE as u64, "Package member too large")?;
       total += entry.size;
       ensure(total <= MAX_PACKAGE as u64, "Decoded package too large")?;
       resource_path(&entry.name)?;
@@ -189,7 +188,6 @@ pub fn pack_files(
   ensure(files.len() <= MAX_FILES, "Too many package entries")?;
   let mut total = 0usize;
   for (_, bytes) in &files {
-    ensure(bytes.len() <= MAX_FILE, "Package member too large")?;
     total += bytes.len();
     ensure(total <= MAX_PACKAGE, "Decoded package too large")?;
   }
@@ -476,9 +474,14 @@ mod tests {
   }
   #[test]
   fn memory_inputs_obey_package_limits() {
-    let oversized = vec![("file".into(), vec![0; MAX_FILE + 1])];
+    // A member may be larger than the old 32 MiB cap; only the decoded total is limited.
+    let mut large = files();
+    large.push(("data.bin".into(), vec![0; 33 * 1024 * 1024]));
+    let package = Package::open(pack_files(large, &key(), Compression::Copy).unwrap()).unwrap();
+    assert_eq!(package.read("data.bin").unwrap().len(), 33 * 1024 * 1024);
+    let oversized = vec![("file".into(), vec![0; MAX_PACKAGE + 1])];
     assert!(
-      matches!(pack_files(oversized, &key(), Compression::Copy), Err(e) if e == "Package member too large")
+      matches!(pack_files(oversized, &key(), Compression::Copy), Err(e) if e == "Decoded package too large")
     );
     let too_many = vec![("file".into(), Vec::new()); MAX_FILES + 1];
     assert!(

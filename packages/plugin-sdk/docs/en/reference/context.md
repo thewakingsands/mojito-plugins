@@ -37,7 +37,7 @@ The structure of `context.limits` is `{ schemaVersion: 1, revision: string, valu
 | `batch.waitMs` | 16 | The maximum number of milliseconds LookingGrass waits after new data arrives, in order to merge it into one batch. |
 | `game.watchMinMs`, `game.watchMaxMs`, `game.watchDefaultMs` | 100, 60000, 250 | The range and default of `intervalMs` of `game.subscribe`. |
 | `memory.watchMinMs`, `memory.watchMaxMs`, `memory.watchDefaultMs` | 10, 60000, 100 | The range and default of `intervalMs` of `memory.watch`. |
-| `storage.fileBytes`, `storage.pluginBytes` | 3145728, 33554432 | The per-file budget and the total budget declared in the manifest. The defaults when not declared. |
+| `storage.fileBytes`, `storage.pluginBytes` | 3145728, 67108864 | The per-file budget and the total budget declared in the manifest. The defaults when not declared. |
 | `clock.replayBackwardResetMs` | 1000 | When replay time goes backward by more than this many milliseconds, LookingGrass treats it as a clock reset. |
 
 ## `session`
@@ -180,7 +180,7 @@ All methods fail with the error code `unavailable` when no game data is open, an
 | `icon(id, options?): Promise<GameIcon \| null>` | Returns an icon's PNG data: `{ mime: 'image/png', width, height, data }`. `id` is an integer from 0 to 999999. Returns `null` if the icon doesn't exist. | |
 | `image(path, options?): Promise<string \| null>` | Returns a local URL for an image in the game, or `null` if the resource doesn't exist. | |
 | `map(id, options?): Promise<string \| null>` | Returns a local URL for a map image, or `null` if the map doesn't exist. | |
-| `resource(path, options?): Promise<Uint8Array \| null>` | Returns the raw bytes of a game resource, or `null` if the resource doesn't exist. When the resource exceeds 32 MiB (3 MiB for native plugins), the error code is `quota_exceeded`. | |
+| `resource(path, options?): Promise<Uint8Array \| null>` | Returns the raw bytes of a game resource, or `null` if the resource doesn't exist. When the resource exceeds 64 MiB (3 MiB for native plugins), the error code is `quota_exceeded`. | |
 | `version(options?): Promise<string \| null>` | Returns the content of `ffxivgame.ver` in the game directory, or `null` if the file doesn't exist or is empty. It's read again on every call. | |
 
 The URLs returned by `image` and `map` are valid only in this activation, and only as long as the game data isn't switched. The structure of `DataRow` is `{ rowId, subrows: { subrowId, cells }[] }`, and each cell `Cell` is `{ type, value }`, where `type` is `string`, `number`, `boolean` or `bigint`.

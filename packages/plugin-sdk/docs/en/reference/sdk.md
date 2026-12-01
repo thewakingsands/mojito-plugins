@@ -30,7 +30,7 @@ The entry points `client`, `connection`, `messages`, `protocol` and `transport` 
 | `ordinaryCapabilities`, `sensitiveCapabilities` | The names of ordinary and sensitive permissions, both read-only arrays. See the [permission list](./capabilities.md). |
 | `iterateBatches(register)` | Turns a subscription into an async iterator. See below. |
 | `Manifest` | The type of the manifest. See [Manifest fields](./manifest.md). |
-| `defaultStorageLimits` | The default storage budget: `{ totalBytes: 33554432, fileBytes: 3145728 }`. |
+| `defaultStorageLimits` | The default storage budget: `{ totalBytes: 67108864, fileBytes: 3145728 }`. |
 | `storageLimits(manifest)` | Returns the storage budget that actually applies to a given manifest. |
 | `ttsChannels(manifest)` | Returns all of the plugin's voice channels, that is, the channels declared in the manifest. If `default` isn't listed, it comes first. |
 | `limitNames`, `LimitName`, `Limits` | The names and types of the limits in `context.limits`. See the [Service API](./context.md#limits). |

@@ -105,7 +105,7 @@ payload 包含 `formatVersion`、完整的 `manifest`、`archiveSize` 和小写�
 签名摘要覆盖内层 7z，而仓库（catalog）中的大小和哈希描述的是完整的 `.lgpkg` 产物。
 解析按声明的前缀长度进行，不扫描魔数。重复的 JSON 键、不支持的字段或算法、非规范的 base64url、
 被改动的字节、不一致的 manifest、固实块、不安全或冲突的路径、链接以及超大内容都会被拒绝。
-上限：包 256 MiB，解压后 256 MiB，单个成员 32 MiB，4096 个条目。7z 头部用 sevenz-rust2 解析；
+上限：包 256 MiB，解压后 256 MiB（所有成员大小之和），4096 个条目。7z 头部用 sevenz-rust2 解析；
 数据块只接受 Copy/LZMA2。
 
 透镜草把 JS 包作为一个不可变的归档快照安装，并通过 `mojito-plugin:` 提供其中的 ESM、HTML 和资源。

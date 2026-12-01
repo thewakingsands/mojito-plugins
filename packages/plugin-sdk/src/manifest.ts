@@ -24,7 +24,7 @@ export interface Manifest {
   license?: string
 }
 
-export const defaultStorageLimits = Object.freeze({ totalBytes: 32 * 1024 * 1024, fileBytes: 3 * 1024 * 1024 })
+export const defaultStorageLimits = Object.freeze({ totalBytes: 64 * 1024 * 1024, fileBytes: 3 * 1024 * 1024 })
 
 export function storageLimits(manifest: Pick<Manifest, 'storage'>) {
   return {

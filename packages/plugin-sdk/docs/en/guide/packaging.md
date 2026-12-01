@@ -171,10 +171,12 @@ If you only upload the same file to a different address, the signature isn't aff
 
 A package has to meet the following limits. If a limit is exceeded, both packaging and installation fail:
 
-- Neither the package size nor the total unpacked size can exceed 256 MiB.
-- A single file can't exceed 32 MiB.
+- The package size can't exceed 256 MiB.
+- The total unpacked size can't exceed 256 MiB. The total is the sum of the unpacked sizes of all files in the package, including `plugin.json`. There's no separate limit on the size of a single file.
 - There can be at most 4096 files.
 - It can't contain symbolic links or file names that would conflict on Windows.
+
+When a page or the background reads a file from the package, LookingGrass unpacks the whole file into memory before returning it; reading part of a file isn't supported. So if your plugin includes a very large data file, every read of it temporarily uses as much memory as the file's size.
 
 ## Troubleshooting
 

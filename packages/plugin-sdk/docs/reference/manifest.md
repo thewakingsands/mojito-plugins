@@ -70,7 +70,7 @@
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `totalBytes` | `number` | 33554432（32 MiB） | 插件全部存储的预算。 |
+| `totalBytes` | `number` | 67108864（64 MiB） | 插件全部存储的预算。 |
 | `fileBytes` | `number` | 3145728（3 MiB） | 单个文件的预算。 |
 
 `totalBytes` 和 `fileBytes` 都可以省略。填写时需要是整数，不能低于默认值，并且 `fileBytes` 不能超过 `totalBytes`。原生插件只能使用默认的单个文件预算。

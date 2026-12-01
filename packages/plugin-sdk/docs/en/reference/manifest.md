@@ -70,7 +70,7 @@ Pages can load scripts from these origins, request them with `fetch`, and load t
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `totalBytes` | `number` | 33554432 (32 MiB) | The budget for all of the plugin's storage. |
+| `totalBytes` | `number` | 67108864 (64 MiB) | The budget for all of the plugin's storage. |
 | `fileBytes` | `number` | 3145728 (3 MiB) | The budget for a single file. |
 
 Both `totalBytes` and `fileBytes` can be omitted. If present, they have to be integers no lower than the defaults, and `fileBytes` can't exceed `totalBytes`. Native plugins can only use the default per-file budget.

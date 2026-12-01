@@ -147,7 +147,7 @@ A plugin can declare in the `storage` field of its manifest how much storage spa
 }
 ```
 
-`totalBytes` is the budget for all of the plugin's data, and `fileBytes` is the budget for a single file. If you don't declare them, the total budget is 32 MiB and the single-file budget is 3 MiB. When you declare them, both must be integers and neither can be lower than the default; the single-file budget also can't exceed the total budget. Native plugins can only use the default single-file budget.
+`totalBytes` is the budget for all of the plugin's data, and `fileBytes` is the budget for a single file. If you don't declare them, the total budget is 64 MiB and the single-file budget is 3 MiB. When you declare them, both must be integers and neither can be lower than the default; the single-file budget also can't exceed the total budget. Native plugins can only use the default single-file budget.
 
 While the plugin runs, it can read these two values from `storage.pluginBytes` and `storage.fileBytes` in `context.limits`.
 

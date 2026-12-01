@@ -9,7 +9,6 @@ use sha2::{Digest, Sha256};
 pub type Result<T> = std::result::Result<T, String>;
 pub const MAGIC: &[u8; 8] = b"MJPKG01\0";
 pub const MAX_PACKAGE: usize = 256 * 1024 * 1024;
-pub const MAX_FILE: usize = 32 * 1024 * 1024;
 pub const MAX_FILES: usize = 4096;
 #[cfg(feature = "ffi")]
 mod ffi;

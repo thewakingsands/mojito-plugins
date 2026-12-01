@@ -39,7 +39,7 @@ async function readSaved(context: PluginContext) {
 | `stale_session` | 调用期间会话、角色或游戏数据发生了变化，这次的结果已经过期。丢弃结果即可。 | 查询游戏状态或读取游戏数据时会话或游戏数据发生了变化；`memory.read` 带有旧的 `sessionId` 或 `characterGeneration`；等待中的 `clock.sleep` 遇到了数据来源的切换；数据来源开始或结束、角色发生变化时，游戏状态、事件和数据包的订阅结束，有序观测在角色变化时结束；回放的时钟重置时，游戏状态的订阅结束。 |
 | `cancelled` | 操作已被取消。 | 传入的 `signal` 被中止；朗读被中止，或者被新的朗读替换；`FileWriter` 关闭以后又调用了 `write`。 |
 | `timeout` | 操作超过了时间限制。 | `http.request` 超过了指定的 `timeoutMs`；`connectView()` 在 10 秒内没能与透镜草建立连接。 |
-| `quota_exceeded` | 数据量或者同时进行的操作超过了限制。 | `data.rowIds` 返回的行 ID 超过 `transport.collectionItems`；`data.resource` 的资源超过 32 MiB（原生插件为 3 MiB）；透镜草正在为插件显示打开链接或保存文件的对话框时，又调用了 `host.openExternal` 或 `host.openWriteFile`。 |
+| `quota_exceeded` | 数据量或者同时进行的操作超过了限制。 | `data.rowIds` 返回的行 ID 超过 `transport.collectionItems`；`data.resource` 的资源超过 64 MiB（原生插件为 3 MiB）；透镜草正在为插件显示打开链接或保存文件的对话框时，又调用了 `host.openExternal` 或 `host.openWriteFile`。 |
 | `overflow` | 订阅积压的数据超过上限，订阅已经结束。 | 订阅的回调处理得太慢，积压的数据超过了 `queue.pluginItems`。 |
 | `source_incomplete` | 数据来源出现了缺口，或者没有正常结束，按顺序观测的记录无法再保持完整。 | 有序观测的数据来源出现缺口，或者没有正常结束；数据来源变得不完整时，事件和数据包的订阅结束；回放的时钟重置时，事件订阅结束。 |
 | `incompatible_version` | 版本不兼容。 | manifest 的 `apiVersion` 不包含透镜草当前的 Plugin API 版本，插件无法启动；服务提供者的版本不符合 `services.consumes` 中声明的范围。 |

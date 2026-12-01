@@ -229,7 +229,7 @@ async function showMap(mapId: number) {
 const bytes = await context.data.resource('exd/Action.exh')
 ```
 
-读取到的是游戏文件本身的格式，插件需要自己解析。文件超过 32 MiB 时（原生插件为 3 MiB），调用会失败，错误码为 `quota_exceeded`。
+读取到的是游戏文件本身的格式，插件需要自己解析。文件超过 64 MiB 时（原生插件为 3 MiB），调用会失败，错误码为 `quota_exceeded`。
 
 ## 缓存与游戏版本
 

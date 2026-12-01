@@ -37,7 +37,7 @@
 | `batch.waitMs` | 16 | 新数据到达后，透镜草为了合并成一批而最多等待的毫秒数。 |
 | `game.watchMinMs`、`game.watchMaxMs`、`game.watchDefaultMs` | 100、60000、250 | `game.subscribe` 的 `intervalMs` 的范围和默认值。 |
 | `memory.watchMinMs`、`memory.watchMaxMs`、`memory.watchDefaultMs` | 10、60000、100 | `memory.watch` 的 `intervalMs` 的范围和默认值。 |
-| `storage.fileBytes`、`storage.pluginBytes` | 3145728、33554432 | manifest 中申报的单个文件预算和总预算，未申报时为默认值。 |
+| `storage.fileBytes`、`storage.pluginBytes` | 3145728、67108864 | manifest 中申报的单个文件预算和总预算，未申报时为默认值。 |
 | `clock.replayBackwardResetMs` | 1000 | 回放的时间倒退超过这个毫秒数时，透镜草把它当作一次时钟重置。 |
 
 ## `session`
@@ -180,7 +180,7 @@
 | `icon(id, options?): Promise<GameIcon \| null>` | 返回图标的 PNG 数据：`{ mime: 'image/png', width, height, data }`。`id` 是 0 到 999999 之间的整数。图标不存在时返回 `null`。 | |
 | `image(path, options?): Promise<string \| null>` | 返回游戏中一张图片的本地 URL，资源不存在时返回 `null`。 | |
 | `map(id, options?): Promise<string \| null>` | 返回一张地图图片的本地 URL，地图不存在时返回 `null`。 | |
-| `resource(path, options?): Promise<Uint8Array \| null>` | 返回游戏资源原始的字节，资源不存在时返回 `null`。资源超过 32 MiB 时（原生插件为 3 MiB），错误码为 `quota_exceeded`。 | |
+| `resource(path, options?): Promise<Uint8Array \| null>` | 返回游戏资源原始的字节，资源不存在时返回 `null`。资源超过 64 MiB 时（原生插件为 3 MiB），错误码为 `quota_exceeded`。 | |
 | `version(options?): Promise<string \| null>` | 返回游戏目录中 `ffxivgame.ver` 的内容，文件不存在或者为空时返回 `null`。每次调用都会重新读取。 | |
 
 `image` 和 `map` 返回的 URL 只在这次激活中、并且在游戏数据没有切换时有效。`DataRow` 的结构为 `{ rowId, subrows: { subrowId, cells }[] }`，每个单元格 `Cell` 为 `{ type, value }`，`type` 是 `string`、`number`、`boolean` 或 `bigint`。

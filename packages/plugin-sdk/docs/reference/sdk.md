@@ -30,7 +30,7 @@ npm install --save-dev @ffcafe/mojito-plugin-sdk
 | `ordinaryCapabilities`、`sensitiveCapabilities` | 普通权限和敏感权限的名称，都是只读数组，见[权限列表](./capabilities.md)。 |
 | `iterateBatches(register)` | 把一个订阅转换为异步迭代器，见下文。 |
 | `Manifest` | manifest 的类型，见 [Manifest 字段](./manifest.md)。 |
-| `defaultStorageLimits` | 默认的存储预算：`{ totalBytes: 33554432, fileBytes: 3145728 }`。 |
+| `defaultStorageLimits` | 默认的存储预算：`{ totalBytes: 67108864, fileBytes: 3145728 }`。 |
 | `storageLimits(manifest)` | 返回某个 manifest 实际生效的存储预算。 |
 | `ttsChannels(manifest)` | 返回插件的全部语音频道，也就是 manifest 中声明的频道；没有列出 `default` 时，`default` 排在第一位。 |
 | `limitNames`、`LimitName`、`Limits` | `context.limits` 中各项限制的名称和类型，见[服务 API](./context.md#limits)。 |

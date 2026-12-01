@@ -121,8 +121,8 @@ The signed digest covers the inner 7z, while catalog size/hash describe the comp
 `.lgpkg` artifact. Parsing uses the declared prefix length, never a magic scan.
 Duplicate JSON keys, unsupported fields/algorithms, noncanonical base64url, changed
 bytes, inconsistent manifests, solid blocks, unsafe/conflicting paths, links and
-oversized content are rejected. Limits: 256 MiB package, 256 MiB expanded, 32 MiB per
-member, 4096 entries. 7z header parsing uses sevenz-rust2; data blocks accept Copy/LZMA2.
+oversized content are rejected. Limits: 256 MiB package, 256 MiB expanded (the sum of
+all member sizes), 4096 entries. 7z header parsing uses sevenz-rust2; data blocks accept Copy/LZMA2.
 
 LookingGrass installs JS packages as one immutable archive snapshot and serves their ESM,
 HTML and assets through `mojito-plugin:`. Reading compressed JS still decodes it in

@@ -179,7 +179,7 @@ export class LogStore implements RecorderSink {
     reservedBytes = 0,
   ) {
     this.fileLimit = (limits.values['storage.fileBytes'] ?? 3 * 1024 * 1024) - FILE_MARGIN
-    this.budget = (limits.values['storage.pluginBytes'] ?? 32 * 1024 * 1024) - BUDGET_MARGIN - reservedBytes
+    this.budget = (limits.values['storage.pluginBytes'] ?? 64 * 1024 * 1024) - BUDGET_MARGIN - reservedBytes
     this.fileCount = (limits.values['storage.listItems'] ?? 1000) - FILE_COUNT_MARGIN
   }
 
