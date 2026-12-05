@@ -52,7 +52,7 @@ A subscription's callback receives a `Batch<T>` each time. For usage, see [Subsc
 | `firstSeq`, `lastSeq` | `number` | The range of sequence numbers in this batch, increasing within the same subscription. |
 | `initial` | `boolean` | Whether this batch is the first batch of data after the subscription was created. For session and game state, it's the current state. |
 | `complete` | `boolean` | Whether the data has been complete from the start of the subscription until now. Once a gap has occurred, it stays `false`. |
-| `gapBefore` | `boolean` (optional) | When `true`, it means a gap was detected before this batch. The batch may also be empty. Event and raw packet subscriptions carry this field from Plugin API 2.5. |
+| `gapBefore` | `boolean` (optional) | When `true`, it means a gap was detected before this batch. The batch may also be empty. Event and raw packet subscriptions carry this field. |
 | `items` | `T[]` | The data in this batch, in order. |
 
 For event and raw packet subscriptions, and for page channel subscriptions that have no value yet when created, the first batch is a batch with an empty `items` and `initial` set to `true`.
@@ -120,7 +120,7 @@ The topics of `game.subscribe(topic, …)`, and the value type of each topic (`G
 | --- | --- | --- |
 | `player` | `PlayerState` | The player's own state. Each requested field is a `Field`. |
 | `target` | `Field<number \| null>` | The ID of the player's current target. `null` when there's no target. |
-| `targetEnmity` | `TargetEnmity` | The current target and the enmity list. Available from Plugin API 2.6. |
+| `targetEnmity` | `TargetEnmity` | The current target and the enmity list. |
 | `entities` | `{ entities: CombatantState[]; missingIds: number[] }` | The list of entities, and the IDs that were requested but not found. Each `CombatantState` has an `id`, and the rest are the requested fields. |
 | `party` | `{ isInParty: Field<boolean>; members: Field<{ slot, id, name, ownParty }[]> }` | Whether the player is in a party, and the party members. `ownParty` tells whether the member is in the player's own party. |
 | `zone` | `{ territoryType: Field<number>; mapId: Field<number> }` | The current zone and map. |

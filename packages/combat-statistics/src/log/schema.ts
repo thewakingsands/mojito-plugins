@@ -399,7 +399,7 @@ function eventRows(event: LogEvent): Row[] {
     case 'potencySample': {
       const { data } = event
       // A potency row takes the columns of the sample by their meaning where it can; retained holds the potency and
-      // unknown the multiplier the model knows. Logs of hosts older than Plugin API 1.8.0 have neither critical nor direct,
+      // unknown the multiplier the model knows. Logs of older hosts can have neither critical nor direct,
       // and only samples that are neither. Each factor row that follows holds the source in actor, the
       // multiplier in amount, and in flag whether the target holds the status.
       const { potency, multiplier } = data

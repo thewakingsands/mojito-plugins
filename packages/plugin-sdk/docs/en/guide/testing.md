@@ -137,7 +137,7 @@ import { describe, expect, it } from 'vitest'
 import { activate } from './worker.js'
 
 const hello: Parameters<typeof createTestContext>[0] = {
-  apiVersion: '2.6.0',
+  apiVersion: '1.0.0',
   identity: {
     id: 'example.combat-counter',
     version: '0.1.0',

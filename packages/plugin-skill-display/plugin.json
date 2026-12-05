@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.skill-display",
   "name": "SkillDisplay",
-  "version": "0.2.1",
-  "apiVersion": "^2.0.0",
+  "version": "0.3.0",
+  "apiVersion": "^1.0.0",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

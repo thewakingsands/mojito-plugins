@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-本示例包含一个签名的空操作 Worker 插件，适用于 Plugin API 2.0。源码在 `plugin` 目录；
+本示例包含一个签名的空操作 Worker 插件，适用于 Plugin API 1.0。源码在 `plugin` 目录；
 `first.lgpkg` 包含这份源码和内嵌的签名。`catalog.json` 记录完整 `.lgpkg` 文件的大小和 SHA-256。
 示例不包含签名私钥。这些产物仅供测试使用。
 

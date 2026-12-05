@@ -34,7 +34,7 @@ export function decodeHello(message: Envelope): Hello {
   if (
     message.kind !== 'hello' ||
     typeof message.apiVersion !== 'string' ||
-    parse(message.apiVersion)?.major !== 2 ||
+    parse(message.apiVersion)?.major !== 1 ||
     identity.activationId !== message.activationId ||
     typeof identity.id !== 'string' ||
     typeof identity.version !== 'string' ||

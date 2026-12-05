@@ -8,7 +8,6 @@ A plugin's backend gets a `PluginContext` from `activate(context)` and uses all 
 - **Argument errors**: when the arguments don't meet the requirements, the call fails with the error code `invalid_argument`.
 - **Permissions**: the start of each service's section notes the permissions it needs. A missing ordinary permission gives the error code `permission_denied`, and a missing sensitive permission gives `unavailable`. For the complete mapping, see the [permission list](./capabilities.md).
 - **After activation ends**: calling a Promise-returning method on `context`, creating a subscription, or calling `views.set` all fail with the error code `plugin_stopped`. Creating a new subscription in a cleanup function fails the same way.
-- **Versions**: this page notes the version from which the methods and options added after Plugin API 2.0 are available. Anything without a note is available in all 2.x versions. When you use a newly added feature, raise the lower bound of `apiVersion` in the manifest accordingly.
 
 For the meaning of each error code, see [Error codes](./errors.md).
 
@@ -23,7 +22,7 @@ For the meaning of each error code, see [Error codes](./errors.md).
 
 ### `limits`
 
-The structure of `context.limits` is `{ schemaVersion: 1, revision: string, values }`. The names of the entries in `values` are listed by `limitNames`, exported by the SDK, and a new minor version may add new names. Go by the values in `context.limits.values`. The defaults in the table below are for reference only.
+The structure of `context.limits` is `{ schemaVersion: 1, revision: string, values }`. The names of the entries in `values` are listed by `limitNames`, exported by the SDK, and a new version may add new names. Go by the values in `context.limits.values`. The defaults in the table below are for reference only.
 
 | Name | Default | Meaning |
 | --- | --- | --- |
@@ -72,7 +71,6 @@ Notes:
 - When the game isn't connected and no replay is playing, all `game` methods fail with the error code `unavailable`.
 - If the session changes during a call, the query fails with the error code `stale_session`. When a data source starts or ends, the player's character changes, or a replay is reset, existing subscriptions end, also with the error code `stale_session`.
 - A subscription may merge several changes in a short time into one. When you need every change, use `events`.
-- The `targetEnmity` topic is available from Plugin API 2.6.
 
 ## `events`
 
@@ -96,7 +94,7 @@ Notes:
 - When there's no data source, or LookingGrass can't parse the current data, the subscription fails with the error code `unavailable`.
 - After the subscription is created, the first batch is a batch with an empty `items` and `initial` set to `true`.
 - When a data source starts or ends or the player's character changes, the subscription ends with the error code `stale_session`. When a replay is reset or the data source is no longer complete, it ends with the error code `source_incomplete`.
-- From Plugin API 2.5, when a data gap is detected, the batch carries `gapBefore: true`.
+- When a data gap is detected, the batch carries `gapBefore: true`.
 
 ## `packets`
 
@@ -120,7 +118,7 @@ Notes:
 - When `packets.read` isn't declared or the user denied it, the subscription can still be created, but it receives no data.
 - If you choose a channel other than `zone`, or choose `send` during a replay, the subscription fails with the error code `unavailable`. The same applies when there's no data source.
 - After the subscription is created, the first batch is an empty initial batch. When a data source starts or ends or the character changes, the subscription ends with the error code `stale_session`. When the data source is no longer complete, it ends with the error code `source_incomplete`.
-- From Plugin API 2.5, when a data gap is detected, the batch carries `gapBefore: true`.
+- When a data gap is detected, the batch carries `gapBefore: true`.
 
 ## `memory`
 
@@ -144,7 +142,7 @@ When the session or character changes, calls in progress fail and subscriptions 
 
 ## `observations`
 
-Puts selected packets, events and memory changes into one subscription, in the order they have in the data source. Available from Plugin API 2.2. For usage, see [Ordered observations](../guide/observations.md). For the structure of `Observation`, see [Data types](./data.md#ordered-observations).
+Puts selected packets, events and memory changes into one subscription, in the order they have in the data source. For usage, see [Ordered observations](../guide/observations.md). For the structure of `Observation`, see [Data types](./data.md#ordered-observations).
 
 | Method | Description |
 | --- | --- |
@@ -172,13 +170,13 @@ Reads the game's table data, names and resources. Needs `data.read`. For usage, 
 
 All methods fail with the error code `unavailable` when no game data is open, and fail with `stale_session` if the game data is switched during the call. `language` can be `ja`, `en`, `de`, `fr`, `chs`, `cht`, `ko` or `tc`. For tables that don't vary by language, write `none`.
 
-| Method | Description | Version |
-| --- | --- | --- |
-| `rowIds(sheet, language, options?): Promise<number[]>` | Returns, in ascending order, the row IDs that actually exist in the table. When the count exceeds `transport.collectionItems` in `limits`, the error code is `quota_exceeded`. | |
-| `rows(sheet, ids, language, options?): Promise<DataRow[]>` | Reads the specified rows and returns each row's subrows and cells. When `options.columns` is set, cells are returned in the order of the requested EXDSchema column names, and for now this is supported only for `Map` tables with a recognized column layout. When omitted, all cells are returned in the original order declared in the client's EXH file. | `columns` from 2.1 |
-| `name(kind, id, language, options?): Promise<string>` | Returns the name of an action (`action`), status (`status`), place name (`placeName`), zone (`territoryType`) or map (`map`). | |
-| `resource(path, options?): Promise<Uint8Array \| null>` | Returns the raw bytes of a game resource, or `null` if the resource doesn't exist. When the resource exceeds 64 MiB (3 MiB for native plugins), the error code is `quota_exceeded`. | |
-| `version(options?): Promise<string \| null>` | Returns the content of `ffxivgame.ver` in the game directory, or `null` if the file doesn't exist or is empty. It's read again on every call. | |
+| Method | Description |
+| --- | --- |
+| `rowIds(sheet, language, options?): Promise<number[]>` | Returns, in ascending order, the row IDs that actually exist in the table. When the count exceeds `transport.collectionItems` in `limits`, the error code is `quota_exceeded`. |
+| `rows(sheet, ids, language, options?): Promise<DataRow[]>` | Reads the specified rows and returns each row's subrows and cells. When `options.columns` is set, cells are returned in the order of the requested EXDSchema column names, and for now this is supported only for `Map` tables with a recognized column layout. When omitted, all cells are returned in the original order declared in the client's EXH file. |
+| `name(kind, id, language, options?): Promise<string>` | Returns the name of an action (`action`), status (`status`), place name (`placeName`), zone (`territoryType`) or map (`map`). |
+| `resource(path, options?): Promise<Uint8Array \| null>` | Returns the raw bytes of a game resource, or `null` if the resource doesn't exist. When the resource exceeds 64 MiB (3 MiB for native plugins), the error code is `quota_exceeded`. |
+| `version(options?): Promise<string \| null>` | Returns the content of `ffxivgame.ver` in the game directory, or `null` if the file doesn't exist or is empty. It's read again on every call. |
 
 The structure of `DataRow` is `{ rowId, subrows: { subrowId, cells }[] }`, and each cell `Cell` is `{ type, value }`, where `type` is `string`, `number`, `boolean` or `bigint`.
 
@@ -186,11 +184,11 @@ The structure of `DataRow` is `{ rowId, subrows: { subrowId, cells }[] }`, and e
 
 Registers pages, overlays and settings search entries. Needs `ui.register`. For usage, see [Pages](../guide/pages.md), [Overlays](../guide/overlays.md) and [Settings search](../guide/settings-search.md).
 
-| Method | Description | Version |
-| --- | --- | --- |
-| `registerFeature(definition, options?): Promise<Disposer>` | Registers a feature page, home panel or settings page, and returns a function that unregisters it. | |
-| `registerOverlay(definition, options?): Promise<Disposer>` | Registers a kind of overlay and returns a function that unregisters it. | |
-| `setPreferenceItems(items): Promise<void>` | Replaces all the settings search entries submitted earlier with `items`. Passing an empty array clears them all. It has no `options` parameter. | |
+| Method | Description |
+| --- | --- |
+| `registerFeature(definition, options?): Promise<Disposer>` | Registers a feature page, home panel or settings page, and returns a function that unregisters it. |
+| `registerOverlay(definition, options?): Promise<Disposer>` | Registers a kind of overlay and returns a function that unregisters it. |
+| `setPreferenceItems(items): Promise<void>` | Replaces all the settings search entries submitted earlier with `items`. Passing an empty array clears them all. It has no `options` parameter. |
 
 Fields of `FeatureDefinition`:
 
@@ -237,7 +235,7 @@ Plays audio from the plugin package. Needs `audio.play`. For usage, see [Sound](
 
 ## `tts`
 
-Reads text aloud, or provides voices to LookingGrass. Available from Plugin API 2.0. For usage, see [Sound](../guide/sound.md).
+Reads text aloud, or provides voices to LookingGrass. For usage, see [Sound](../guide/sound.md).
 
 | Method | Description | Permission |
 | --- | --- | --- |
@@ -252,10 +250,10 @@ Methods of `VoiceProvider`: `update(voices)` replaces the provided voices (calli
 
 Opens links in the browser and saves files to a location the user chooses. Both operations are confirmed by the user and need no declared permission.
 
-| Method | Description | Version |
-| --- | --- | --- |
-| `openExternal(url, options?): Promise<'opened' \| 'cancelled'>` | Shows the plugin's name and the full address, and opens it in the browser after the user confirms. `url` has to be an `http:` or `https:` address and can't contain a user name or password. | |
-| `openWriteFile({ extensions? }, options?): Promise<FileWriter \| null>` | Opens the system save dialog. `extensions` are the allowed extensions, which can contain only letters and digits. Returns `null` if the user cancels. When the file can't be opened, the error code is `unavailable`. | 2.2 |
+| Method | Description |
+| --- | --- |
+| `openExternal(url, options?): Promise<'opened' \| 'cancelled'>` | Shows the plugin's name and the full address, and opens it in the browser after the user confirms. `url` has to be an `http:` or `https:` address and can't contain a user name or password. |
+| `openWriteFile({ extensions? }, options?): Promise<FileWriter \| null>` | Opens the system save dialog. `extensions` are the allowed extensions, which can contain only letters and digits. Returns `null` if the user cancels. When the file can't be opened, the error code is `unavailable`. |
 
 A `FileWriter` is valid only in this activation, and LookingGrass closes it when the plugin stops:
 

@@ -151,7 +151,7 @@ async function saveFight(context: PluginContext, fight: Fight) {
 
 插件运行时，可以从 `context.limits` 中的 `storage.pluginBytes` 和 `storage.fileBytes` 读到这两个值。
 
-在 Plugin API 2 中，这个预算由插件自己申报、自己遵守。透镜草会向用户显示它，但不会因为超出预算而拒绝写入。所以，请让插件自己控制数据的大小，例如像上面的例子一样，只保留最近的记录。
+这个预算由插件自己申报、自己遵守。透镜草会向用户显示它，但不会因为超出预算而拒绝写入。所以，请让插件自己控制数据的大小，例如像上面的例子一样，只保留最近的记录。
 
 不过，每次传输的数据大小仍然有限制，上限见 `context.limits` 中的 `transport.messageBytes`，目前为 4 MiB。一次 `write` 的内容不能超过这个大小，更大的数据请分成多个文件保存。
 

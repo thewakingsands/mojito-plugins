@@ -102,9 +102,7 @@ export async function readSheet(context: PluginContext, sheet: string, language:
 
 ### Reading by column name
 
-> Available from Plugin API 2.1.
-
-When you read cells by position, you need to know which position each column is in. From Plugin API 2.1 on, you can read by column name instead: specify `columns` in the fourth parameter, and the returned cells are arranged in the order of the column names you requested. Column names use the names in EXDSchema.
+When you read cells by position, you need to know which position each column is in. You can also read by column name instead: specify `columns` in the fourth parameter, and the returned cells are arranged in the order of the column names you requested. Column names use the names in EXDSchema.
 
 ```ts
 const [row] = await context.data.rows('Map', [mapId], 'none', { columns: ['Id', 'TerritoryType'] })

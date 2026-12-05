@@ -8,7 +8,6 @@
 - **参数错误**：参数不符合要求时，调用失败，错误码为 `invalid_argument`。
 - **权限**：每个服务的小节开头注明了需要的权限。缺少普通权限时，错误码为 `permission_denied`；缺少敏感权限时，错误码为 `unavailable`。完整的对应关系见[权限列表](./capabilities.md)。
 - **激活结束以后**：再调用 `context` 中返回 Promise 的方法、建立订阅或者调用 `views.set`，都会失败，错误码为 `plugin_stopped`。在清理函数中建立新的订阅也会这样失败。
-- **版本**：本页注明了 Plugin API 2.0 之后新增的方法和选项从哪个版本开始提供，没有注明的在所有 2.x 版本中都可以使用。用到新增的功能时，请相应地提高 manifest 中 `apiVersion` 的下限。
 
 各个错误码的含义见[错误码](./errors.md)。
 
@@ -23,7 +22,7 @@
 
 ### `limits`
 
-`context.limits` 的结构为 `{ schemaVersion: 1, revision: string, values }`。`values` 中各项的名称由 SDK 导出的 `limitNames` 列出，新的次版本可能增加新的名称。请以 `context.limits.values` 中的值为准，下表的默认值仅供参考。
+`context.limits` 的结构为 `{ schemaVersion: 1, revision: string, values }`。`values` 中各项的名称由 SDK 导出的 `limitNames` 列出，新版本可能增加新的名称。请以 `context.limits.values` 中的值为准，下表的默认值仅供参考。
 
 | 名称 | 默认值 | 含义 |
 | --- | --- | --- |
@@ -72,7 +71,6 @@
 - 没有连接游戏、也没有播放回放时，`game` 的方法都会失败，错误码为 `unavailable`。
 - 调用期间会话发生了变化时，查询失败，错误码为 `stale_session`。数据来源开始或结束、玩家的角色发生变化，或者回放被重置时，已经建立的订阅会结束，错误码同样为 `stale_session`。
 - 订阅可能把短时间内的多次变化合并为一次。需要每一次变化时，请使用 `events`。
-- `targetEnmity` 主题从 Plugin API 2.6 开始提供。
 
 ## `events`
 
@@ -96,7 +94,7 @@
 - 没有数据来源，或者透镜草无法解析当前的数据时，订阅失败，错误码为 `unavailable`。
 - 订阅建立以后，第一批是一个 `items` 为空、`initial` 为 `true` 的批次。
 - 数据来源开始或结束、玩家的角色发生变化时，订阅结束，错误码为 `stale_session`；回放被重置，或者数据来源不再完整时，订阅结束，错误码为 `source_incomplete`。
-- 从 Plugin API 2.5 起，检测到数据缺口时，批次上会带有 `gapBefore: true`。
+- 检测到数据缺口时，批次上会带有 `gapBefore: true`。
 
 ## `packets`
 
@@ -120,7 +118,7 @@
 - 没有声明或者用户拒绝了 `packets.read` 时，订阅仍然可以建立，但不会收到数据。
 - 选择了 `zone` 以外的频道，或者在回放中选择了 `send`，订阅失败，错误码为 `unavailable`。没有数据来源时也是如此。
 - 订阅建立以后，第一批是一个空的初始批次。数据来源开始或结束、角色发生变化时，订阅结束，错误码为 `stale_session`；数据来源不再完整时，订阅结束，错误码为 `source_incomplete`。
-- 从 Plugin API 2.5 起，检测到数据缺口时，批次上会带有 `gapBefore: true`。
+- 检测到数据缺口时，批次上会带有 `gapBefore: true`。
 
 ## `memory`
 
@@ -144,7 +142,7 @@
 
 ## `observations`
 
-把选定的数据包、事件和内存变化，按照它们在数据来源中的顺序放进同一个订阅中，从 Plugin API 2.2 开始提供。用法见[有序观测](../guide/observations.md)，`Observation` 的结构见[数据类型](./data.md#有序观测)。
+把选定的数据包、事件和内存变化，按照它们在数据来源中的顺序放进同一个订阅中。用法见[有序观测](../guide/observations.md)，`Observation` 的结构见[数据类型](./data.md#有序观测)。
 
 | 方法 | 说明 |
 | --- | --- |
@@ -172,13 +170,13 @@
 
 所有方法都在没有打开游戏数据时失败，错误码为 `unavailable`；在调用期间游戏数据发生切换时失败，错误码为 `stale_session`。`language` 可以是 `ja`、`en`、`de`、`fr`、`chs`、`cht`、`ko`、`tc`；不区分语言的表格请写 `none`。
 
-| 方法 | 说明 | 版本 |
-| --- | --- | --- |
-| `rowIds(sheet, language, options?): Promise<number[]>` | 按从小到大的顺序，返回表格中实际存在的行 ID。数量超过 `limits` 中的 `transport.collectionItems` 时，错误码为 `quota_exceeded`。 | |
-| `rows(sheet, ids, language, options?): Promise<DataRow[]>` | 读取指定的行，返回每一行的子行和单元格。设置了 `options.columns` 时，按请求的 EXDSchema 列名的顺序返回单元格，目前只支持已识别列布局的 `Map` 表格；省略时，按客户端 EXH 文件中声明的原始顺序返回所有的单元格。 | `columns` 从 2.1 开始 |
-| `name(kind, id, language, options?): Promise<string>` | 返回技能（`action`）、状态（`status`）、地名（`placeName`）、区域（`territoryType`）或地图（`map`）的名称。 | |
-| `resource(path, options?): Promise<Uint8Array \| null>` | 返回游戏资源原始的字节，资源不存在时返回 `null`。资源超过 64 MiB 时（原生插件为 3 MiB），错误码为 `quota_exceeded`。 | |
-| `version(options?): Promise<string \| null>` | 返回游戏目录中 `ffxivgame.ver` 的内容，文件不存在或者为空时返回 `null`。每次调用都会重新读取。 | |
+| 方法 | 说明 |
+| --- | --- |
+| `rowIds(sheet, language, options?): Promise<number[]>` | 按从小到大的顺序，返回表格中实际存在的行 ID。数量超过 `limits` 中的 `transport.collectionItems` 时，错误码为 `quota_exceeded`。 |
+| `rows(sheet, ids, language, options?): Promise<DataRow[]>` | 读取指定的行，返回每一行的子行和单元格。设置了 `options.columns` 时，按请求的 EXDSchema 列名的顺序返回单元格，目前只支持已识别列布局的 `Map` 表格；省略时，按客户端 EXH 文件中声明的原始顺序返回所有的单元格。 |
+| `name(kind, id, language, options?): Promise<string>` | 返回技能（`action`）、状态（`status`）、地名（`placeName`）、区域（`territoryType`）或地图（`map`）的名称。 |
+| `resource(path, options?): Promise<Uint8Array \| null>` | 返回游戏资源原始的字节，资源不存在时返回 `null`。资源超过 64 MiB 时（原生插件为 3 MiB），错误码为 `quota_exceeded`。 |
+| `version(options?): Promise<string \| null>` | 返回游戏目录中 `ffxivgame.ver` 的内容，文件不存在或者为空时返回 `null`。每次调用都会重新读取。 |
 
 `DataRow` 的结构为 `{ rowId, subrows: { subrowId, cells }[] }`，每个单元格 `Cell` 为 `{ type, value }`，`type` 是 `string`、`number`、`boolean` 或 `bigint`。
 
@@ -186,11 +184,11 @@
 
 注册页面、悬浮窗和设置搜索的条目，需要 `ui.register`。用法见[页面](../guide/pages.md)、[悬浮窗](../guide/overlays.md)和[设置搜索](../guide/settings-search.md)。
 
-| 方法 | 说明 | 版本 |
-| --- | --- | --- |
-| `registerFeature(definition, options?): Promise<Disposer>` | 注册一个功能页、首页面板或设置页，返回取消注册的函数。 | |
-| `registerOverlay(definition, options?): Promise<Disposer>` | 注册一种悬浮窗，返回取消注册的函数。 | |
-| `setPreferenceItems(items): Promise<void>` | 用 `items` 替换之前提交的全部设置搜索条目，传入空数组则全部清空。没有 `options` 参数。 | |
+| 方法 | 说明 |
+| --- | --- |
+| `registerFeature(definition, options?): Promise<Disposer>` | 注册一个功能页、首页面板或设置页，返回取消注册的函数。 |
+| `registerOverlay(definition, options?): Promise<Disposer>` | 注册一种悬浮窗，返回取消注册的函数。 |
+| `setPreferenceItems(items): Promise<void>` | 用 `items` 替换之前提交的全部设置搜索条目，传入空数组则全部清空。没有 `options` 参数。 |
 
 `FeatureDefinition` 的字段：
 
@@ -237,7 +235,7 @@ channel 的名称不能为空，也不能包含控制字符。页面调用了没
 
 ## `tts`
 
-朗读文字，或者为透镜草提供声音，从 Plugin API 2.0 开始提供。用法见[声音](../guide/sound.md)。
+朗读文字，或者为透镜草提供声音。用法见[声音](../guide/sound.md)。
 
 | 方法 | 说明 | 权限 |
 | --- | --- | --- |
@@ -252,10 +250,10 @@ channel 的名称不能为空，也不能包含控制字符。页面调用了没
 
 在浏览器中打开链接，以及把文件保存到用户选择的位置。这两项操作都由用户确认，不需要声明权限。
 
-| 方法 | 说明 | 版本 |
-| --- | --- | --- |
-| `openExternal(url, options?): Promise<'opened' \| 'cancelled'>` | 显示插件的名称和完整的地址，用户确认后在浏览器中打开。`url` 需要是 `http:` 或 `https:` 地址，不能带有用户名或密码。 | |
-| `openWriteFile({ extensions? }, options?): Promise<FileWriter \| null>` | 打开系统的保存对话框。`extensions` 是允许的扩展名，只能包含字母和数字。用户取消时返回 `null`。文件无法打开时，错误码为 `unavailable`。 | 2.2 |
+| 方法 | 说明 |
+| --- | --- |
+| `openExternal(url, options?): Promise<'opened' \| 'cancelled'>` | 显示插件的名称和完整的地址，用户确认后在浏览器中打开。`url` 需要是 `http:` 或 `https:` 地址，不能带有用户名或密码。 |
+| `openWriteFile({ extensions? }, options?): Promise<FileWriter \| null>` | 打开系统的保存对话框。`extensions` 是允许的扩展名，只能包含字母和数字。用户取消时返回 `null`。文件无法打开时，错误码为 `unavailable`。 |
 
 `FileWriter` 只在这次激活中有效，插件停止时，透镜草会关闭它：
 

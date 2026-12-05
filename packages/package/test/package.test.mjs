@@ -8,7 +8,7 @@ const manifest = {
   id: 'Package.Test',
   name: 'Package test',
   version: '1.0.0',
-  apiVersion: '^2.0.0',
+  apiVersion: '^1.0.0',
   entry: { kind: 'worker', path: 'backend/main.mjs' },
   capabilities: [],
 }

@@ -4,8 +4,8 @@
   "name": "ikegami",
   "description": "悬浮窗插件。横向布局的精简伤害统计，鼠标悬停时显示详细数据。",
   "author": "hibiya",
-  "version": "0.1.4",
-  "apiVersion": "^2.0.0",
+  "version": "0.2.0",
+  "apiVersion": "^1.0.0",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

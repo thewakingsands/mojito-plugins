@@ -103,7 +103,7 @@ Besides `items`, a batch has these fields:
 | --- | --- |
 | `initial` | Whether this is the first batch of data after the subscription was established. For the session and game state, it is the current state. |
 | `complete` | Whether the data has been complete from the start of the subscription until now. Once a gap has occurred, it stays `false`. |
-| `gapBefore` | Whether a gap was detected before this batch of data. Since Plugin API 2.5, event and raw packet subscriptions set it. |
+| `gapBefore` | Whether a gap was detected before this batch of data. Event and raw packet subscriptions set it. |
 | `batchId`, `firstSeq`, `lastSeq` | The number of the batch and the range of sequence numbers of the data in it. They increase with the batches and are mainly for debugging. |
 | `subscriptionId` | The ID of the subscription. |
 

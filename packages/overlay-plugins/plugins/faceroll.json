@@ -4,8 +4,8 @@
   "name": "faceroll",
   "description": "悬浮窗插件。经典 Faceroll 样式的伤害统计，以职业图标和数据条显示各成员的输出。",
   "author": "Mandock Saber、Yorushika",
-  "version": "0.1.4",
-  "apiVersion": "^2.0.0",
+  "version": "0.2.0",
+  "apiVersion": "^1.0.0",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

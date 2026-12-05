@@ -7,13 +7,13 @@ const base = {
   id: 'example.fixture',
   name: 'Fixture',
   version: '1.0.0',
-  apiVersion: '^2.0.0',
+  apiVersion: '^1.0.0',
   entry: { kind: 'worker', path: 'worker.js' },
   capabilities: ['events.read', 'identity.read'],
   networkOrigins: ['https://example.com', 'http://192.168.1.10:8080'],
 }
 
-it('accepts the capability list and http: or https: origins of plugin API 2.0', () => {
+it('accepts the capability list and http: or https: origins of the plugin API', () => {
   expect(manifest(base).capabilities).toEqual(['events.read', 'identity.read'])
 })
 
@@ -68,8 +68,8 @@ it('takes TTS channels whose ids are service names, and always has a default cha
   expect(() => manifest({ ...base, tts: { channels: [tts.channels[0], tts.channels[0]] } })).toThrow(/Duplicate/)
 })
 
-it('accepts earlier Plugin API 2 manifests as well as target enmity manifests', () => {
-  expect(pluginApiVersion).toBe('2.6.0')
-  for (const range of ['^2.0.0', '^2.4.0', '^2.5.0', '^2.6.0']) expect(supportsApiVersion(range)).toBe(true)
-  expect(supportsApiVersion('<2.6.0')).toBe(false)
+it('accepts ranges that include Plugin API 1.0.0 and rejects the rest', () => {
+  expect(pluginApiVersion).toBe('1.0.0')
+  for (const range of ['^1.0.0', '1.x', '>=1.0.0']) expect(supportsApiVersion(range)).toBe(true)
+  for (const range of ['^1.0.1', '^1.1.0', '^2.0.0', '^2.6.0', '<1.0.0']) expect(supportsApiVersion(range)).toBe(false)
 })

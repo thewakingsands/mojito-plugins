@@ -85,7 +85,7 @@ it('gives host events to view listeners and keeps the latest one for the first l
     protocol: 1,
     activationId,
     kind: 'hello',
-    apiVersion: '2.0.0',
+    apiVersion: '1.0.0',
     identity: { id: 'example.fixture', version: '1.0.0', activationId, mode: 'worker', environment: 'production' },
     limits: { schemaVersion: 1, revision: 'test', values: Object.fromEntries(limitNames.map((name) => [name, 128])) },
     capabilities: {},

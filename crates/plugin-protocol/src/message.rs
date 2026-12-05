@@ -71,3 +71,118 @@ impl Envelope {
     crate::encode(&Value::Map(fields))
   }
 }
+
+/// The payload of the `hello` message, which every activation receives before any other message.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Hello {
+  api_version: String,
+  identity: HelloIdentity,
+  storage_path: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct HelloIdentity {
+  id: String,
+  version: String,
+  activation_id: String,
+  mode: HelloMode,
+  environment: HelloEnvironment,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HelloMode {
+  Worker,
+  Native,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HelloEnvironment {
+  Production,
+  Development,
+}
+
+impl Hello {
+  /// Read the payload of a `hello` envelope. Other fields of the envelope stay available through `Envelope::fields`.
+  pub fn decode(envelope: &Envelope) -> Result<Self> {
+    if envelope.kind() != "hello" {
+      return Err("hello required".into());
+    }
+    let mut fields = envelope.fields().clone();
+    let api_version = match fields.remove("apiVersion") {
+      Some(Value::String(value)) if !value.is_empty() => value,
+      _ => return Err("missing hello api version".into()),
+    };
+    let identity = match fields.remove("identity") {
+      None => return Err("missing hello identity".into()),
+      Some(Value::Map(identity)) => HelloIdentity::decode(identity)?,
+      Some(_) => return Err("invalid hello identity".into()),
+    };
+    let storage_path = match fields.remove("storagePath") {
+      None => None,
+      Some(Value::String(value)) if !value.is_empty() => Some(value),
+      Some(_) => return Err("invalid hello storage path".into()),
+    };
+    Ok(Self {
+      api_version,
+      identity,
+      storage_path,
+    })
+  }
+  pub fn api_version(&self) -> &str {
+    &self.api_version
+  }
+  pub fn identity(&self) -> &HelloIdentity {
+    &self.identity
+  }
+  pub fn storage_path(&self) -> Option<&str> {
+    self.storage_path.as_deref()
+  }
+}
+
+impl HelloIdentity {
+  fn decode(mut fields: BTreeMap<String, Value>) -> Result<Self> {
+    let id = text(&mut fields, "id")?;
+    let version = text(&mut fields, "version")?;
+    let activation_id = text(&mut fields, "activationId")?;
+    let mode = match text(&mut fields, "mode")?.as_str() {
+      "worker" => HelloMode::Worker,
+      "native" => HelloMode::Native,
+      _ => return Err("unsupported plugin mode".into()),
+    };
+    let environment = match text(&mut fields, "environment")?.as_str() {
+      "production" => HelloEnvironment::Production,
+      "development" => HelloEnvironment::Development,
+      _ => return Err("unsupported plugin environment".into()),
+    };
+    Ok(Self {
+      id,
+      version,
+      activation_id,
+      mode,
+      environment,
+    })
+  }
+  pub fn id(&self) -> &str {
+    &self.id
+  }
+  pub fn version(&self) -> &str {
+    &self.version
+  }
+  pub fn activation_id(&self) -> &str {
+    &self.activation_id
+  }
+  pub fn mode(&self) -> HelloMode {
+    self.mode
+  }
+  pub fn environment(&self) -> HelloEnvironment {
+    self.environment
+  }
+}
+
+fn text(fields: &mut BTreeMap<String, Value>, key: &str) -> Result<String> {
+  match fields.remove(key) {
+    None => Err("missing hello identity".into()),
+    Some(Value::String(value)) if !value.is_empty() => Ok(value),
+    Some(_) => Err("invalid hello identity".into()),
+  }
+}

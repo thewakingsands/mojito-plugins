@@ -55,7 +55,7 @@ npm install --save-dev @ffcafe/mojito-plugin-sdk
 
 | 导出 | 说明 |
 | --- | --- |
-| `pluginApiVersion` | 透镜草当前实现的 Plugin API 版本，目前为 `'2.6.0'`。 |
+| `pluginApiVersion` | 透镜草当前实现的 Plugin API 版本，目前为 `'1.0.0'`。 |
 | `supportsApiVersion(range)` | `range` 是否包含 `pluginApiVersion`。 |
 | `manifest(input)` | 按透镜草的规则检查一个 manifest，不符合时抛出错误，符合时返回 `Manifest`。 |
 | `id`、`version`、`range`、`resourcePath`、`networkOrigin`、`capability`、`localServiceName`、`serviceId`、`httpsUrl` | 分别检查插件 ID、版本号、版本范围、包内路径、`networkOrigins` 中的一项、权限名称、服务名称、完整的服务名称 `pluginId/name` 和 HTTPS 地址，不符合时抛出错误。 |
@@ -73,7 +73,7 @@ npm install --save-dev @ffcafe/mojito-plugin-sdk
 
 | 导出 | 说明 |
 | --- | --- |
-| `OverlayCompatibility`、`OverlayProtocol`、`OverlayState`、`CombatData`、`Availability`、`EndEncounterResult` | 兼容悬浮窗的声明和状态的类型。`OverlayState.custom` 从 Plugin API 2.3 开始提供。 |
+| `OverlayCompatibility`、`OverlayProtocol`、`OverlayState`、`CombatData`、`Availability`、`EndEncounterResult` | 兼容悬浮窗的声明和状态的类型。 |
 | `overlayProducer(views, channel)` | 返回 `{ publish(state), onEnd(handler) }`：`publish` 检查并发布一份 `OverlayState`，战斗切换时先发送上一场战斗的最后状态；`onEnd` 注册处理结束战斗（`endEncounter`）命令的函数，返回 `Promise<Disposer>`。 |
 | `formatMetric(value, digits?)` | 把数值格式化为固定位数的小数字符串，`digits` 默认为 `2`；`value` 为 `null` 时返回 `undefined`。 |
 | `overlayCompatibility`、`overlayProtocol`、`overlayState` | 检查对应的值，不符合时抛出错误。 |
@@ -112,7 +112,7 @@ const limits = limitsSnapshot({
 
 const fixture = createTestContext(
   {
-    apiVersion: '2.6.0',
+    apiVersion: '1.0.0',
     identity: { id: 'example.test', version: '1.0.0', activationId: 'test', mode: 'worker', environment: 'development' },
     capabilities: {},
     clock: { now: null, base: null, source: null, generation: 0, paused: false },

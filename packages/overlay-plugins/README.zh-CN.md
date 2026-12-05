@@ -6,8 +6,7 @@
 `kagerou`、`skyline`、`faceroll`、`horizoverlay`、`cmskin`、`mopimopi1`、`ikegami`、`ember`、
 `amethyst`、`klondike` 和 `glass`。构建会把固定的上游提交拉取到自己的临时目录。
 
-Ember 和 Glass 需要透镜草 Plugin API 2.4.0，其他插件需要 API 2.0.0。
-所有插件都需要 `ffcafe.combat-statistics/overlay` 服务 v1。先安装并启用战斗统计，
+所有插件都需要透镜草 Plugin API 1.0 和 `ffcafe.combat-statistics/overlay` 服务 v1。先安装并启用战斗统计，
 再启用悬浮窗插件。服务提供方停止后，恢复它并重新启用使用方即可重新连接。
 
 战斗统计中的角色名受悬浮窗的 `identity.read` 权限控制。关闭权限时，悬浮窗显示玩家的替身名。

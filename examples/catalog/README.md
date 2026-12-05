@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-This example contains a signed no-op Worker plugin for Plugin API 2.0. Its source is
+This example contains a signed no-op Worker plugin for Plugin API 1.0. Its source is
 in `plugin`; `first.lgpkg` contains that source and an embedded signature.
 `catalog.json` records the size and SHA-256 of the complete `.lgpkg` file.
 No private signing key is included. Use these artifacts only for testing.

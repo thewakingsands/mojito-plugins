@@ -151,7 +151,7 @@ A plugin can declare in the `storage` field of its manifest how much storage spa
 
 While the plugin runs, it can read these two values from `storage.pluginBytes` and `storage.fileBytes` in `context.limits`.
 
-In Plugin API 2, this budget is declared by the plugin and observed by the plugin itself. LookingGrass shows it to the user, but doesn't reject writes that exceed it. So keep the size of your data under control yourself, for example by keeping only the most recent records, as in the example above.
+This budget is declared by the plugin and observed by the plugin itself. LookingGrass shows it to the user, but doesn't reject writes that exceed it. So keep the size of your data under control yourself, for example by keeping only the most recent records, as in the example above.
 
 There is still a limit on the size of each transfer, though. The limit is `transport.messageBytes` in `context.limits`, currently 4 MiB. The content of a single `write` can't exceed this size; split larger data into several files.
 

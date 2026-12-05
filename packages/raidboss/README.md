@@ -17,7 +17,7 @@ mojito-package verify Raidboss.lgpkg
 ```
 
 The private key is an Ed25519 JWK and stays outside the package. The signed package installs
-through the normal plugin UI. The plugin requires Plugin API 2.0.
+through the normal plugin UI. The plugin requires Plugin API 1.0.
 Collection strategy defaults and saved overrides are available in the management page
 while the collection is active. Collections with `resetWhenOutOfCombat: false` retain
 their state until an explicit reset or source/zone change.

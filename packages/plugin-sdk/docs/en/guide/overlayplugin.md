@@ -52,7 +52,7 @@ Then write `plugin.json`:
   "id": "example.my-meter",
   "name": "My Damage Meter",
   "version": "0.1.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["ui.register", "ui.overlayplugin", "services.consume"],
   "networkOrigins": [],
@@ -208,9 +208,9 @@ A page can show in-game icons, such as job icons, directly through addresses tha
 
 Action and status icons are `/client/icon/action/<row ID>` and `/client/icon/status/<row ID>`; for the complete list of addresses, see [Game data](./game-data.md#images). Using these addresses requires declaring the `data.read` permission in the manifest. `modern`, `legacy-dom` and `actws` pages can all use them, and so can an overlay opened in OBS. If the page used to load icons from elsewhere, just change the addresses to these.
 
-### Calling the plugin's own commands (Plugin API 2.4)
+### Calling the plugin's own commands
 
-Since Plugin API 2.4, a `modern` page can call any command registered by the plugin it belongs to. When a page calls `callHandler`, and the call name isn't one of those LookingGrass handles itself (`subscribe`, `unsubscribe`, `getLanguage`, `endEncounter`, `getCombatants` and `makeScreenshot`), and it isn't empty and contains no `/`, LookingGrass forwards it to the background's `${channel}/<call name>` command, and all fields other than `call` and `rseq` are passed to the background as parameters.
+A `modern` page can call any command registered by the plugin it belongs to. When a page calls `callHandler`, and the call name isn't one of those LookingGrass handles itself (`subscribe`, `unsubscribe`, `getLanguage`, `endEncounter`, `getCombatants` and `makeScreenshot`), and it isn't empty and contains no `/`, LookingGrass forwards it to the background's `${channel}/<call name>` command, and all fields other than `call` and `rseq` are passed to the background as parameters.
 
 For example, to let a page read a piece of text aloud, the page calls:
 
@@ -231,7 +231,7 @@ await context.views.onCommand('combat/say', (input): Value => {
 })
 ```
 
-The background's return value is converted into a JSON string and handed to the page's callback. If the background hasn't registered the command, the callback receives `{ error: "unsupported_call" }`; if the command fails, the callback receives `{ error: "unavailable" }`. When you use this feature, set `apiVersion` to `^2.4.0`.
+The background's return value is converted into a JSON string and handed to the page's callback. If the background hasn't registered the command, the callback receives `{ error: "unsupported_call" }`; if the command fails, the callback receives `{ error: "unavailable" }`.
 
 ### Screenshots
 
@@ -247,9 +247,9 @@ LookingGrass copies the currently visible area of the overlay to the system clip
 
 All the calls above use `callHandler` as the example. If a `modern` page connects to a WebSocket through `OVERLAY_WS`, it can send the same JSON messages over the WebSocket, and the reply carries the `rseq` from the request, as in OverlayPlugin.
 
-## Attaching custom data (Plugin API 2.3)
+## Attaching custom data
 
-Sometimes the background wants to hand information other than combat data to the page, such as display options read from the plugin's settings. Since Plugin API 2.3, you can attach arbitrary JSON data in the `custom` field of `OverlayState`:
+Sometimes the background wants to hand information other than combat data to the page, such as display options read from the plugin's settings. You can attach arbitrary JSON data in the `custom` field of `OverlayState`:
 
 ```ts
 await producer.publish({ ...state, custom: { theme: 'compact', showPets: false } })
@@ -263,7 +263,7 @@ document.addEventListener('mojitoOverlayCustomData', (event) => {
 })
 ```
 
-Like the rest of the state, `custom` is merged and sent the way `overlayProducer` does, and is subject to the same message size limit. Only pages in the plugin package can receive it; pages loaded from the web (see below) don't receive it. When you use this feature, set `apiVersion` to `^2.3.0`.
+Like the rest of the state, `custom` is merged and sent the way `overlayProducer` does, and is subject to the same message size limit. Only pages in the plugin package can receive it; pages loaded from the web (see below) don't receive it.
 
 ## Pages loaded from the web
 

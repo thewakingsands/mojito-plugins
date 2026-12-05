@@ -6,7 +6,7 @@ import { limitNames, limitsSnapshot } from './limits.js'
 import { createTestContext } from './testing.js'
 
 const hello: Hello = {
-  apiVersion: '2.0.0',
+  apiVersion: '1.0.0',
   identity: { id: 'Fixture', version: '1.0.0', activationId: 'test', mode: 'worker', environment: 'development' },
   capabilities: { 'data.read': { state: 'available' }, 'memory.read': { state: 'denied' } },
   clock: { now: null, base: null, source: null, generation: 0, paused: false },
@@ -16,7 +16,7 @@ const limits = limitsSnapshot({
   revision: 'test',
   values: Object.fromEntries(limitNames.map((name) => [name, 128])),
 })
-it('accepts both 2.0 and 2.1 host handshakes and retains the advertised version', () => {
+it('accepts 1.x host handshakes, retains the advertised version and rejects other majors', () => {
   const message = {
     ...hello,
     identity: { ...hello.identity },
@@ -26,10 +26,11 @@ it('accepts both 2.0 and 2.1 host handshakes and retains the advertised version'
     kind: 'hello',
     activationId: hello.identity.activationId,
   } as const
-  expect(decodeHello(message).apiVersion).toBe('2.0.0')
-  expect(decodeHello({ ...message, apiVersion: '2.1.0' }).apiVersion).toBe('2.1.0')
-  expect(decodeHello({ ...message, apiVersion: '2.7.1' }).apiVersion).toBe('2.7.1')
-  expect(() => decodeHello({ ...message, apiVersion: '3.0.0' })).toThrow('incompatible_version')
+  expect(decodeHello(message).apiVersion).toBe('1.0.0')
+  expect(decodeHello({ ...message, apiVersion: '1.0.1' }).apiVersion).toBe('1.0.1')
+  expect(decodeHello({ ...message, apiVersion: '1.7.1' }).apiVersion).toBe('1.7.1')
+  for (const apiVersion of ['0.9.0', '2.0.0', '2.6.0'])
+    expect(() => decodeHello({ ...message, apiVersion })).toThrow('incompatible_version')
 })
 it.each(['views', 'services'] as const)(
   '%s disposal can be retried after quota failure, and an old disposer cannot remove a new registration',

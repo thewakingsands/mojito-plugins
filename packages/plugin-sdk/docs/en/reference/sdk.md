@@ -55,7 +55,7 @@ For usage, see [Subscriptions and batches](../guide/subscriptions.md).
 
 | Export | Description |
 | --- | --- |
-| `pluginApiVersion` | The Plugin API version LookingGrass currently implements, which is `'2.6.0'` for now. |
+| `pluginApiVersion` | The Plugin API version LookingGrass currently implements, which is `'1.0.0'` for now. |
 | `supportsApiVersion(range)` | Whether `range` includes `pluginApiVersion`. |
 | `manifest(input)` | Checks a manifest by LookingGrass's rules. It throws an error if the manifest doesn't comply, and returns a `Manifest` if it does. |
 | `id`, `version`, `range`, `resourcePath`, `networkOrigin`, `capability`, `localServiceName`, `serviceId`, `httpsUrl` | Check, respectively, a plugin ID, a version number, a version range, a path inside the package, one item of `networkOrigins`, a permission name, a service name, a full service name `pluginId/name` and an HTTPS address. They throw an error if the value doesn't comply. |
@@ -73,7 +73,7 @@ For usage, see [Subscriptions and batches](../guide/subscriptions.md).
 
 | Export | Description |
 | --- | --- |
-| `OverlayCompatibility`, `OverlayProtocol`, `OverlayState`, `CombatData`, `Availability`, `EndEncounterResult` | Types for the declaration and state of compatible overlays. `OverlayState.custom` is available from Plugin API 2.3. |
+| `OverlayCompatibility`, `OverlayProtocol`, `OverlayState`, `CombatData`, `Availability`, `EndEncounterResult` | Types for the declaration and state of compatible overlays. |
 | `overlayProducer(views, channel)` | Returns `{ publish(state), onEnd(handler) }`. `publish` checks and publishes an `OverlayState`, and when the encounter changes it first sends the last state of the previous encounter. `onEnd` registers the function that handles the end-encounter (`endEncounter`) command, and returns a `Promise<Disposer>`. |
 | `formatMetric(value, digits?)` | Formats a number as a decimal string with a fixed number of digits. `digits` defaults to `2`. When `value` is `null`, it returns `undefined`. |
 | `overlayCompatibility`, `overlayProtocol`, `overlayState` | Check the corresponding value and throw an error if it doesn't comply. |
@@ -112,7 +112,7 @@ const limits = limitsSnapshot({
 
 const fixture = createTestContext(
   {
-    apiVersion: '2.6.0',
+    apiVersion: '1.0.0',
     identity: { id: 'example.test', version: '1.0.0', activationId: 'test', mode: 'worker', environment: 'development' },
     capabilities: {},
     clock: { now: null, base: null, source: null, generation: 0, paused: false },

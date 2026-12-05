@@ -194,10 +194,6 @@ So that users know about this connection between plugins, the install screen lis
 - **Using `permission_denied` to tell whether the user denied a permission.** `permission_denied` only means the plugin hasn't declared a regular permission. When the user denies a sensitive permission, the plugin gets `unavailable`.
 - **Saving stand-in IDs for the long term.** Without `identity.read`, player IDs are only valid in the current session, and the same player may have a different ID in the next session.
 
-::: tip Upgrading from Plugin API 1.x
-Plugin API 2 merges all permissions into a single `capabilities` array, renames the speech permission to `tts.say`, and changes service names to the `pluginId/name` form. When you upgrade from 1.x, update your plugin to the current manifest format and rebuild it.
-:::
-
 ## Summary
 
 - Every permission a plugin uses must be listed in `capabilities`.

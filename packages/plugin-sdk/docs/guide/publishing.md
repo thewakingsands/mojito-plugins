@@ -30,12 +30,12 @@
     {
       "pluginId": "example.my-plugin",
       "version": "0.1.0",
-      "apiVersion": "^2.0.0",
+      "apiVersion": "^1.0.0",
       "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1071,
-      "sha256": "46a937c4c4e517ba7a29cd6064d70b437e5d3f0b8cb862e9c05aa749620fa331",
+      "size": 1070,
+      "sha256": "997e9d934ba94177452e7bd28c31059f8f783344bfdc57a43d2fb2b6292d46c0",
       "manifest": { "schemaVersion": 1, "id": "example.my-plugin", "version": "0.1.0", "…": "…" },
-      "signer": "83b2b626af08d925f9dc103e1b3515797b2bb097b073291e5516afb751cf9af4",
+      "signer": "b41bf8d761518122af79386884bf5e4b47b6d23a48aa14df17c2fb2c011232ac",
       "changelog": "第一个版本。"
     }
   ]
@@ -146,9 +146,9 @@ https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg
     {
       "pluginId": "example.my-plugin",
       "version": "0.1.0",
-      "apiVersion": "^2.0.0",
+      "apiVersion": "^1.0.0",
       "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1071,
+      "size": 1070,
       "sha256": "…",
       "manifest": { "…": "从 metadata.manifest 原样复制" },
       "signer": "…",
@@ -232,7 +232,7 @@ python -m http.server 18080 --bind 127.0.0.1
 - 用与已安装版本**同一个私钥**签名；
 - 兼容用户的透镜草当前的 Plugin API 版本。
 
-如果新版本用到了新的 Plugin API，请同时提高 `apiVersion` 的下限，旧版本的透镜草就不会把它作为更新提供。如果新版本申请了新的权限，请在 `changelog` 中说明原因，让用户知道为什么需要这项权限。
+如果新版本申请了新的权限，请在 `changelog` 中说明原因，让用户知道为什么需要这项权限。
 
 如果只是更换了下载地址，文件本身没有变化，就不需要重新打包，修改 `downloadUrl` 即可。
 

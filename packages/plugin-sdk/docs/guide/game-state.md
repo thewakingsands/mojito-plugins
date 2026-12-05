@@ -198,7 +198,7 @@ if (value.missingIds.length > 0) context.log.info('这些实体不在附近', { 
 | --- | --- |
 | `player` | 玩家自己的状态，字段与 `getPlayer` 相同。 |
 | `target` | 玩家当前选中的目标的 ID，类型为 `Field<number \| null>`。 |
-| `targetEnmity` | 当前的目标和仇恨列表，从 Plugin API 2.6 开始提供，见下文。 |
+| `targetEnmity` | 当前的目标和仇恨列表，见下文。 |
 | `entities` | 周围的实体，内容与 `getCombatants` 的结果相同。 |
 | `party` | 是否在小队中（`isInParty`），以及小队成员（`members`），每个成员有 `slot`、`id`、`name` 和 `ownParty`。 |
 | `zone` | 当前的区域（`territoryType`）和地图（`mapId`），见下文。 |
@@ -300,7 +300,7 @@ const text = hp === null || hpMax === null ? '未知' : `${hp} / ${hpMax}`
 
 ## 目标与仇恨
 
-从 Plugin API 2.6 起，`targetEnmity` 主题提供当前的目标和仇恨列表。使用它的插件，请把 `apiVersion` 写为 `^2.6.0`。
+`targetEnmity` 主题提供当前的目标和仇恨列表。
 
 - `selectedId` 是玩家自己当前选中的目标。
 - `hate` 是仇恨列表，`hate.targetId` 是这份列表所属的敌人。切换目标时，它可能会短暂地与 `selectedId` 不同。`hate.entries[].enmity` 是游戏中原始的数值，页面可以在同一份列表中计算百分比。

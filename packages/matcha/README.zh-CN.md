@@ -25,7 +25,7 @@ mojito-package verify Matcha-4.0.0-mojito.10.lgpkg
 
 悬浮窗的界面来自 `vendor/matcha-overlay`，和 ACT 版共用同一套界面：固定的深色半透明底，配色、字号和控件沿用透镜草的深色主题。设置页使用宿主的 `/host/mojito-base.css`，修改立即生效。
 
-包格式和 worker 的状态发布使用当前的透镜草 SDK。需要 Plugin API 2.0；能力以 `context.capabilities.get()` 报告的状态为准，运行中修改授权无需重启。通知使用 SDK 的 `context.notifications.send`。
+包格式和 worker 的状态发布使用当前的透镜草 SDK。需要 Plugin API 1.0；能力以 `context.capabilities.get()` 报告的状态为准，运行中修改授权无需重启。通知使用 SDK 的 `context.notifications.send`。
 
 官方构建将插件主页指向 Matcha 包的实际构建提交，`SOURCE.txt` 记录 UI 子模块提交。Geist 与 Geist Mono 的许可证从锁定依赖复制到 `third-party/`。
 
@@ -64,7 +64,7 @@ mojito-package verify Matcha-4.0.0-mojito.10.lgpkg
 node packages/matcha/scripts/package.mjs --origin=https://your-service.example
 ```
 
-自定义源不会通过设置绕过宿主限制；HTTP 请求及重定向必须匹配 `networkOrigins`，使用系统代理，超时由调用方指定。设置备份包含 Webhook 请求头，请自行保管。归档保留 Matcha 自身的单文件存储预算；API 2.0 的宿主不再强制该预算。
+自定义源不会通过设置绕过宿主限制；HTTP 请求及重定向必须匹配 `networkOrigins`，使用系统代理，超时由调用方指定。设置备份包含 Webhook 请求头，请自行保管。归档保留 Matcha 自身的单文件存储预算；宿主不强制该预算。
 
 ## 数据与兼容性
 

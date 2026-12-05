@@ -198,7 +198,7 @@ A query only gives you the state at one moment. To keep tracking changes, use `c
 | --- | --- |
 | `player` | The player's own state, with the same fields as `getPlayer`. |
 | `target` | The ID of the player's currently selected target, of type `Field<number \| null>`. |
-| `targetEnmity` | The current target and the enmity list. Available since Plugin API 2.6, see below. |
+| `targetEnmity` | The current target and the enmity list. See below. |
 | `entities` | The surrounding entities, with the same content as the result of `getCombatants`. |
 | `party` | Whether the player is in a party (`isInParty`), and the party members (`members`). Each member has `slot`, `id`, `name`, and `ownParty`. |
 | `zone` | The current zone (`territoryType`) and map (`mapId`), see below. |
@@ -300,7 +300,7 @@ Loading states that weren't recorded in the file can't be restored during a repl
 
 ## Target and enmity
 
-Since Plugin API 2.6, the `targetEnmity` topic provides the current target and the enmity list. A plugin that uses it should set `apiVersion` to `^2.6.0`.
+The `targetEnmity` topic provides the current target and the enmity list.
 
 - `selectedId` is the target the player currently has selected.
 - `hate` is the enmity list, and `hate.targetId` is the enemy this list belongs to. When the target switches, it may briefly differ from `selectedId`. `hate.entries[].enmity` is the raw value from the game, and a page can calculate percentages within the same list.

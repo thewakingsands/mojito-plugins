@@ -15,7 +15,7 @@ const exampleBytes = await readFile(examplePackage)
 const inspection = JSON.parse(execFileSync(cli, ['verify', examplePackage], { encoding: 'utf8' }))
 const manifest = JSON.parse(await readFile(path.join(example, 'plugin/plugin.json'), 'utf8'))
 assert.deepEqual(inspection.metadata.manifest, manifest)
-assert.equal(manifest.apiVersion, '^2.0.0')
+assert.equal(manifest.apiVersion, '^1.0.0')
 assert.deepEqual(manifest.capabilities, [])
 for (const file of ['plugin.json', manifest.entry.path]) {
   assert.deepEqual(

@@ -31,7 +31,7 @@
   "id": "example.combat-state",
   "name": "战斗状态",
   "version": "0.1.0",
-  "apiVersion": "^2.0.0",
+  "apiVersion": "^1.0.0",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": []
@@ -139,8 +139,6 @@ view.subscribe('combat', (batch) => {
 
 ## Plugin API 的版本
 
-本文档对应 Plugin API **2.6**。
+透镜草提供给插件的 API 有自己的版本号，称为 Plugin API 版本，它与透镜草本身的版本号无关。本文档对应 Plugin API **1.0**。
 
-透镜草提供给插件的 API 有自己的版本号，称为 Plugin API 版本，它与透镜草本身的版本号无关。插件在 manifest 的 `apiVersion` 中声明自己兼容的版本范围，例如 `"^2.0.0"` 表示兼容 2.0 及以后的所有 2.x 版本。只有当这个范围包含透镜草当前的 Plugin API 版本时，插件才能启动。
-
-Plugin API 2.0 之后新增的功能，文档会注明从哪个版本开始提供。如果你的插件用到了这些功能，请相应地提高 `apiVersion` 的下限。例如，使用了 2.6 新增的 `targetEnmity` 时，请写成 `"^2.6.0"`，这样，旧版本的透镜草会在启动插件之前明确提示版本不兼容，插件也就不会在运行时出错。
+请在 manifest 中写 `"apiVersion": "^1.0.0"`。透镜草更新时，会让这样写的插件继续正常工作。
