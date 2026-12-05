@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-ikegami",
   "name": "ikegami",
-  "description": "横向布局的精简伤害统计悬浮窗，鼠标悬停时显示详细数据。",
+  "description": "悬浮窗插件。横向布局的精简伤害统计，鼠标悬停时显示详细数据。",
+  "author": "hibiya",
   "version": "0.1.4",
   "apiVersion": "^2.0.0",
   "entry": {

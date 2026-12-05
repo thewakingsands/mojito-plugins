@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-mopimopi1",
   "name": "MopiMopi v1",
-  "description": "MopiMopi 伤害统计悬浮窗第一版，提供简体中文界面。",
+  "description": "悬浮窗插件。MopiMopi 伤害统计的早期版本，带简体中文界面。",
+  "author": "HAERU、Yorushika",
   "version": "0.1.4",
   "apiVersion": "^2.0.0",
   "entry": {

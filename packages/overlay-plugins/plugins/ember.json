@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-ember",
   "name": "Ember",
-  "description": "数据详尽的伤害统计悬浮窗，按标签页分别显示伤害、治疗、承伤与团队数据。",
+  "description": "悬浮窗插件。数据详尽的伤害统计，按标签页分别显示伤害、治疗、承伤与团队数据。",
+  "author": "GoldenChrysus",
   "version": "0.1.6",
   "apiVersion": "^2.6.0",
   "entry": {

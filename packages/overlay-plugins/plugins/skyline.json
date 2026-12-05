@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-skyline",
   "name": "Skyline",
-  "description": "横向布局的精简伤害统计悬浮窗，支持展开详细数据、查看战斗历史与自定义配色。",
+  "description": "悬浮窗插件。横向布局的精简伤害统计，支持展开详细数据、查看战斗历史与自定义配色。",
+  "author": "DSRKafuU",
   "version": "0.2.2",
   "apiVersion": "^2.0.0",
   "entry": {

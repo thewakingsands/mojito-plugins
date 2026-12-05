@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-horizoverlay",
   "name": "Horizoverlay",
-  "description": "横向单行布局的伤害统计悬浮窗，显示各成员的 DPS、伤害占比与 HPS，以及战斗时长和团队 DPS。",
+  "description": "悬浮窗插件。横向单行布局的伤害统计，显示各成员的 DPS、伤害占比与 HPS，以及战斗时长和团队 DPS。",
+  "author": "BSIDES",
   "version": "0.1.5",
   "apiVersion": "^2.0.0",
   "entry": {

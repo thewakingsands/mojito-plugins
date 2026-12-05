@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-amethyst",
   "name": "Amethyst",
-  "description": "源自韩服社区的伤害统计悬浮窗 FancyDetail。",
+  "description": "悬浮窗插件。韩服社区制作的伤害统计，可为每个职业单独设置背景色。",
+  "author": "lalafellsleep",
   "version": "0.1.1",
   "apiVersion": "^2.0.0",
   "entry": {
@@ -29,5 +30,5 @@
       }
     ]
   },
-  "license": "GPL v3"
+  "license": "GPL-3.0-only"
 }

@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-faceroll",
   "name": "faceroll",
-  "description": "Faceroll 样式的伤害统计悬浮窗。",
+  "description": "悬浮窗插件。经典 Faceroll 样式的伤害统计，以职业图标和数据条显示各成员的输出。",
+  "author": "Mandock Saber、Yorushika",
   "version": "0.1.4",
   "apiVersion": "^2.0.0",
   "entry": {

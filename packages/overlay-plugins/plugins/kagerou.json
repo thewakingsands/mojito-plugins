@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-kagerou",
   "name": "Kagerou",
-  "description": "Material Design 风格的伤害统计悬浮窗，显示项目与样式均可自定义。",
+  "description": "悬浮窗插件。Material Design 风格的伤害统计，显示项目与样式均可自定义。",
+  "author": "hibiya",
   "version": "0.2.4",
   "apiVersion": "^2.0.0",
   "entry": {

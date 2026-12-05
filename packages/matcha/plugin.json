@@ -22,6 +22,6 @@
   ],
   "networkOrigins": ["https://universalis.app", "https://api.ffxiv.cyou"],
   "author": "FFCafe",
-  "description": "提供 FATE、副本匹配与寻宝结果通知，以及市场板比价、潜水艇航行与钓鱼记录等功能，各项功能均在悬浮窗中使用。",
+  "description": "悬浮窗插件。提供 FATE、副本匹配与寻宝结果通知，以及市场板比价、潜水艇航行与钓鱼记录等功能。",
   "license": "AGPL-3.0-only"
 }

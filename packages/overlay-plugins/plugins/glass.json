@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-glass",
   "name": "Glass",
-  "description": "半透明玻璃质感的伤害统计悬浮窗，提供默认、深色与浅色三种主题，可切换伤害、治疗与承伤视图。",
+  "description": "悬浮窗插件。半透明玻璃质感的伤害统计，提供默认、深色与浅色三种主题，可切换伤害、治疗与承伤视图。",
+  "author": "PiousVenom",
   "version": "0.1.5",
   "apiVersion": "^2.4.0",
   "entry": {
@@ -31,5 +32,5 @@
       }
     ]
   },
-  "license": "GPL v3"
+  "license": "GPL-3.0-only"
 }

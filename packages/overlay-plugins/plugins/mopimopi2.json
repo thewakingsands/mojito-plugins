@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "id": "ffcafe.overlay-mopimopi2",
   "name": "MopiMopi2",
-  "description": "MopiMopi 伤害统计悬浮窗第二版。",
+  "description": "悬浮窗插件。可高度自定义的伤害统计，显示项目与配色都能调整，支持多种界面语言。",
+  "author": "HAERU",
   "version": "0.2.1",
   "apiVersion": "^2.0.0",
   "entry": {
