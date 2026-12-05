@@ -1,6 +1,10 @@
 //! Minimal ABI author example. All work finishes on the serial ABI thread; there are no background threads.
 //! A real asynchronous plugin must join its workers before emitting stopped and before its last wake.
-use plugin_protocol::{MAX_BYTES, Value, abi::*, message::Envelope};
+use plugin_protocol::{
+    MAX_BYTES, Value,
+    abi::*,
+    message::{Envelope, Hello},
+};
 use std::{
     collections::{BTreeMap, VecDeque},
     ffi::c_void,
@@ -8,6 +12,7 @@ use std::{
 };
 struct State {
     activation: String,
+    storage_path: Option<String>,
     host_ctx: *mut c_void,
     wake: unsafe extern "C" fn(*mut c_void),
     output: VecDeque<Vec<u8>>,
@@ -74,20 +79,21 @@ unsafe extern "C" fn create(
             return Err("incompatible host".into());
         }
         let wake = host.wake.ok_or("missing wake")?;
-        let hello = unsafe { bytes(hello, length)? };
-        let Value::Map(fields) = plugin_protocol::decode(hello)? else {
+        let hello_bytes = unsafe { bytes(hello, length)? };
+        let Value::Map(fields) = plugin_protocol::decode(hello_bytes)? else {
             return Err("invalid hello".into());
         };
-        let Some(Value::String(activation)) = fields.get("activationId") else {
+        let Some(Value::String(expected_activation)) = fields.get("activationId") else {
             return Err("missing activation".into());
         };
-        if Envelope::decode(hello, activation)?.kind() != "hello" {
-            return Err("hello required".into());
-        }
+        let envelope = Envelope::decode(hello_bytes, expected_activation)?;
+        let hello = Hello::decode(&envelope)?;
+        let activation = hello.identity().activation_id().to_owned();
         let mut state = Box::new(State {
-            activation: activation.clone(),
+            activation,
             host_ctx: host.host_ctx,
             wake,
+            storage_path: hello.storage_path().map(str::to_owned),
             output: VecDeque::new(),
             stopping: false,
         });
@@ -117,6 +123,13 @@ unsafe extern "C" fn submit(instance: Instance, input: *const u8, length: u32) -
         let message = Envelope::decode(unsafe { bytes(input, length)? }, &state.activation)?;
         if message.kind() == "response" && message.fields().get("id") == Some(&Value::Number(0.0)) {
             let success = message.fields().get("ok") == Some(&Value::Bool(true));
+            let message = match (success, state.storage_path.as_deref()) {
+                (true, Some(path)) => format!("Native example read the current session; storage is at {path}"),
+                (true, None) => {
+                    "Native example read the current session; storage path unavailable".into()
+                }
+                (false, _) => "Native example session was unavailable".into(),
+            };
             state.push(
                 "request",
                 [
@@ -127,17 +140,7 @@ unsafe extern "C" fn submit(instance: Instance, input: *const u8, length: u32) -
                         Value::Map(
                             [
                                 ("level".into(), Value::String("info".into())),
-                                (
-                                    "message".into(),
-                                    Value::String(
-                                        if success {
-                                            "Native example read the current session"
-                                        } else {
-                                            "Native example session was unavailable"
-                                        }
-                                        .into(),
-                                    ),
-                                ),
+                                ("message".into(), Value::String(message)),
                             ]
                             .into(),
                         ),
@@ -243,29 +246,36 @@ mod tests {
         value.insert("kind".into(), Value::String(kind.into()));
         plugin_protocol::encode(&Value::Map(value)).unwrap()
     }
-    #[test]
-    fn owns_abi_output_and_stops_without_future_callbacks() {
-        let count = AtomicUsize::new(0);
-        let host = HostApi {
-            abi_version: 1,
-            struct_size: 24,
-            host_ctx: (&count as *const AtomicUsize).cast_mut().cast(),
-            wake: Some(wake),
-        };
-        let hello = envelope("hello", []);
-        let mut instance = std::ptr::null_mut();
-        assert_eq!(
-            unsafe { create(&host, hello.as_ptr(), hello.len() as u32, &mut instance) },
-            OK
-        );
-        assert!(!instance.is_null());
-        assert_eq!(count.load(Ordering::SeqCst), 1);
+    fn hello_envelope(storage: Option<&str>) -> Vec<u8> {
+        let mut fields = vec![
+            (
+                "apiVersion".to_owned(),
+                Value::String("1.0.0".to_owned()),
+            ),
+            (
+                "identity".to_owned(),
+                Value::Map(BTreeMap::from([
+                    ("id".into(), Value::String("example.native".into())),
+                    ("version".into(), Value::String("0.1.0".into())),
+                    ("activationId".into(), Value::String("fixture".into())),
+                    ("mode".into(), Value::String("native".into())),
+                    (
+                        "environment".into(),
+                        Value::String("development".into()),
+                    ),
+                ])),
+            ),
+        ];
+        if let Some(storage) = storage {
+            fields.push(("storagePath".to_owned(), Value::String(storage.to_owned())));
+        }
+        envelope("hello", fields)
+    }
+    fn next_message(instance: *mut c_void, buffer: &mut Vec<u8>) -> plugin_protocol::message::Envelope {
         let mut length = 0;
-        assert_eq!(
-            unsafe { poll(instance, std::ptr::null_mut(), 0, &mut length) },
-            NEED_BUFFER
-        );
-        let mut buffer = vec![0; length as usize];
+        let status = unsafe { poll(instance, std::ptr::null_mut(), 0, &mut length) };
+        assert_eq!(status, NEED_BUFFER);
+        buffer.resize(length as usize, 0);
         assert_eq!(
             unsafe {
                 poll(
@@ -277,10 +287,40 @@ mod tests {
             },
             OK
         );
+        Envelope::decode(&buffer[..length as usize], "fixture").unwrap()
+    }
+    fn log_message(instance: *mut c_void) -> String {
+        let mut buffer = Vec::new();
+        let request = next_message(instance, &mut buffer);
+        assert_eq!(request.fields()["method"], Value::String("log.write".into()));
+        let Value::Map(params) = &request.fields()["params"] else {
+            panic!("log.write params must be a map");
+        };
+        let Some(Value::String(message)) = params.get("message") else {
+            panic!("log.write params must carry a message");
+        };
+        message.clone()
+    }
+    #[test]
+    fn owns_abi_output_and_stops_without_future_callbacks() {
+        let count = AtomicUsize::new(0);
+        let host = HostApi {
+            abi_version: 1,
+            struct_size: 24,
+            host_ctx: (&count as *const AtomicUsize).cast_mut().cast(),
+            wake: Some(wake),
+        };
+        let hello = hello_envelope(Some("C:\\storage\\example"));
+        let mut instance = std::ptr::null_mut();
         assert_eq!(
-            Envelope::decode(&buffer, "fixture").unwrap().fields()["method"],
-            Value::String("session.get".into())
+            unsafe { create(&host, hello.as_ptr(), hello.len() as u32, &mut instance) },
+            OK
         );
+        assert!(!instance.is_null());
+        assert_eq!(count.load(Ordering::SeqCst), 1);
+        let mut buffer = Vec::new();
+        let request = next_message(instance, &mut buffer);
+        assert_eq!(request.fields()["method"], Value::String("session.get".into()));
         let response = envelope(
             "response",
             [
@@ -293,47 +333,44 @@ mod tests {
             unsafe { submit(instance, response.as_ptr(), response.len() as u32) },
             OK
         );
-        buffer.resize(4096, 0);
-        for kind in ["request", "ready"] {
-            assert_eq!(
-                unsafe {
-                    poll(
-                        instance,
-                        buffer.as_mut_ptr(),
-                        buffer.len() as u32,
-                        &mut length,
-                    )
-                },
-                OK
-            );
-            assert_eq!(
-                Envelope::decode(&buffer[..length as usize], "fixture")
-                    .unwrap()
-                    .kind(),
-                kind
-            );
-        }
+        assert!(log_message(instance).contains("C:\\storage\\example"));
+        assert_eq!(next_message(instance, &mut buffer).kind(), "ready");
         assert_eq!(unsafe { request_stop(instance) }, OK);
-        assert_eq!(
-            unsafe {
-                poll(
-                    instance,
-                    buffer.as_mut_ptr(),
-                    buffer.len() as u32,
-                    &mut length,
-                )
-            },
-            OK
-        );
-        assert_eq!(
-            Envelope::decode(&buffer[..length as usize], "fixture")
-                .unwrap()
-                .kind(),
-            "stopped"
-        );
+        assert_eq!(next_message(instance, &mut buffer).kind(), "stopped");
         let final_wakes = count.load(Ordering::SeqCst);
         assert_eq!(unsafe { request_stop(instance) }, OK);
         assert_eq!(unsafe { destroy(instance) }, OK);
         assert_eq!(count.load(Ordering::SeqCst), final_wakes);
+    }
+    #[test]
+    fn worker_hello_without_a_storage_path() {
+        let count = AtomicUsize::new(0);
+        let host = HostApi {
+            abi_version: 1,
+            struct_size: 24,
+            host_ctx: (&count as *const AtomicUsize).cast_mut().cast(),
+            wake: Some(wake),
+        };
+        let hello = hello_envelope(None);
+        let mut instance = std::ptr::null_mut();
+        assert_eq!(
+            unsafe { create(&host, hello.as_ptr(), hello.len() as u32, &mut instance) },
+            OK
+        );
+        let mut buffer = Vec::new();
+        next_message(instance, &mut buffer);
+        let response = envelope(
+            "response",
+            [
+                ("id".into(), Value::Number(0.0)),
+                ("ok".into(), Value::Bool(true)),
+                ("value".into(), Value::Null),
+            ],
+        );
+        assert_eq!(
+            unsafe { submit(instance, response.as_ptr(), response.len() as u32) },
+            OK
+        );
+        assert!(log_message(instance).contains("storage path unavailable"));
     }
 }

@@ -15,10 +15,10 @@ uses stand-in names for players. Ember clears its recent encounter list when the
 
 Ember uses structured game observations for the party list, skill and status timers, and HP/MP warnings.
 
-CMSkin, Ember, Faceroll, Glass, Horizoverlay, Ikegami (legacy icon style), Kagerou and MopiMopi1
-show the game job icons the host serves at `/client/icon/job/<ClassJob row>`. An image that fails to load shows
-the job abbreviation. Ember also shows action and status icons from `/client/icon/action/<id>` and
-`/client/icon/status/<id>`.
+Faceroll, Horizoverlay, Ikegami (legacy icon style), Kagerou and MopiMopi1 use the game's glowing job icons.
+Ember and Glass use the game's framed job icons. These overlays display the job abbreviation when an icon is
+unavailable. CMSkin uses the job icons included in its template. Ember uses the current game's action and
+status icons from `/client/icon/action/<id>` and `/client/icon/status/<id>`.
 
 Glass uses structured actions for cooldowns and combat statistics for death and encounter alerts. It also plays the death alert if the game reports your death shortly after leaving combat.
 Reopening Glass restores cooldowns that have time remaining. For sound alerts, enter the packaged path

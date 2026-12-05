@@ -15,6 +15,7 @@ const output = path.join(root, 'packages/overlay-plugins/dist')
 const cache = path.join(root, '.tmp/overlay-templates')
 const sources = {
   kagerou: {
+    glowJobIcons: true,
     jobIconAtlas: 'share/img/classes.png',
     jobIconPages: ['overlay/index.html', 'config/index.html'],
     repository: 'https://github.com/ffcafe-overlays/kagerou.git',
@@ -76,6 +77,7 @@ const sources = {
     output: '.',
   },
   faceroll: {
+    glowJobIcons: true,
     jobIconDirectory: 'jobicon',
     jobIconAliases: ['cpt', 'botanist'],
     jobIconPages: ['index.html'],
@@ -85,6 +87,7 @@ const sources = {
     output: '.',
   },
   horizoverlay: {
+    glowJobIcons: true,
     jobIconDirectory: 'src/images',
     jobIconPages: ['index.html'],
     client: true,
@@ -99,8 +102,6 @@ const sources = {
     },
   },
   cmskin: {
-    jobIconDirectory: 'public/img/jobs',
-    jobIconPages: ['index.html'],
     client: true,
     repository: 'https://github.com/ffcafe-overlays/ffxiv-cmskin.git',
     revision: 'c3c84948e9e57ef9cbd613be7f91a42715813b5d',
@@ -115,6 +116,7 @@ const sources = {
     },
   },
   mopimopi1: {
+    glowJobIcons: true,
     jobIconDirectory: 'images/glow',
     jobIconPages: ['index.html'],
     client: true,
@@ -133,6 +135,7 @@ const sources = {
     },
   },
   ikegami: {
+    glowJobIcons: true,
     jobIconAtlas: 'assets/classes.png',
     jobIconPages: ['index.html'],
     client: true,
@@ -317,10 +320,11 @@ for (const [name, source] of entries) {
     for (const document of source.jobIconPages) {
       const html = path.join(destination, document)
       const script = path.posix.relative(path.posix.dirname(document), 'job-icon-element.js')
+      const src = source.glowJobIcons ? `${script}?glow` : script
       const markup = await readFile(html, 'utf8')
       const head = markup.match(/<head\b[^>]*>/i) ?? markup.match(/<!doctype html>/i)
       if (!head) throw new Error(`Cannot locate document head: ${name}/${document}`)
-      await writeFile(html, markup.replace(head[0], `${head[0]}<script type="module" src="${script}"></script>`))
+      await writeFile(html, markup.replace(head[0], `${head[0]}<script type="module" src="${src}"></script>`))
     }
   }
   await pruneFonts(destination)
