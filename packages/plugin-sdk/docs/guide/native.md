@@ -66,7 +66,7 @@ C 语言的函数声明见仓库中的 [mojito_plugin_v1.h](https://github.com/t
 
 一次激活中，透镜草按以下顺序调用它们：
 
-1. **创建实例。** 透镜草调用 `create`，传入透镜草的函数表 `mojito_host_api_v1` 和一条 `hello` 消息。`hello` 中包含这次激活的 ID、Plugin API 版本、插件的身份、各项权限的状态、各项限制和时钟的状态。这张函数表中有一个 `wake` 回调和它需要的 `host_ctx`。插件需要把这两个值复制下来，不能保存函数表本身的指针。
+1. **创建实例。** 透镜草调用 `create`，传入透镜草的函数表 `mojito_host_api_v1` 和一条 `hello` 消息。`hello` 中包含这次激活的 ID、Plugin API 版本、插件的身份、各项权限的状态、各项限制、时钟的状态和这次激活的存储目录。这张函数表中有一个 `wake` 回调和它需要的 `host_ctx`。插件需要把这两个值复制下来，不能保存函数表本身的指针。
 2. **交换消息。** 透镜草用 `submit` 把消息交给插件。插件有消息要发给透镜草时，先把它放进自己的队列，再调用 `wake(host_ctx)` 通知透镜草；透镜草随后调用 `poll` 取出消息。
 3. **准备完成。** 插件完成初始化以后，发送一条 `ready` 消息。它的作用与 Worker 后台中 `activate` 返回相同，插件的状态从此变为“运行中”。
 4. **停止。** 插件需要停止时，透镜草调用 `request_stop`。插件完成收尾工作以后，发送一条 `stopped` 消息。
@@ -120,6 +120,45 @@ ABI 中传递的每一条消息，都是一个用 MessagePack 编码的对象，
 
 方法名与 SDK 内部使用的名称相同，例如 `session.get`、`log.write`、`storage.write`。Worker 后台中 `context` 的每个方法都对应一个这样的请求或订阅，SDK 中的 [client.ts](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/client.ts) 列出了它们的对应关系和参数的格式，[transport.ts](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/transport.ts) 则是请求、订阅和确认批次的完整实现。编写原生插件时，可以把它们当作协议的参考。
 
+## `hello` 的字段
+
+每次激活的第一条消息都是 `hello`，它的字段如下：
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `apiVersion` | 字符串 | 这次激活使用的 Plugin API 版本。 |
+| `identity.id` | 字符串 | 插件 ID。 |
+| `identity.version` | 字符串 | 插件版本。 |
+| `identity.activationId` | 字符串 | 这次激活的 ID，与信封的 `activationId` 相同。 |
+| `identity.mode` | `worker` 或 `native` | 后台的类型。 |
+| `identity.environment` | `production` 或 `development` | 正式安装的插件为 `production`，开发实例为 `development`。 |
+| `limits` | 对象 | 各项限制，结构见 SDK 的 `context.limits`。 |
+| `capabilities` | 对象 | 每项权限的当前状态。 |
+| `clock` | 对象 | 时钟的状态。 |
+| `storagePath` | 字符串 | 只在原生插件中出现。该插件存储目录的绝对路径，例如 `C:\Users\me\AppData\Roaming\LookingGrass\plugins\example.plugin\data\storage`。 |
+
+`storagePath` 是 Windows 形式的绝对路径，目录在激活之前已经创建，与 `context.storage` 使用的是同一个目录。Worker 后台和插件页面拿不到本机路径，SDK 的 `decodeHello` 也不读取这个字段，原生插件需要自己从 `hello` 中解析。
+
+`limits`、`capabilities` 和 `clock` 是透镜草自己的结构，Rust 的 [plugin-protocol](https://github.com/thewakingsands/mojito-plugins/tree/main/crates/plugin-protocol) 没有为它们定义类型，需要时直接从信封中取出。身份与 `storagePath` 则由 [plugin-protocol 的 `Hello`](https://github.com/thewakingsands/mojito-plugins/blob/main/crates/plugin-protocol/src/message.rs) 解析，`Hello::decode` 会校验上面这些字段。
+
+## 直接读写存储目录
+
+原生插件可以直接把 `storagePath` 当作根目录，用自己的文件 API 组合出路径，不需要经过 `storage.*`：
+
+```rust
+let path = std::path::Path::new(storage_path).join("notes.json");
+```
+
+绕开 `storage.*` 以后，宿主不再替你处理下面这些事情，需要插件自己负责：
+
+- **写入不是原子的。** 宿主写入时先写临时文件再替换，直接写文件时没有这一步，写到一半被结束时文件可能只写了一半。需要时请自己写临时文件再改名。
+- **路径不再被检查。** 宿主会拒绝超出存储目录的路径。直接读写时，`..` 或者符号链接指向的位置都不受限制，请只使用自己拼出的路径。
+- **单个文件的大小不再被检查。** 宿主对 `storage.*` 有单个文件 3 MiB 的限制，直接写文件时不检查。
+
+路径只在本次激活内有效，不要把它写进配置文件。用户清除插件数据时，这个目录会被删除并重建，下次激活拿到的是新路径。
+
+和 `storage.*` 混用时，两边看到的是同一份数据，但不要用两边同时写同一个文件。
+
 ## 构建 Rust 示例
 
 仓库中的 [examples/plugin-native-rust](https://github.com/thewakingsands/mojito-plugins/tree/main/examples/plugin-native-rust) 是一个完整的 Rust 示例。它是一个独立的 Cargo workspace，依赖仓库中的 `plugin-protocol`，导出上文介绍的 C ABI。
@@ -127,7 +166,7 @@ ABI 中传递的每一条消息，都是一个用 MessagePack 编码的对象，
 示例做的事情很简单：
 
 1. 在 `create` 中发送一个 `session.get` 请求，读取当前的会话。
-2. 收到这个请求的 `response` 以后，发送一个 `log.write` 请求，在插件日志中写下读取的结果，然后发送 `ready`。
+2. 收到这个请求的 `response` 以后，把 `hello` 中的 `storagePath` 连同读取的结果写进 `log.write` 请求，然后发送 `ready`。
 3. 在 `request_stop` 中清空还没有发送的消息，发送 `stopped`。
 
 示例中的所有工作都在透镜草调用它的那个线程上完成，没有使用其他线程。真正的插件如果有自己的线程，需要按照上一节的要求，在发送 `stopped` 之前结束它们。
@@ -164,7 +203,7 @@ node examples/plugin-native-rust/build.mjs
 | 平台 | Windows x64，ABI 版本 1。 |
 | DLL | x64 原生 DLL（PE32+），不能是 .NET 程序集。 |
 | 单条消息 | 不能超过 4 MiB。 |
-| 存储的单个文件 | 不能超过 3 MiB，manifest 中的 `storage.fileBytes` 也不能设得比它大。 |
+| 存储的单个文件 | 通过 `storage.*` 写入时不能超过 3 MiB，manifest 中的 `storage.fileBytes` 也不能设得比它大。直接写存储目录时宿主不检查大小。 |
 | 读取游戏资源 | `data.resource` 读取的资源超过 3 MiB 时，调用会失败，错误码为 `quota_exceeded`。 |
 | 运行方式 | 只能从构建目录运行，不能使用开发服务器。 |
 
@@ -174,3 +213,4 @@ node examples/plugin-native-rust/build.mjs
 - 用户每次安装或更新原生插件，都需要确认风险。
 - DLL 导出 C ABI，透镜草通过 `submit` 和 `poll` 与它交换 MessagePack 编码的消息。
 - 每次函数调用都要很快返回，耗时的工作请放到插件自己的线程中。
+- 原生插件的 `hello` 带着自己的存储目录，可以直接用文件 API 读写；但宿主对 `storage.*` 的保护在这种情况下不生效。

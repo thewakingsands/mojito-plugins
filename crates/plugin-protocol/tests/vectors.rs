@@ -118,3 +118,88 @@ fn envelopes() {
     }
   }
 }
+#[test]
+fn hello_payload() {
+  use plugin_protocol::message::{Envelope, Hello, HelloEnvironment, HelloMode};
+  fn identity(mode: &str) -> Value {
+    Value::Map(BTreeMap::from([
+      ("id".into(), Value::String("example.plugin".into())),
+      ("version".into(), Value::String("0.1.0".into())),
+      ("activationId".into(), Value::String("synthetic".into())),
+      ("mode".into(), Value::String(mode.into())),
+      ("environment".into(), Value::String("development".into())),
+    ]))
+  }
+  fn hello(fields: impl IntoIterator<Item = (&'static str, Value)>) -> Vec<u8> {
+    let mut map: BTreeMap<String, Value> = BTreeMap::from([
+      ("protocol".into(), Value::Number(1.0)),
+      ("activationId".into(), Value::String("synthetic".into())),
+      ("kind".into(), Value::String("hello".into())),
+      ("apiVersion".into(), Value::String("2.6.0".into())),
+      ("identity".into(), identity("native")),
+      (
+        "storagePath".into(),
+        Value::String("C:\\storage\\example".into()),
+      ),
+      ("limits".into(), Value::Null),
+    ]);
+    for (key, value) in fields {
+      if key == "storagePath" && value == Value::Null {
+        map.remove(key);
+      } else {
+        map.insert(key.into(), value);
+      }
+    }
+    encode(&Value::Map(map)).unwrap()
+  }
+  fn parse(bytes: &[u8]) -> plugin_protocol::Result<Hello> {
+    Hello::decode(&Envelope::decode(bytes, "synthetic").unwrap())
+  }
+  let native = parse(&hello([])).unwrap();
+  assert_eq!(native.api_version(), "2.6.0");
+  assert_eq!(native.identity().activation_id(), "synthetic");
+  assert_eq!(native.identity().mode(), HelloMode::Native);
+  assert_eq!(
+    native.identity().environment(),
+    HelloEnvironment::Development
+  );
+  assert_eq!(native.storage_path(), Some("C:\\storage\\example"));
+  assert_eq!(
+    parse(&hello([("storagePath", Value::Null)]))
+      .unwrap()
+      .storage_path(),
+    None
+  );
+  for invalid in [
+    hello([("kind", Value::String("ready".into()))]),
+    hello([("apiVersion", Value::Number(1.0))]),
+    hello([("apiVersion", Value::String(String::new()))]),
+    hello([("storagePath", Value::Number(1.0))]),
+    hello([("storagePath", Value::String(String::new()))]),
+    hello([("identity", Value::String("example.plugin".into()))]),
+    hello([("identity", identity("page"))]),
+    hello([(
+      "identity",
+      Value::Map(BTreeMap::from([(
+        "id".into(),
+        Value::String("example.plugin".into()),
+      )])),
+    )]),
+    hello([("identity", {
+      let Value::Map(mut without_version) = identity("native") else {
+        unreachable!()
+      };
+      without_version.remove("version");
+      Value::Map(without_version)
+    })]),
+    hello([("identity", {
+      let Value::Map(mut without_environment) = identity("native") else {
+        unreachable!()
+      };
+      without_environment.insert("environment".into(), Value::String("staging".into()));
+      Value::Map(without_environment)
+    })]),
+  ] {
+    assert!(parse(&invalid).is_err());
+  }
+}
