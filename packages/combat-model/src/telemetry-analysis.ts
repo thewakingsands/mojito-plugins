@@ -4,12 +4,11 @@ import type { DamageStats, RateStats, TelemetryObservation, TelemetryPayloadBody
 export interface TelemetryEvent {
   eventId: string
   type: 'combat.unknown-status'
-  schemaVersion: 1
+  schemaVersion: 2
   producerVersion: string
   payload: TelemetryPayloadBody & {
     modelVersion: string
     dataGameVersion: string
-    opcodeVersion: string
     territoryId: number
   }
 }
@@ -68,11 +67,9 @@ function statuses(value: unknown): boolean {
 }
 function payload(value: unknown): value is TelemetryEvent['payload'] {
   if (
-    !fields(value, ['modelVersion', 'dataGameVersion', 'opcodeVersion', 'territoryId', 'profiles', 'observations']) ||
+    !fields(value, ['modelVersion', 'dataGameVersion', 'territoryId', 'profiles', 'observations']) ||
     !version(value.modelVersion) ||
     !version(value.dataGameVersion) ||
-    !version(value.opcodeVersion) ||
-    value.opcodeVersion !== value.modelVersion ||
     !integer(value.territoryId, 1, 4294967295) ||
     !Array.isArray(value.profiles) ||
     value.profiles.length < 1 ||
@@ -133,7 +130,7 @@ export function readEvents(
       skipped.otherType++
       continue
     }
-    if (item.schemaVersion !== 1) {
+    if (item.schemaVersion !== 2) {
       skipped.otherVersion++
       continue
     }

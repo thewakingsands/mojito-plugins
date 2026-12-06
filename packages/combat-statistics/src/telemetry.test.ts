@@ -1,14 +1,13 @@
 import type { TelemetrySample } from '@ffcafe/mojito-combat-model'
 import type { Capability, PluginContext } from '@ffcafe/mojito-plugin-sdk'
 import { expect, it, vi } from 'vitest'
-import fixture from '../testdata/telemetry-v1.json' with { type: 'json' }
+import fixture from '../testdata/telemetry-v2.json' with { type: 'json' }
 import { randomEventId, TELEMETRY_URL, Telemetry } from './telemetry.js'
 
 const context = {
   producerVersion: '0.4.0',
   modelVersion: '7.57',
   dataGameVersion: '2026.10.06.0000.0000',
-  opcodeVersion: '7.57',
   territoryId: 123,
 }
 const sample: TelemetrySample = {

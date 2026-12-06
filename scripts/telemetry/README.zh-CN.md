@@ -3,8 +3,8 @@
 [English](README.md) | 简体中文
 
 运行 `pnpm typecheck`、`pnpm test`、`pnpm lint` 和 `pnpm build:official`。
-`packages/combat-statistics/testdata/telemetry-v1.json` 必须与 mojito-server 的
-`testdata/telemetry-v1.json` 逐字节一致。
+`packages/combat-statistics/testdata/telemetry-v2.json` 必须与 mojito-server 的
+`testdata/telemetry-v2.json` 逐字节一致。
 
 服务端可选的 `TestTelemetryClientRoundtrip` 使用本检出目录中真实的
 入口、模型、权限和收尾测试，只替换其中的 HTTP 传输。

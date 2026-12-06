@@ -3,8 +3,8 @@
 English | [简体中文](README.zh-CN.md)
 
 Run `pnpm typecheck`, `pnpm test`, `pnpm lint` and `pnpm build:official`.
-`packages/combat-statistics/testdata/telemetry-v1.json` must remain byte-identical
-to mojito-server's `testdata/telemetry-v1.json`.
+`packages/combat-statistics/testdata/telemetry-v2.json` must remain byte-identical
+to mojito-server's `testdata/telemetry-v2.json`.
 
 The server's optional `TestTelemetryClientRoundtrip` uses this checkout's real
 entry/model/permission/finalization test and replaces only its HTTP transport.

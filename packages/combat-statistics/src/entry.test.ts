@@ -1,6 +1,7 @@
 import { periodicDefs } from '@ffcafe/mojito-combat-model/defs'
 import type { Batch, GameTopics, PluginContext, Sample, SessionSnapshot, Value } from '@ffcafe/mojito-plugin-sdk'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { CombatEngineRunner } from './combat-engine.js'
 import type { GameEvent } from './combat-events.js'
 import { activate, PUBLISH_MS } from './entry.js'
 import { castSpace, combat, effect, meta, sample } from './fixtures.js'
@@ -54,7 +55,7 @@ async function setup(
   rejection = 'unavailable',
   files = new Map<string, Uint8Array>(),
   partyData = true,
-  opcodeVersion = periodicDefs.version,
+  opcodeVersion: string | null = periodicDefs.version,
   telemetryOptions?: { enabled?: boolean; granted?: boolean; complete?: boolean; replay?: boolean },
 ) {
   let serviceRequest!: (method: string, payload: Value) => Promise<Value>
@@ -1046,11 +1047,27 @@ it('logs the status lists of the main subscription for the review', async () => 
     expect.objectContaining({ kind: 'statusItem', status: 7 }),
   ])
 })
-it('pauses when the status data of the combat model is for another opcode version', async () => {
-  const h = await setup(false, false, [], 'unavailable', new Map(), true, '7.0')
-  expect(h.paused()).toBe(true)
-  expect(h.selections.filter((selection) => selection.includes('actionEffect'))).toEqual([])
+it('starts the combat model whatever the deprecated opcode version of the session says', async () => {
+  const h = await setup(false, false, [], 'unavailable', new Map(), true, null)
+  expect(h.paused()).toBe(false)
+  expect(h.selections.filter((selection) => selection.includes('actionEffect'))).toHaveLength(1)
+  await h.events([sample(effect(1), 1000)])
+  expect((h.snapshots.get('statistics') as unknown as StatisticsState).current).toMatchObject({
+    encounterDamage: { value: 100 },
+  })
   await h.dispose()
+})
+it('drops the combat model of every subscription the host rejects', async () => {
+  const dispose = vi.spyOn(CombatEngineRunner.prototype, 'dispose')
+  const h = await setup(false, false, ['actionEffect'])
+  await vi.advanceTimersByTimeAsync(30_000)
+  const attempts = h.selections.filter((selection) => selection.includes('actionEffect')).length
+  expect(attempts).toBeGreaterThan(1)
+  expect(h.paused()).toBe(true)
+  expect(dispose).toHaveBeenCalledTimes(attempts)
+  await h.dispose()
+  expect(dispose).toHaveBeenCalledTimes(attempts)
+  dispose.mockRestore()
 })
 it('does not pause while no game is connected', async () => {
   const h = await setup(false, false, ['overTimeTick'])
@@ -1699,9 +1716,10 @@ it('reports one anonymous encounter from the real model and finalization path', 
   ])
   expect(body.payload).toMatchObject({
     modelVersion: periodicDefs.version,
-    opcodeVersion: periodicDefs.version,
     territoryId: 123,
   })
+  expect(body.schemaVersion).toBe(2)
+  expect(body.payload).not.toHaveProperty('opcodeVersion')
   await h.dispose()
 })
 it('keeps two encounters in one input batch separate and never repeats a finalized report', async () => {

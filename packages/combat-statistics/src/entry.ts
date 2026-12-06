@@ -227,13 +227,11 @@ export async function activate(ctx: PluginContext) {
             ctx.clock.state().source !== 'replay' &&
             session?.state !== 'replay' &&
             runner &&
-            session?.opcodeVersion === periodicDefs.version &&
             encounters.zone
             ? {
                 producerVersion: ctx.identity.version,
                 modelVersion: periodicDefs.version,
                 dataGameVersion: periodicDefs.gameVersion,
-                opcodeVersion: session.opcodeVersion,
                 territoryId: encounters.zone,
               }
             : null,
@@ -914,18 +912,11 @@ export async function activate(ctx: PluginContext) {
     if (!runner && current) await updatePause()
     await receive(events, units, acknowledge)
   }
-  /** Starts a combat model for the subscription; it is unavailable when the data is for another opcode version */
+  /** Starts a combat model for the subscription */
   async function startModel(generation: number, afterGap = false) {
     telemetry.invalidate()
     runner?.dispose()
     runner = null
-    if (session?.opcodeVersion !== periodicDefs.version) {
-      unavailable.set(
-        'model',
-        `状态数据对应的解析版本是 ${periodicDefs.version}，当前解析版本是 ${session?.opcodeVersion ?? '无'}`,
-      )
-      return false
-    }
     const next = new CombatEngineRunner({
       defs: periodicDefs,
       previousGeneration: runnerGeneration,
@@ -949,12 +940,11 @@ export async function activate(ctx: PluginContext) {
     }
     runner = next
     unavailable.delete('model')
-    return true
   }
   async function subscribeEvents() {
     if (!session || session.state === 'idle' || subscription || stopped) return
     const generation = ++eventGeneration
-    if (!(await startModel(generation))) return
+    await startModel(generation)
     const receiveCurrent = (items: Sample<GameEvent>[], acknowledge: () => void) =>
       generation === eventGeneration ? receiveInputs(items, acknowledge) : undefined
     // HP shares the subscription of actionEffect to keep their order, and so do the inputs of the combat model: a host
@@ -995,6 +985,9 @@ export async function activate(ctx: PluginContext) {
       await sub.ready
     } catch (error) {
       sub.dispose()
+      // The model is started before the subscription is known to work; drop it so that retries do not pile it up.
+      runner?.dispose()
+      runner = null
       unavailable.set('events', String(error))
       return
     }

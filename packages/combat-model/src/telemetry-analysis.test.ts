@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import fixture from '../../combat-statistics/testdata/telemetry-v1.json' with { type: 'json' }
+import fixture from '../../combat-statistics/testdata/telemetry-v2.json' with { type: 'json' }
 import type { ActionType } from './defs.js'
 import { TelemetryCollector } from './telemetry.js'
 import { analyze, formatMarkdown, readEvents, runCli, type TelemetryEvent } from './telemetry-analysis.js'
@@ -59,11 +59,10 @@ function synthetic(
   return {
     eventId: '6b1d0c4e-2f5a-4d7e-9a35-0c4f7b9e2a11',
     type: 'combat.unknown-status',
-    schemaVersion: 1,
+    schemaVersion: 2,
     producerVersion: '0.4.0',
     payload: {
       modelVersion: '7.57',
-      opcodeVersion: '7.57',
       dataGameVersion: 'synthetic',
       territoryId: 123,
       ...collector.finish(),
@@ -168,7 +167,7 @@ describe('event reader and command line', () => {
         event,
         structuredClone(event),
         { type: 'other' },
-        { type: event.type, schemaVersion: 2 },
+        { type: event.type, schemaVersion: 1 },
         { ...event, payload: {} },
       ],
       '7.57',
@@ -215,6 +214,9 @@ describe('event reader and command line', () => {
     },
     (event: TelemetryEvent) => {
       Object.assign(event.payload.profiles[0], { critical: null })
+    },
+    (event: TelemetryEvent) => {
+      Object.assign(event.payload, { opcodeVersion: '7.57' })
     },
   ])('rejects invalid payloads', (change) => {
     const event = synthetic()

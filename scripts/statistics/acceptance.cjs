@@ -255,7 +255,6 @@ async function main() {
     data: { isOpen: () => false },
     audio: { enqueue: async () => {} },
     parserAvailable: () => true,
-    opcodeVersion: () => '7.57',
     log: (record) => {
       if (record.message === '输入源已恢复，统计继续') resumed = true
       if (record.level === 'error' || record.level === 'warn') log(record.level, record.message, record.fields)

@@ -51,7 +51,6 @@ async function main() {
     audio: { enqueue: async () => {} },
     development: { confirmDevelopment: async () => true },
     parserAvailable: () => true,
-    opcodeVersion: () => '7.57',
     log: (record) => {
       console.log(record.level, record.message, record.fields)
       if (record.message === '输入源已恢复，统计继续') resumed = true

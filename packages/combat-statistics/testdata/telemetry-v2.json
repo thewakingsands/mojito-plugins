@@ -2,12 +2,11 @@
   "event": {
     "eventId": "6b1d0c4e-2f5a-4d7e-9a35-0c4f7b9e2a11",
     "type": "combat.unknown-status",
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "producerVersion": "0.4.0",
     "payload": {
       "modelVersion": "7.57",
       "dataGameVersion": "2026.10.06.0000.0000",
-      "opcodeVersion": "7.57",
       "territoryId": 123,
       "profiles": [
         {

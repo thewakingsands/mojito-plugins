@@ -7,7 +7,6 @@ export interface TelemetryContext {
   producerVersion: string
   modelVersion: string
   dataGameVersion: string
-  opcodeVersion: string
   territoryId: number
 }
 export function randomEventId(): string {
@@ -93,7 +92,7 @@ export class Telemetry {
       const envelope = {
         eventId: this.eventId(),
         type: TELEMETRY_TYPE,
-        schemaVersion: 1,
+        schemaVersion: 2,
         producerVersion,
       }
       const serialize = (body: typeof collected) => JSON.stringify({ ...envelope, payload: { ...payload, ...body } })
