@@ -89,7 +89,6 @@ SDK 导出的 `iterateBatches(register)` 可以把订阅转换为异步迭代器
 | `characterGeneration` | `number` | 当前角色的代数。 |
 | `process` | `{ pid, name } \| null` | 游戏进程，只在 `live` 时有值。 |
 | `build` | `string \| null` | 游戏的版本。 |
-| `opcodeVersion` | `string \| null` | 透镜草解析数据包所用的 opcode 版本，例如 `7.57`；没有解析器时为 `null`。 |
 | `region` | `string \| null` | 游戏的区域，`idle` 时为 `null`。 |
 | `login` | `'unknown' \| 'logged-out' \| 'logged-in'` | 玩家是否已经登录角色。 |
 | `character` | `{ actorId, contentId } \| null` | 当前的角色，未登录或者不知道时为 `null`。 |

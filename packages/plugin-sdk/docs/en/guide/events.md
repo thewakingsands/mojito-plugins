@@ -196,23 +196,6 @@ The events related to statuses are connected as follows:
 
 If the plugin needs to know “when a status was applied and when it ran out”, the `changes` in `statusSlotsChanged` is usually the most convenient.
 
-### `opcodeVersion`
-
-Every time the game updates, the format of packets may change, and LookingGrass has to update its parser accordingly. The `opcodeVersion` in the session snapshot says which parser version LookingGrass is currently using, for example `7.57`.
-
-If the plugin's calculations depend on the packet format of a certain version, check the session snapshot's `opcodeVersion` in `startSession`. When it doesn't match the version the plugin depends on, stop the corresponding calculations and explain the reason on the page, so that wrong results aren't shown:
-
-```ts
-const supported = new Set(['7.57'])
-
-function startSession(session: SessionSnapshot) {
-  const usable = session.opcodeVersion !== null && supported.has(session.opcodeVersion)
-  context.views.set('usable', usable)
-  if (!usable) return
-  // Create the event subscriptions needed for the statistics …
-}
-```
-
 ### combat-model
 
 If you need to compute results such as damage breakdowns, you can refer to the public [combat-model](https://github.com/thewakingsands/mojito-plugins/tree/main/packages/combat-model) in the repository, which LookingGrass's combat statistics plugin also depends on.

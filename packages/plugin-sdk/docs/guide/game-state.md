@@ -49,7 +49,6 @@ export async function activate(context: PluginContext) {
 | `login` | 登录状态：`unknown`、`logged-out` 或 `logged-in`。 |
 | `character` | 当前角色的 `actorId` 和 `contentId`；还不知道角色时为 `null`。没有 `identity.read` 时，`actorId` 是替身 ID，`contentId` 为 `null`。 |
 | `build` | 游戏客户端的版本。 |
-| `opcodeVersion` | 透镜草解析数据包时使用的版本，例如 `7.57`。没有可用的解析器时为 `null`，详见[游戏事件](./events.md#opcodeversion)。 |
 | `region` | 游戏客户端所属的地区版本。 |
 | `uiLanguage`、`dataLanguage` | 透镜草界面的语言，以及游戏数据的语言。 |
 | `capabilities` | 插件声明的每项权限的当前状态，见[权限](./permissions.md#为缺少权限而设计)。 |

@@ -196,23 +196,6 @@ function startSession(session: SessionSnapshot) {
 
 如果插件需要知道“某个状态什么时候被附加、什么时候消失”，`statusSlotsChanged` 中的 `changes` 通常是最方便的。
 
-### `opcodeVersion`
-
-游戏每次更新，数据包的格式都可能变化，透镜草需要相应地更新解析器。会话快照中的 `opcodeVersion` 说明了透镜草当前使用的解析器版本，例如 `7.57`。
-
-如果插件的计算依赖于某个版本的数据包格式，请在 `startSession` 中检查会话快照的 `opcodeVersion`。它与插件所依赖的版本不一致时，请停止相应的计算，并在页面上说明原因，以免显示错误的结果：
-
-```ts
-const supported = new Set(['7.57'])
-
-function startSession(session: SessionSnapshot) {
-  const usable = session.opcodeVersion !== null && supported.has(session.opcodeVersion)
-  context.views.set('usable', usable)
-  if (!usable) return
-  // 建立统计所需的事件订阅 …
-}
-```
-
 ### combat-model
 
 如果需要计算伤害拆分等结果，可以参考仓库中公开的 [combat-model](https://github.com/thewakingsands/mojito-plugins/tree/main/packages/combat-model)，透镜草的战斗统计插件也依赖它。

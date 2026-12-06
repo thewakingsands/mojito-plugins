@@ -89,7 +89,6 @@ The SDK's `iterateBatches(register)` can turn a subscription into an async itera
 | `characterGeneration` | `number` | The current character's generation. |
 | `process` | `{ pid, name } \| null` | The game process. Has a value only when `live`. |
 | `build` | `string \| null` | The game's version. |
-| `opcodeVersion` | `string \| null` | The opcode version LookingGrass uses to parse packets, for example `7.57`. `null` when there's no parser. |
 | `region` | `string \| null` | The game's region. `null` when `idle`. |
 | `login` | `'unknown' \| 'logged-out' \| 'logged-in'` | Whether the player has logged in to a character. |
 | `character` | `{ actorId, contentId } \| null` | The current character. `null` when not logged in or unknown. |

@@ -49,7 +49,6 @@ These are the commonly used fields of a session snapshot (`SessionSnapshot`):
 | `login` | The login state: `unknown`, `logged-out`, or `logged-in`. |
 | `character` | The `actorId` and `contentId` of the current character, or `null` if the character isn't known yet. Without `identity.read`, `actorId` is a stand-in ID and `contentId` is `null`. |
 | `build` | The version of the game client. |
-| `opcodeVersion` | The version LookingGrass uses to parse packets, for example `7.57`. It is `null` when no parser is available. See [Game events](./events.md#opcodeversion). |
 | `region` | The region version the game client belongs to. |
 | `uiLanguage`, `dataLanguage` | The language of the LookingGrass interface, and the language of the game data. |
 | `capabilities` | The current state of every permission the plugin declares. See [Permissions](./permissions.md#designing-for-missing-permissions). |

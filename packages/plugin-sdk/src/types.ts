@@ -110,7 +110,10 @@ export interface SessionSnapshot {
   characterGeneration: number
   process: { pid: number; name: string } | null
   build: string | null
-  /** The opcode version the host parses the packets with, such as 7.57; null without a parser */
+  /**
+   * @deprecated No longer identifies a parser version. The host still sets it for existing plugins
+   * (`'7.57'` while a parser runs, otherwise `null`); new plugins should not read it.
+   */
   opcodeVersion: string | null
   region: string | null
   login: 'unknown' | 'logged-out' | 'logged-in'
