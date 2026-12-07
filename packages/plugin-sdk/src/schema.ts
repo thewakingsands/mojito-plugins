@@ -14,6 +14,9 @@ export function fields(value: Record<string, unknown>, allowed: string[], requir
     Object.keys(value).every((key) => allowed.includes(key)),
     'Unknown field',
   )
+  requiredFields(value, required)
+}
+export function requiredFields(value: Record<string, unknown>, required: string[]) {
   check(
     required.every((key) => Object.hasOwn(value, key)),
     'Missing field',
@@ -107,8 +110,7 @@ function strings(value: unknown): string[] {
 export type { Manifest } from './manifest.js'
 export function manifest(input: unknown): Manifest {
   const o = object(input)
-  const required = ['schemaVersion', 'id', 'name', 'version', 'apiVersion', 'entry', 'capabilities', 'networkOrigins']
-  fields(o, [...required, 'storage', 'services', 'tts', 'author', 'description', 'homepage', 'license'], required)
+  requiredFields(o, ['schemaVersion', 'id', 'name', 'version', 'apiVersion', 'entry', 'capabilities', 'networkOrigins'])
   check(o.schemaVersion === 1, 'Unsupported manifest schema')
   id(o.id)
   text(o.name)
@@ -118,10 +120,10 @@ export function manifest(input: unknown): Manifest {
   const entry = object(o.entry)
   const path = resourcePath(entry.path)
   if (entry.kind === 'worker') {
-    fields(entry, ['kind', 'path'])
+    requiredFields(entry, ['kind', 'path'])
     check(/\.(mjs|js)$/.test(path), 'Worker entry must be browser JavaScript')
   } else {
-    fields(entry, ['kind', 'path', 'os', 'arch', 'abiVersion'])
+    requiredFields(entry, ['kind', 'path', 'os', 'arch', 'abiVersion'])
     check(
       entry.kind === 'native' &&
         entry.os === 'win32' &&
@@ -133,7 +135,6 @@ export function manifest(input: unknown): Manifest {
   }
   if (o.storage !== undefined) {
     const storage = object(o.storage)
-    fields(storage, ['totalBytes', 'fileBytes'], [])
     for (const name of ['totalBytes', 'fileBytes'] as const) {
       const value = storage[name]
       if (value !== undefined)
@@ -155,19 +156,18 @@ export function manifest(input: unknown): Manifest {
   strings(o.networkOrigins).forEach(networkOrigin)
   if (o.services !== undefined) {
     const services = object(o.services)
-    fields(services, ['provides', 'consumes'], [])
     for (const kind of ['provides', 'consumes']) {
       if (services[kind] === undefined) continue
       check(Array.isArray(services[kind]), 'Invalid service list')
       for (const item of services[kind]) {
         const service = object(item)
         if (kind === 'provides') {
-          fields(service, ['name', 'version'])
+          requiredFields(service, ['name', 'version'])
           localServiceName(service.name)
           version(service.version)
         } else {
           serviceId(service.name)
-          fields(service, ['name', 'versionRange', 'optional'])
+          requiredFields(service, ['name', 'versionRange', 'optional'])
           range(service.versionRange)
           check(typeof service.optional === 'boolean', 'Invalid optional flag')
         }
@@ -176,11 +176,11 @@ export function manifest(input: unknown): Manifest {
   }
   if (o.tts !== undefined) {
     const tts = object(o.tts)
-    fields(tts, ['channels'])
+    requiredFields(tts, ['channels'])
     check(Array.isArray(tts.channels), 'Invalid TTS channel list')
     const ids = tts.channels.map((item) => {
       const channel = object(item)
-      fields(channel, ['id', 'name'])
+      requiredFields(channel, ['id', 'name'])
       text(channel.name)
       return localServiceName(channel.id)
     })

@@ -1,6 +1,6 @@
 # Manifest
 
-包根目录必须有 `plugin.json`。使用 [Manifest 类型](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/manifest.ts)和 [manifest 校验器](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/schema.ts)确认字段；未知字段、重复 capability 和无效路径会被拒绝。
+包根目录必须有 `plugin.json`。使用 [Manifest 类型](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/manifest.ts)和 [manifest 校验器](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/schema.ts)确认字段；解析时忽略未知字段，但原样保留。重复 capability 和无效路径仍会被拒绝。
 
 | 字段 | 要求 |
 | --- | --- |

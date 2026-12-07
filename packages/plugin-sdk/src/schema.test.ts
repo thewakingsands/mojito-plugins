@@ -17,6 +17,36 @@ it('accepts the capability list and http: or https: origins of plugin API 2.0', 
   expect(manifest(base).capabilities).toEqual(['events.read', 'identity.read'])
 })
 
+it('keeps unknown fields throughout a worker or native manifest', () => {
+  for (const entry of [
+    { ...base.entry, future: true },
+    { kind: 'native', path: 'plugin.dll', os: 'win32', arch: 'x64', abiVersion: 1, future: true },
+  ]) {
+    const input = {
+      ...base,
+      entry,
+      future: true,
+      storage: { future: true },
+      services: {
+        future: true,
+        provides: [{ name: 'overlay', version: '1.0.0', future: true }],
+        consumes: [{ name: 'Provider/overlay', versionRange: '^1.0.0', optional: true, future: true }],
+      },
+      tts: { future: true, channels: [{ id: 'alarm', name: '警报', future: true }] },
+    }
+    expect(manifest(input)).toStrictEqual(input)
+  }
+})
+
+it('still rejects missing fields and invalid known values alongside unknown fields', () => {
+  const { name: _, ...incomplete } = base
+  expect(() => manifest({ ...incomplete, future: true })).toThrow('Missing field')
+  expect(() => manifest({ ...base, entry: { ...base.entry, path: 42, future: true } })).toThrow(
+    'Expected nonempty string',
+  )
+  expect(() => manifest({ ...base, tts: { channels: [{ id: 'alarm', future: true }] } })).toThrow('Missing field')
+})
+
 it('names a capability the host no longer has', () => {
   expect(() => manifest({ ...base, capabilities: ['host.files'] })).toThrow(/host\.files.*重新构建/)
   expect(() => manifest({ ...base, capabilities: { required: [], optional: [] } })).toThrow()
@@ -52,6 +82,5 @@ it('takes TTS channels whose ids are service names, and always has a default cha
   expect(ttsChannels({})).toEqual([{ id: 'default', name: '默认' }])
   expect(() => manifest({ ...base, tts: { channels: [{ id: 'Alarm', name: '警报' }] } })).toThrow()
   expect(() => manifest({ ...base, tts: { channels: [{ id: 'alarm', name: '' }] } })).toThrow()
-  expect(() => manifest({ ...base, tts: { channels: [{ id: 'alarm', name: 'a', level: 1 }] } })).toThrow()
   expect(() => manifest({ ...base, tts: { channels: [tts.channels[0], tts.channels[0]] } })).toThrow(/Duplicate/)
 })

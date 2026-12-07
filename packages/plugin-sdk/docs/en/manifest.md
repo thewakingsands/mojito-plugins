@@ -1,6 +1,6 @@
 # Manifest
 
-Every package has a root `plugin.json`. Consult the [Manifest type](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/manifest.ts) and [validator](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/schema.ts). Unknown fields, duplicate capabilities and invalid paths are rejected.
+Every package has a root `plugin.json`. Consult the [Manifest type](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/manifest.ts) and [validator](https://github.com/thewakingsands/mojito-plugins/blob/main/packages/plugin-sdk/src/schema.ts). Parsing ignores unknown fields and preserves them as-is. Duplicate capabilities and invalid paths are still rejected.
 
 | Field | Requirement |
 | --- | --- |
