@@ -2,7 +2,7 @@
 
 每个插件包的根目录中都必须有一个 `plugin.json`，也就是插件的 manifest。本页列出它的全部字段和校验规则。manifest 的作用和写法见[插件的结构](../guide/structure.md)。
 
-透镜草会拒绝包含未知字段、缺少必填字段、权限重复或者路径无效的 manifest。`@ffcafe/mojito-plugin-sdk/schema` 导出的 `manifest()` 函数执行的就是透镜草使用的这套检查，类型定义见 SDK 中的 `Manifest`。
+透镜草解析 manifest 时忽略未知字段，但原样保留。缺少必填字段、权限重复或者路径无效的 manifest 仍会被拒绝。`@ffcafe/mojito-plugin-sdk/schema` 导出的 `manifest()` 函数执行的就是透镜草使用的这套检查，类型定义见 SDK 中的 `Manifest`。
 
 ## 字段一览
 

@@ -2,7 +2,7 @@
 
 The root directory of every plugin package must contain a `plugin.json`, which is the plugin's manifest. This page lists all of its fields and validation rules. For what the manifest is for and how to write it, see [Plugin structure](../guide/structure.md).
 
-LookingGrass rejects a manifest that contains unknown fields, is missing required fields, has duplicate permissions or has invalid paths. The `manifest()` function exported from `@ffcafe/mojito-plugin-sdk/schema` runs the same checks that LookingGrass uses. For the type definition, see `Manifest` in the SDK.
+LookingGrass ignores unknown manifest fields during validation and preserves them as-is. It still rejects manifests that are missing required fields, have duplicate permissions or have invalid paths. The `manifest()` function exported from `@ffcafe/mojito-plugin-sdk/schema` runs the same checks that LookingGrass uses. For the type definition, see `Manifest` in the SDK.
 
 ## Fields at a glance
 
