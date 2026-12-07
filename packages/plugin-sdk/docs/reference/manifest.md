@@ -14,6 +14,7 @@
 | `version` | `string` | 是 | 插件的版本号，使用规范的 SemVer 格式，例如 `1.2.0`。 |
 | `apiVersion` | `string` | 是 | 插件兼容的 Plugin API 版本范围，使用 SemVer 范围的写法。请写 `^1.0.0`。 |
 | `entry` | `object` | 是 | 插件的后台入口，见[入口](#entry)。 |
+| `requiresAdmin` | `boolean` | 否 | 只有原生插件可填 `true`。见[管理员权限](#requiresadmin)。 |
 | `capabilities` | `string[]` | 是 | 插件需要的权限，可以是空数组，见[权限列表](./capabilities.md)。 |
 | `networkOrigins` | `string[]` | 是 | 插件可以访问的网站，可以是空数组，见 [networkOrigins](#networkorigins)。 |
 | `storage` | `object` | 否 | 插件申报的存储预算，见[存储预算](#storage)。 |
@@ -59,6 +60,12 @@ SemVer 范围，请写 `^1.0.0`。只有当这个范围包含透镜草当前的 
 | `abiVersion` | `1` |
 
 `entry` 不能包含表中以外的字段。原生插件的详细说明见[原生插件](../guide/native.md)。
+
+## `requiresAdmin`
+
+仅原生插件可以将这个顶层字段设为 `true`。透镜草安装或更新前会提醒用户：只要此版本仍处于已安装状态，即使插件已停用，应用每次启动也会请求管理员权限。用户取消 Windows 提权时，插件仍会启动；请自行在受限调用失败时降级或提示。
+
+旧宿主会拒绝包含未知字段的本地包，也无法加载清单中出现该字段的整个插件仓库，即使字段为 `false`。如果插件不需要此功能，请省略该字段。
 
 ## `networkOrigins`
 

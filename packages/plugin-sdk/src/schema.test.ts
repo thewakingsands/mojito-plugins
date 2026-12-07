@@ -13,6 +13,24 @@ const base = {
   networkOrigins: ['https://example.com', 'http://192.168.1.10:8080'],
 }
 
+const native = {
+  ...base,
+  entry: { kind: 'native', path: 'plugin.dll', os: 'win32', arch: 'x64', abiVersion: 1 },
+}
+
+it('accepts an optional administrator requirement for native plugins', () => {
+  expect(manifest(native).requiresAdmin).toBeUndefined()
+  for (const requiresAdmin of [true, false])
+    expect(manifest({ ...native, requiresAdmin }).requiresAdmin).toBe(requiresAdmin)
+})
+
+it('rejects non-boolean values and prevents workers from requesting administrator privileges', () => {
+  for (const requiresAdmin of ['true', 1, null])
+    expect(() => manifest({ ...native, requiresAdmin })).toThrow('requiresAdmin must be a boolean')
+  expect(() => manifest({ ...base, requiresAdmin: true })).toThrow('Only native plugins')
+  expect(manifest({ ...base, requiresAdmin: false }).requiresAdmin).toBe(false)
+})
+
 it('accepts the capability list and http: or https: origins of the plugin API', () => {
   expect(manifest(base).capabilities).toEqual(['events.read', 'identity.read'])
 })

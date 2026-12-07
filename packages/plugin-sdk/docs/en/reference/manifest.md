@@ -14,6 +14,7 @@ LookingGrass rejects a manifest that contains unknown fields, is missing require
 | `version` | `string` | Yes | The plugin's version number, in canonical SemVer format, for example `1.2.0`. |
 | `apiVersion` | `string` | Yes | The range of Plugin API versions the plugin is compatible with, written as a SemVer range. Write `^1.0.0`. |
 | `entry` | `object` | Yes | The plugin's backend entry. See [Entry](#entry). |
+| `requiresAdmin` | `boolean` | No | Only a native plugin may set this to `true`. See [Administrator privileges](#requiresadmin). |
 | `capabilities` | `string[]` | Yes | The permissions the plugin needs. It can be an empty array. See the [permission list](./capabilities.md). |
 | `networkOrigins` | `string[]` | Yes | The websites the plugin can access. It can be an empty array. See [networkOrigins](#networkorigins). |
 | `storage` | `object` | No | The storage budget the plugin declares. See [Storage budget](#storage). |
@@ -59,6 +60,12 @@ When the backend is a native DLL, `entry` is written as:
 | `abiVersion` | `1` |
 
 `entry` can't contain fields other than those in the tables. For details on native plugins, see [Native plugins](../guide/native.md).
+
+## `requiresAdmin`
+
+Only native plugins may set this top-level field to `true`. LookingGrass warns before installation or update: while this version is installed, even if the plugin is disabled, the application requests administrator privileges at startup. If the user cancels Windows elevation, the plugin still starts; handle restricted calls failing by degrading gracefully or notifying the user.
+
+Older hosts reject local packages containing the unknown field and cannot load an entire repository if any manifest in it contains the field, even if it is `false`. Omit this field if the plugin does not need this feature.
 
 ## `networkOrigins`
 

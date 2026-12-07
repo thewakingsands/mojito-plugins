@@ -5,6 +5,8 @@ export interface Manifest {
   version: string
   apiVersion: string
   entry: { kind: 'worker'; path: string } | { kind: 'native'; path: string; os: 'win32'; arch: 'x64'; abiVersion: 1 }
+  /** Native plugins may request that LookingGrass start as administrator. */
+  requiresAdmin?: boolean
   /** The ordinary and sensitive capabilities the plugin uses */
   capabilities: string[]
   /** http: or https: origins the worker may request and its pages may load from */

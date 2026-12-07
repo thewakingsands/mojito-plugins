@@ -108,7 +108,11 @@ export type { Manifest } from './manifest.js'
 export function manifest(input: unknown): Manifest {
   const o = object(input)
   const required = ['schemaVersion', 'id', 'name', 'version', 'apiVersion', 'entry', 'capabilities', 'networkOrigins']
-  fields(o, [...required, 'storage', 'services', 'tts', 'author', 'description', 'homepage', 'license'], required)
+  fields(
+    o,
+    [...required, 'requiresAdmin', 'storage', 'services', 'tts', 'author', 'description', 'homepage', 'license'],
+    required,
+  )
   check(o.schemaVersion === 1, 'Unsupported manifest schema')
   id(o.id)
   text(o.name)
@@ -130,6 +134,10 @@ export function manifest(input: unknown): Manifest {
         /\.dll$/i.test(path),
       'Unsupported native entry',
     )
+  }
+  if (o.requiresAdmin !== undefined) {
+    check(typeof o.requiresAdmin === 'boolean', 'requiresAdmin must be a boolean')
+    check(!o.requiresAdmin || entry.kind === 'native', 'Only native plugins may require administrator privileges')
   }
   if (o.storage !== undefined) {
     const storage = object(o.storage)
