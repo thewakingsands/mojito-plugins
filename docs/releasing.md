@@ -43,7 +43,10 @@ pnpm pack:official /path/to/official.jwk EXPECTED_FINGERPRINT
 `POST /api/admin/drafts`。用仓库变量或仓库 Secret `MOJITO_SERVER_URL` 配置服务端的 HTTPS `public_url`。
 两者都设置时优先使用仓库变量。
 上传地址同时用作令牌的 audience。`official-v*` tag 的写权限只授予受信任的发布维护者。
-只发布 Ember 时使用 `official-vX.Y.Z-ember` tag，GitHub Release 和后台草稿都仅包含 Ember。
+只发布单个插件时，在 tag 后面加上插件 ID 的最后一段，例如 `official-vX.Y.Z-ember` 或
+`official-vX.Y.Z-skill-display`，GitHub Release 和后台草稿都只包含这一个插件。原生插件的 manifest 中写有指向
+发布提交的源码链接，重新发布全部插件会改变它们的包内容，对已发布过的版本会被服务端拒绝，因此在只改动一个插件时
+使用这种 tag。
 上传后仍需在后台确认签名者并发布到 TEST、PROD。失败时使用 Actions 的“重新运行失败的作业”，
 继续使用原来的签名产物。已发布过的版本若包内容相同则返回成功；内容变化时须提高对应插件的 manifest 版本号。
 发布 SDK 版本、推送 tag 和发布官方包都需要相应的发布授权。Cargo 使用的源码 tag `v0.1.0`
