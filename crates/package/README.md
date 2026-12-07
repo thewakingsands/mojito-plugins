@@ -88,6 +88,9 @@ cargo install wasm-bindgen-cli --version 0.2.129 --locked
 pnpm build:web
 ```
 
+Deploy the entire `dist/package-web` directory. Keep `icon.svg` next to `index.html`:
+the header logo and the browser tab icon both use that file.
+
 Serve `dist/package-web` using any static HTTP server. The workbench generates, imports and exports
 Ed25519 private JWK files, packs a plugin build directory, and verifies signatures and every member
 of existing packages. The worker uses the shared WASM codec; files and keys stay on the device.

@@ -78,6 +78,9 @@ cargo install wasm-bindgen-cli --version 0.2.129 --locked
 pnpm build:web
 ```
 
+部署时请保留 `dist/package-web` 的完整目录结构。页头图标和浏览器标签页图标共用
+`index.html` 同目录的 `icon.svg`。
+
 用静态 HTTP 服务器提供 `dist/package-web`。工作台支持生成、导入和导出 Ed25519 私钥 JWK，
 从插件构建目录打包，以及校验已有包的签名与全部成员。worker 调用共享 WASM 编解码器，文件和私钥只在本机处理。
 新生成的私钥须先导出再打包，私钥仅在当前页面中使用。请妥善备份并在每次更新时使用同一私钥：
