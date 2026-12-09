@@ -74,14 +74,18 @@ jobs:
         shell: bash
         run: |
           directory=dist/official
-          if [[ "$GITHUB_REF_NAME" == *-ember ]]; then
+          # `official-v<version>-<plugin>` releases that one plugin alone: a release of everything re-signs the
+          # native plugins with the new commit in their source link, which the server rejects for a version it
+          # already has. `<plugin>` is the last part of the plugin ID, e.g. `-ember` or `-skill-display`.
+          if [[ "$GITHUB_REF_NAME" =~ ^official-v[0-9]+\.[0-9]+\.[0-9]+-([a-z0-9-]+)$ ]]; then
+            plugin="${BASH_REMATCH[1]}"
             shopt -s nullglob
-            packages=(dist/official/ffcafe.overlay-ember-*.lgpkg)
+            packages=(dist/official/ffcafe."$plugin"-*.lgpkg dist/official/ffcafe.overlay-"$plugin"-*.lgpkg)
             if (( ${#packages[@]} != 1 )); then
-              echo 'Expected one signed Ember package' >&2
+              echo "Expected one signed package for $plugin, found ${#packages[@]}" >&2
               exit 1
             fi
-            directory=dist/official-ember
+            directory="dist/official-$plugin"
             mkdir -p "$directory"
             cp -- "${packages[0]}" "$directory/"
             (cd "$directory" && sha256sum -- *.lgpkg > SHA256SUMS)

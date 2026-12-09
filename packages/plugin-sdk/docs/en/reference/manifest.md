@@ -2,7 +2,7 @@
 
 The root directory of every plugin package must contain a `plugin.json`, which is the plugin's manifest. This page lists all of its fields and validation rules. For what the manifest is for and how to write it, see [Plugin structure](../guide/structure.md).
 
-LookingGrass rejects a manifest that contains unknown fields, is missing required fields, has duplicate permissions or has invalid paths. The `manifest()` function exported from `@ffcafe/mojito-plugin-sdk/schema` runs the same checks that LookingGrass uses. For the type definition, see `Manifest` in the SDK.
+LookingGrass ignores unknown manifest fields during validation and preserves them as-is. It still rejects manifests that are missing required fields, have duplicate permissions or have invalid paths. The `manifest()` function exported from `@ffcafe/mojito-plugin-sdk/schema` runs the same checks that LookingGrass uses. For the type definition, see `Manifest` in the SDK.
 
 ## Fields at a glance
 
@@ -65,7 +65,10 @@ When the backend is a native DLL, `entry` is written as:
 
 Only native plugins may set this top-level field to `true`. LookingGrass warns before installation or update: while this version is installed, even if the plugin is disabled, the application requests administrator privileges at startup. If the user cancels Windows elevation, the plugin still starts; handle restricted calls failing by degrading gracefully or notifying the user.
 
-Older hosts reject local packages containing the unknown field and cannot load an entire repository if any manifest in it contains the field, even if it is `false`. Omit this field if the plugin does not need this feature.
+- Older hosts with strict manifest field validation reject local packages containing `requiresAdmin` and fail to load the entire repository if any manifest contains it, even when the value is `false`.
+- Hosts that preserve unknown fields but do not yet implement `requiresAdmin` still list and install the plugin normally. They do not request elevation or lock the setting based on this field.
+
+Omit this field if the plugin does not need this feature.
 
 ## `networkOrigins`
 
