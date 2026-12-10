@@ -233,6 +233,7 @@ pub mod tests {
       outbox,
       core: Mutex::new(core),
       condvar: Condvar::new(),
+      cancel: Arc::default(),
     });
     for id in 0..5 {
       submit(

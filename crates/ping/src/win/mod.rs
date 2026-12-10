@@ -137,6 +137,7 @@ impl WindowsReader {
       thread: &mut self.query,
       process,
       timeout: self.timeout,
+      cancel: &self.options.cancel,
     };
     (self.cache.refresh(&mut query, &files, connections), false)
   }

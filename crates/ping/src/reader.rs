@@ -3,11 +3,14 @@ use crate::{
   status::Method,
   tcp::{Connection, Stats},
 };
+use std::sync::{Arc, atomic::AtomicBool};
 
 #[derive(Clone, Debug, Default)]
 pub struct Options {
   /// Keep loopback connections, which the game never uses for its servers. Only the integration tests set it.
   pub keep_loopback: bool,
+  /// Set when the plugin is stopping, so a long read gives up instead of holding up `stopped`.
+  pub cancel: Arc<AtomicBool>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

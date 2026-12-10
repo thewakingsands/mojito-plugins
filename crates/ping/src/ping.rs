@@ -158,7 +158,14 @@ impl Tracker {
       .waiting
       .iter()
       .position(|waiting| waiting.client_time == client_time)?;
-    let ping = self.waiting.drain(..=index).next_back().unwrap();
+    // While probing, the queue holds every 32-byte packet the client sends, and a match may be another packet
+    // that happens to share the value, so only the matched candidate goes. Ping answers arrive in order, so once the
+    // opcodes are known an answer also drops the older Pings it overtook.
+    let ping = if mode == Mode::Probe {
+      self.waiting.remove(index).unwrap()
+    } else {
+      self.waiting.drain(..=index).next_back().unwrap()
+    };
     let rtt = now - ping.meta.observed_at;
     if !ping.meta.same_source(&packet.meta) || rtt < 0.0 {
       return None;
@@ -169,7 +176,13 @@ impl Tracker {
         .entry((ping.opcode, packet.opcode))
         .or_default();
       *count += 1;
-      return (*count >= PROBE_MATCHES).then_some(Event::Decided {
+      if *count < PROBE_MATCHES {
+        return None;
+      }
+      // Other opcodes' candidates are not Pings and must not pair under the decided opcodes.
+      self.waiting.clear();
+      self.matches.clear();
+      return Some(Event::Decided {
         send: ping.opcode,
         recv: packet.opcode,
       });
@@ -389,6 +402,74 @@ mod tests {
       })
     );
     assert!(!tracker.has_paired());
+  }
+
+  #[test]
+  fn probing_keeps_pings_queued_before_a_matching_stranger() {
+    let mut tracker = Tracker::default();
+    let mut decided = None;
+    for round in 0..3u32 {
+      let at = 1000.0 + round as f64 * 3000.0;
+      let sent = data(100 + round, 0);
+      tracker.feed(Mode::Probe, &packet(Direction::Send, 0x10, None, &sent, at));
+      if round == 0 {
+        // Another 32-byte packet, sent after the Ping, whose value a 32-byte server packet happens to repeat.
+        let stranger = data(900, 0);
+        tracker.feed(
+          Mode::Probe,
+          &packet(Direction::Send, 0x11, None, &stranger, at + 1.0),
+        );
+        tracker.feed(
+          Mode::Probe,
+          &packet(Direction::Recv, 0x30, None, &stranger, at + 2.0),
+        );
+      }
+      decided = tracker.feed(
+        Mode::Probe,
+        &packet(Direction::Recv, 0x20, None, &sent, at + 40.0),
+      );
+    }
+    assert_eq!(
+      decided,
+      Some(Event::Decided {
+        send: 0x10,
+        recv: 0x20
+      })
+    );
+  }
+
+  #[test]
+  fn deciding_drops_probe_leftovers() {
+    let mut tracker = Tracker::default();
+    for round in 0..3u32 {
+      let at = 1000.0 + round as f64 * 3000.0;
+      let sent = data(100 + round, 0);
+      tracker.feed(Mode::Probe, &packet(Direction::Send, 0x10, None, &sent, at));
+      if round == 2 {
+        // A candidate with the decided send opcode that is still waiting when probing ends.
+        let leftover = data(500, 0);
+        tracker.feed(
+          Mode::Probe,
+          &packet(Direction::Send, 0x10, None, &leftover, at + 1.0),
+        );
+      }
+      tracker.feed(
+        Mode::Probe,
+        &packet(Direction::Recv, 0x20, None, &sent, at + 40.0),
+      );
+    }
+    let mode = Mode::Opcodes {
+      send: 0x10,
+      recv: 0x20,
+    };
+    let leftover = data(500, 0);
+    assert_eq!(
+      tracker.feed(
+        mode,
+        &packet(Direction::Recv, 0x20, None, &leftover, 7100.0)
+      ),
+      None
+    );
   }
 
   #[test]

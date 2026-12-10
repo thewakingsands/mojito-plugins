@@ -100,7 +100,7 @@ impl Settings {
   }
 }
 
-/// Entries for the host's settings search; the IDs match the settings page's `data-item` attributes.
+/// Entries for the host's settings search; the IDs match the settings page's `data-preference` attributes.
 pub fn preference_items() -> Value {
   let item = |id: &str, title: &str, description: &str| {
     map([

@@ -134,6 +134,13 @@ impl Outbox {
     self.request("log.write", Value::Map(params));
   }
 
+  /// Takes back a `ready` the host has not read yet. The host treats `ready` read after it asked the plugin to stop as
+  /// a protocol error.
+  pub fn withdraw_ready(&self) {
+    let ready = self.encode("ready", BTreeMap::new());
+    self.lock().queue.retain(|message| *message != ready);
+  }
+
   /// Queues `stopped`, the last message of the activation. Later sends are dropped.
   pub fn finish(&self) {
     let mut state = self.lock();

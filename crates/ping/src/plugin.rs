@@ -10,7 +10,7 @@ use crate::{
 use plugin_protocol::{Value, message::Envelope};
 use std::{
   collections::{BTreeMap, HashMap, HashSet},
-  sync::{Condvar, Mutex, MutexGuard},
+  sync::{Arc, Condvar, Mutex, MutexGuard, atomic::AtomicBool},
 };
 
 /// How often a paired round trip is written to the debug log at most.
@@ -610,6 +610,8 @@ pub struct Shared {
   pub outbox: Outbox,
   pub core: Mutex<Core>,
   pub condvar: Condvar,
+  /// Mirrors `Core::stop` without the lock, for reads that check it between slow calls.
+  pub cancel: Arc<AtomicBool>,
 }
 
 impl Shared {

@@ -16,7 +16,7 @@ use plugin_protocol::{
 use std::{
   ffi::c_void,
   panic::{AssertUnwindSafe, catch_unwind},
-  sync::{Arc, Condvar, Mutex},
+  sync::{Arc, Condvar, Mutex, atomic::Ordering},
   thread::JoinHandle,
 };
 
@@ -47,7 +47,13 @@ pub struct Plugin {
 fn spawn_system(shared: Arc<Shared>, clock: Arc<dyn Clock>) -> std::io::Result<JoinHandle<()>> {
   std::thread::Builder::new()
     .name("ping-poll".into())
-    .spawn(move || Worker::new(shared, reader::system(Options::default()), clock).run())
+    .spawn(move || {
+      let options = Options {
+        cancel: Arc::clone(&shared.cancel),
+        ..Options::default()
+      };
+      Worker::new(shared, reader::system(options), clock).run()
+    })
 }
 
 impl Plugin {
@@ -59,6 +65,7 @@ impl Plugin {
         outbox,
         core: Mutex::new(core),
         condvar: Condvar::new(),
+        cancel: Arc::default(),
       }),
       clock,
       spawn,
@@ -96,6 +103,8 @@ impl Plugin {
     let mut core = self.shared.lock();
     core.phase = Phase::Stopping;
     core.stop = true;
+    self.shared.cancel.store(true, Ordering::SeqCst);
+    self.shared.outbox.withdraw_ready();
     self.shared.condvar.notify_all();
     if self.worker.is_none() {
       self.shared.outbox.finish();
@@ -217,6 +226,10 @@ unsafe extern "C" fn poll(
   unsafe { *length = 0 };
   guard(|| {
     let plugin = unsafe { plugin(instance)? };
+    // Checked before taking a message, which an invalid buffer would otherwise lose.
+    if capacity > 0 && buffer.is_null() {
+      return Err(INVALID_ARGUMENT);
+    }
     match plugin.poll(capacity as usize) {
       Poll::Empty => Ok(EMPTY),
       Poll::NeedBuffer(needed) => {
@@ -224,9 +237,6 @@ unsafe extern "C" fn poll(
         Ok(NEED_BUFFER)
       }
       Poll::Message(message) => {
-        if buffer.is_null() {
-          return Err(INVALID_ARGUMENT);
-        }
         unsafe {
           std::ptr::copy_nonoverlapping(message.as_ptr(), buffer, message.len());
           *length = message.len() as u32;
@@ -387,6 +397,53 @@ mod tests {
         ],
       );
     }
+  }
+
+  /// Answers every startup request, leaving `ready` queued.
+  fn start_up(host: &Host) {
+    for message in host.all() {
+      let id = as_u64(field(message.fields(), "id")).unwrap();
+      if message.kind() == "subscribe" {
+        host.send(
+          "subscribed",
+          vec![("id", number(id as f64)), ("subscriptionId", text("s"))],
+        );
+      } else {
+        host.answer(id);
+      }
+    }
+    for message in host.all() {
+      host.answer(as_u64(field(message.fields(), "id")).unwrap());
+    }
+  }
+
+  #[test]
+  fn stopping_with_ready_unread_never_sends_ready() {
+    let host = Host::start();
+    start_up(&host);
+    assert_eq!(unsafe { request_stop(host.instance) }, OK);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut kinds = Vec::new();
+    while !kinds.iter().any(|kind| kind == "stopped") {
+      assert!(Instant::now() < deadline, "no stopped");
+      kinds.extend(host.all().iter().map(|message| message.kind().to_owned()));
+      std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(!kinds.iter().any(|kind| kind == "ready"), "{kinds:?}");
+    assert_eq!(unsafe { destroy(host.instance) }, OK);
+  }
+
+  #[test]
+  fn poll_with_a_null_buffer_keeps_the_message() {
+    let host = Host::start();
+    let mut length = 0;
+    assert_eq!(
+      unsafe { poll(host.instance, std::ptr::null_mut(), 4096, &mut length) },
+      INVALID_ARGUMENT
+    );
+    assert_eq!(as_u64(field(host.next().unwrap().fields(), "id")), Some(0));
+    host.all();
+    stop_and_destroy(host);
   }
 
   #[test]

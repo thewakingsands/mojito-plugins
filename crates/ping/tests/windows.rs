@@ -12,6 +12,7 @@ use std::{
   io::{BufRead, BufReader, Write},
   net::SocketAddrV4,
   process::{Child, Command, Stdio},
+  sync::{Arc, atomic::AtomicBool},
   time::{Duration, Instant},
 };
 
@@ -62,6 +63,7 @@ fn reads_the_sockets_of_another_process() {
 
   let mut reader = WindowsReader::new(Options {
     keep_loopback: true,
+    ..Options::default()
   });
   let environment = reader.prepare();
   assert_eq!(environment.method, Method::SioTcpInfo);
@@ -110,4 +112,20 @@ fn reads_the_sockets_of_another_process() {
   writeln!(holder.child.stdin.as_mut().unwrap(), "send").unwrap();
   assert_eq!(holder.line(), "ok");
   reader.finish();
+
+  // A reader that is stopping does not spend a query timeout on the blocked pipe.
+  let mut stopping = WindowsReader::new(Options {
+    keep_loopback: true,
+    cancel: Arc::new(AtomicBool::new(true)),
+  });
+  stopping.prepare();
+  let started = Instant::now();
+  stopping.read(pid);
+  assert!(
+    started.elapsed() < Duration::from_millis(150),
+    "{:?}",
+    started.elapsed()
+  );
+  assert_eq!(stopping.handle_state(pipe), Some(State::Unconfirmed));
+  stopping.finish();
 }

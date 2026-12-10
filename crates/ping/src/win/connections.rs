@@ -40,8 +40,9 @@ pub fn rows(buffer: &mut Vec<u64>) -> Vec<Row> {
   }
   // `MIB_TCPTABLE_OWNER_PID` is a `u32` count followed by the rows; the `u64` buffer keeps it aligned.
   let count = unsafe { *(buffer.as_ptr() as *const u32) } as usize;
+  let capacity = (buffer.len() * size_of::<u64>() - 4) / size_of::<MIB_TCPROW_OWNER_PID>();
   let first = unsafe { (buffer.as_ptr() as *const u8).add(4) } as *const MIB_TCPROW_OWNER_PID;
-  (0..count)
+  (0..count.min(capacity))
     .map(|index| {
       let row = unsafe { &*first.add(index) };
       Row {

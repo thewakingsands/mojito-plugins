@@ -9,7 +9,10 @@ use crate::{
   win::{file, sio},
 };
 use std::{
-  sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel},
+  sync::{
+    atomic::{AtomicBool, Ordering},
+    mpsc::{Receiver, RecvTimeoutError, Sender, channel},
+  },
   thread,
   time::Duration,
 };
@@ -126,16 +129,22 @@ pub struct QueryThread {
 }
 
 impl QueryThread {
-  /// Queries `handles` of the process `process`, which must allow `PROCESS_DUP_HANDLE`.
+  /// Queries `handles` of the process `process`, which must allow `PROCESS_DUP_HANDLE`. Once `cancel` is set, the
+  /// handles not yet answered count as failed, so a batch of busy pipes cannot delay stopping by 200 ms each.
   pub fn run(
     &mut self,
     process: HANDLE,
     handles: &[u64],
     timeout: Duration,
+    cancel: &AtomicBool,
   ) -> Vec<(u64, Outcome)> {
     let mut results = Vec::with_capacity(handles.len());
     let mut rest = handles;
     while !rest.is_empty() {
+      if cancel.load(Ordering::SeqCst) {
+        results.extend(rest.iter().map(|handle| (*handle, Outcome::Failed)));
+        break;
+      }
       let current = unsafe { GetCurrentProcess() };
       let (Some(copy), Some(worker)) = (
         duplicate(current, process),
@@ -155,8 +164,9 @@ impl QueryThread {
         continue;
       }
       let mut done = 0;
-      let mut stuck = false;
-      while done < rest.len() {
+      // Set when the worker missed its time or went away.
+      let mut lost = false;
+      while done < rest.len() && !cancel.load(Ordering::SeqCst) {
         match worker.results.recv_timeout(timeout) {
           Ok(result) => {
             results.push(result);
@@ -165,20 +175,22 @@ impl QueryThread {
           Err(RecvTimeoutError::Timeout) => {
             results.push((rest[done], Outcome::Stuck));
             done += 1;
-            stuck = true;
+            lost = true;
             break;
           }
           Err(RecvTimeoutError::Disconnected) => {
             results.extend(rest[done..].iter().map(|handle| (*handle, Outcome::Failed)));
             done = rest.len();
+            lost = true;
             break;
           }
         }
       }
-      rest = &rest[done..];
-      if !stuck {
+      // A cancelled batch leaves results behind on its worker, which therefore is not reused either.
+      if !lost && done == rest.len() {
         self.worker = Some(worker);
       }
+      rest = &rest[done..];
     }
     results
   }
@@ -189,6 +201,7 @@ pub struct ProcessQuery<'a> {
   pub thread: &'a mut QueryThread,
   pub process: HANDLE,
   pub timeout: Duration,
+  pub cancel: &'a AtomicBool,
 }
 
 impl HandleQuery for ProcessQuery<'_> {
@@ -196,6 +209,8 @@ impl HandleQuery for ProcessQuery<'_> {
     if handles.is_empty() {
       return Vec::new();
     }
-    self.thread.run(self.process, handles, self.timeout)
+    self
+      .thread
+      .run(self.process, handles, self.timeout, self.cancel)
   }
 }
