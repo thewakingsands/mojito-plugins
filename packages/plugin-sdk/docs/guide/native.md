@@ -206,6 +206,7 @@ node examples/plugin-native-rust/build.mjs
 | 存储的单个文件 | 通过 `storage.*` 写入时不能超过 3 MiB，manifest 中的 `storage.fileBytes` 也不能设得比它大。直接写存储目录时宿主不检查大小。 |
 | 读取游戏资源 | `data.resource` 读取的资源超过 3 MiB 时，调用会失败，错误码为 `quota_exceeded`。 |
 | 运行方式 | 只能从构建目录运行，不能使用开发服务器。 |
+| 管理员权限 | 只能通过 manifest 的 [`requiresAdmin`](../reference/manifest.md#requiresadmin) 声明，不能自行请求提权。游戏以管理员身份运行时，插件仍以普通权限运行。 |
 
 ## 小结
 

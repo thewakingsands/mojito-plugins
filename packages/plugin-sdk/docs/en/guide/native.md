@@ -206,6 +206,7 @@ When publishing, use the `dist` directory as the input for [packaging](./packagi
 | A single stored file | No more than 3 MiB when written through `storage.*`, and `storage.fileBytes` in the manifest can't be set larger than that. Writing the storage directory directly isn't checked. |
 | Reading game resources | When a resource read by `data.resource` is larger than 3 MiB, the call fails with the error code `quota_exceeded`. |
 | How it runs | Only from the build directory; the development server can't be used. |
+| Administrator privileges | Only through [`requiresAdmin`](../reference/manifest.md#requiresadmin) in the manifest; don't request elevation yourself. When the game runs as administrator, the plugin still runs unelevated. |
 
 ## Summary
 

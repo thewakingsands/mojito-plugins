@@ -68,6 +68,8 @@ Only native plugins may set this top-level field to `true`. LookingGrass warns b
 - Older hosts with strict manifest field validation reject local packages containing `requiresAdmin` and fail to load the entire repository if any manifest contains it, even when the value is `false`.
 - Hosts that preserve unknown fields but do not yet implement `requiresAdmin` still list and install the plugin normally. They do not request elevation or lock the setting based on this field.
 
+A plugin that needs administrator privileges gets them only through this field; don't request elevation from the plugin itself. The temporary elevated process LookingGrass uses to connect to a game that runs as administrator serves only that connection, and plugins can't use it. Even when the game runs as administrator, the host and plugins stay unelevated.
+
 Omit this field if the plugin does not need this feature.
 
 ## `networkOrigins`
