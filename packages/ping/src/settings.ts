@@ -134,8 +134,8 @@ const template = `
     <div><label for="fontFamily">字体</label><small>可以从列表中选择，也可以输入字体名。</small></div>
     <div class="font-picker">
       <input id="fontFamily" name="fontFamily" maxlength="64" autocomplete="off" spellcheck="false" role="combobox"
-        aria-autocomplete="list" aria-expanded="false" aria-controls="font-list">
-      <button type="button" class="font-toggle" tabindex="-1" aria-label="显示字体列表">
+        aria-autocomplete="list" aria-expanded="false" aria-controls="font-list" disabled>
+      <button type="button" class="font-toggle" tabindex="-1" aria-label="显示字体列表" disabled>
         <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
@@ -223,6 +223,8 @@ function fontPicker(
     if (!isOpen()) list.showPopover()
     input.setAttribute('aria-expanded', 'true')
     place()
+    // The new options start at the top; a highlighted one scrolls into view below.
+    list.scrollTop = 0
     setActive(highlight === null ? -1 : shown.indexOf(highlight))
   }
 
@@ -255,6 +257,8 @@ function fontPicker(
   })
   input.addEventListener('input', () => open(filterFonts(fonts, input.value), null))
   input.addEventListener('keydown', (event) => {
+    // Enter and Esc belong to the input method while it composes.
+    if (event.isComposing) return
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp': {
@@ -345,13 +349,18 @@ async function main() {
       down.disabled = base <= min
       up.disabled = base >= max
     }
-    for (const button of [down, up])
+    for (const button of [down, up]) {
+      // Keeps the focus in the field, so blurring it does not first save a half-typed value the step replaces.
+      button.addEventListener('mousedown', (event) => {
+        if (document.activeElement === input) event.preventDefault()
+      })
       button.addEventListener('click', () => {
         if (!current) return
         input.value = String(stepValue(input.value, current[name], Number(button.dataset.step), min, max))
         input.dispatchEvent(new Event('change', { bubbles: true }))
         refresh()
       })
+    }
     input.addEventListener('input', refresh)
     return refresh
   })
