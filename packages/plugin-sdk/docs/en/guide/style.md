@@ -290,6 +290,8 @@ The settings page is one of the most common pages for a plugin. The base styles 
 
 The first child of `.mojito-field` is the label and description, in which `small` is shown as the description text below the label. The last child is the control.
 
+Clicking the label or description on the left does not operate the control; only clicking the control itself does. The label still needs `for` to point at the control, which gives the control its name.
+
 A panel can also have a title row. `.mojito-panel > header` is the panel's title row, and the last element in it is shown on the right, which you can use for action buttons:
 
 ```html

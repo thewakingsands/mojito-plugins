@@ -290,6 +290,8 @@ async function saveWithFeedback(button: HTMLButtonElement, save: () => Promise<v
 
 `.mojito-field` 的第一个子元素是标签和说明，其中的 `small` 显示为标签下方的说明文字；最后一个子元素是控件。
 
+点击左侧的标签和说明不会操作控件，只有点击控件本身才会生效。标签仍然需要用 `for` 关联控件，用来提供控件的名称。
+
 面板也可以有标题行。`.mojito-panel > header` 是面板的标题行，其中的最后一个元素会靠右显示，可以用来放操作按钮：
 
 ```html
