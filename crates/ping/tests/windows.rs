@@ -129,3 +129,10 @@ fn reads_the_sockets_of_another_process() {
   assert_eq!(stopping.handle_state(pipe), Some(State::Unconfirmed));
   stopping.finish();
 }
+
+#[test]
+fn lists_installed_fonts() {
+  let fonts = mojito_ping::fonts::installed();
+  assert!(fonts.iter().any(|name| name == "Arial"), "{fonts:?}");
+  assert!(!fonts.iter().any(|name| name.starts_with('@')));
+}

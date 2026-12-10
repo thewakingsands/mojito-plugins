@@ -23,6 +23,7 @@ plugin-protocol = { path = "../plugin-protocol" }
 windows-sys = { version = "0.61", features = [
   "Wdk_System_SystemInformation",
   "Win32_Foundation",
+  "Win32_Graphics_Gdi",
   "Win32_NetworkManagement_IpHelper",
   "Win32_Networking_WinSock",
   "Win32_Security",

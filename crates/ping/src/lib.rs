@@ -1,6 +1,7 @@
 //! The native backend of the official latency plugin: Ping packet round trips, TCP round trips and loss rates of
 //! the game's connections.
 pub mod abi;
+pub mod fonts;
 pub mod handles;
 pub mod latency;
 pub mod loss;

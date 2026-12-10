@@ -331,8 +331,9 @@ pub mod tests {
       [(
         "overlay".to_owned(),
         map([
-          ("text", text("延迟 45ms，丢包 0.0%")),
-          ("fontSize", number(20.0))
+          ("text", text("Ping 45ms, 丢包率 0%")),
+          ("fontFamily", text("Microsoft Sans Serif")),
+          ("fontSize", number(16.0))
         ])
       )]
     );
@@ -369,8 +370,9 @@ pub mod tests {
     assert!(channels.contains(&(
       "overlay".to_owned(),
       map([
-        ("text", text("延迟 N/A，丢包 N/A")),
-        ("fontSize", number(20.0))
+        ("text", text("Ping N/A, 丢包率 N/A")),
+        ("fontFamily", text("Microsoft Sans Serif")),
+        ("fontSize", number(16.0))
       ])
     )));
   }

@@ -38,18 +38,21 @@ fn placeholder(name: &str, display: &Display) -> Option<String> {
       .map_or_else(|| "N/A".to_owned(), |ms| format!("{}ms", whole_ms(ms))),
     "lost" => display
       .loss_percent
-      .map_or_else(|| "N/A".to_owned(), |percent| format!("{percent:.1}%")),
+      // Truncated to a whole percent, as the original ACT plugin shows it.
+      .map_or_else(
+        || "N/A".to_owned(),
+        |percent| format!("{}%", percent.trunc() as i64),
+      ),
     "server_ip" => address(display.server),
     "local_ip" => address(display.local),
     _ => return None,
   })
 }
 
-/// Replaces the known placeholders and the two characters `\n`. Unknown placeholders stay as they are.
+/// Replaces the known placeholders. Unknown placeholders stay as they are.
 pub fn render(template: &str, display: &Display) -> String {
-  let template = template.replace("\\n", "\n");
   let mut output = String::with_capacity(template.len());
-  let mut rest = template.as_str();
+  let mut rest = template;
   while let Some(start) = rest.find('{') {
     output.push_str(&rest[..start]);
     let after = &rest[start + 1..];
@@ -92,7 +95,7 @@ mod tests {
   fn fills_every_placeholder() {
     assert_eq!(
       render("{ping} {ping_ms_na} {lost} {server_ip} {local_ip}", &full()),
-      "46 46ms 1.2% 1.2.3.4:55006 10.0.0.2:50123"
+      "46 46ms 1% 1.2.3.4:55006 10.0.0.2:50123"
     );
   }
 
@@ -107,7 +110,7 @@ mod tests {
       loss_percent: Some(0.0),
       ..empty
     };
-    assert_eq!(render("{lost}", &zero_loss), "0.0%");
+    assert_eq!(render("{lost}", &zero_loss), "0%");
   }
 
   #[test]
@@ -131,11 +134,19 @@ mod tests {
   }
 
   #[test]
-  fn breaks_lines() {
-    assert_eq!(
-      render("延迟 {ping}\\n丢包 {lost}", &full()),
-      "延迟 46\n丢包 1.2%"
-    );
+  fn truncates_the_loss_rate() {
+    let at = |percent| Display {
+      loss_percent: Some(percent),
+      ..Display::default()
+    };
+    assert_eq!(render("{lost}", &at(0.9)), "0%");
+    assert_eq!(render("{lost}", &at(3.99)), "3%");
+    assert_eq!(render("{lost}", &at(100.0)), "100%");
+  }
+
+  #[test]
+  fn keeps_line_breaks_and_backslashes() {
+    assert_eq!(render("{ping}\\n{lost}", &full()), "46\\n1%");
     assert_eq!(render("a\nb", &full()), "a\nb");
   }
 

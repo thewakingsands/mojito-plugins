@@ -1,5 +1,6 @@
 //! The plugin's state and its handling of host messages, shared by the ABI thread and the polling thread.
 use crate::{
+  fonts,
   outbox::Outbox,
   ping::{self, Direction, Event, Tracker},
   session::{Packets, Sender, Session},
@@ -241,7 +242,12 @@ impl Core {
   pub fn overlay(&self, text_value: &str) -> Value {
     map([
       ("text", text(text_value)),
-      ("fontSize", number(self.settings.font_size as f64)),
+      ("fontFamily", text(&self.settings.font_family)),
+      // Points to CSS pixels at 96 DPI, the conversion the original ACT plugin's WPF window used.
+      (
+        "fontSize",
+        number(self.settings.font_size_pt as f64 * 96.0 / 72.0),
+      ),
     ])
   }
 
@@ -468,6 +474,11 @@ impl Core {
     let payload = get(params, "payload").unwrap_or(&Value::Null);
     let value = match (as_str(get(payload, "type")), get(payload, "value")) {
       (Some("set"), Some(value)) => value,
+      (Some("fonts"), _) => {
+        let fonts = fonts::installed().into_iter().map(Value::String).collect();
+        respond(outbox, id, Ok(map([("fonts", Value::Array(fonts))])));
+        return;
+      }
       _ => {
         respond(outbox, id, Err(error("invalid_argument", "不支持的命令")));
         return;
@@ -790,7 +801,7 @@ pub mod tests {
     }
     // Nothing depends on the settings before they arrive.
     assert!(harness.drain().is_empty());
-    harness.submit(response(0, map([("fontSize", number(30.0))])));
+    harness.submit(response(0, map([("fontSizePt", number(30.0))])));
     let views = drain(&harness.outbox);
     assert_eq!(
       views.iter().map(describe).collect::<Vec<_>>(),
@@ -800,10 +811,11 @@ pub mod tests {
         "request views.set 8"
       ]
     );
-    let overlay = field(views[0].fields(), "params").unwrap();
+    let overlay = get(field(views[0].fields(), "params").unwrap(), "payload").unwrap();
+    assert_eq!(as_f64(get(overlay, "fontSize")), Some(40.0));
     assert_eq!(
-      as_f64(get(get(overlay, "payload").unwrap(), "fontSize")),
-      Some(30.0)
+      as_str(get(overlay, "fontFamily")),
+      Some("Microsoft Sans Serif")
     );
     for id in 6..9 {
       assert_eq!(harness.submit(response(id, Value::Null)), Effect::None);
@@ -874,7 +886,7 @@ pub mod tests {
     harness.start(Value::Null);
     harness.drain();
     let bad = Settings {
-      font_size: 99,
+      font_size_pt: 99,
       ..Settings::default()
     };
     harness.submit(command(0, "settings", set(&bad)));
@@ -891,12 +903,26 @@ pub mod tests {
   }
 
   #[test]
+  fn the_settings_page_can_list_fonts() {
+    let mut harness = Harness::new();
+    harness.start(Value::Null);
+    harness.drain();
+    let fonts = map([("type", text("fonts"))]);
+    harness.submit(command(0, "settings", fonts.clone()));
+    harness.submit(command(1, "sidebar", fonts));
+    let messages = drain(&harness.outbox);
+    let listed = field(messages[0].fields(), "value").unwrap();
+    assert!(matches!(get(listed, "fonts"), Some(Value::Array(_))));
+    assert!(!response_error(&messages[1]).0);
+  }
+
+  #[test]
   fn settings_apply_after_they_are_saved() {
     let mut harness = Harness::new();
     harness.start(Value::Null);
     harness.drain();
     let changed = Settings {
-      font_size: 40,
+      font_size_pt: 40,
       ..Settings::default()
     };
     harness.submit(command(0, "settings", set(&changed)));
@@ -916,7 +942,7 @@ pub mod tests {
 
     // A failed save changes nothing and passes the host's error on.
     let other = Settings {
-      font_size: 50,
+      font_size_pt: 50,
       ..Settings::default()
     };
     harness.submit(command(1, "settings", set(&other)));

@@ -3,6 +3,7 @@ pub mod connections;
 pub mod elevation;
 pub mod estats;
 mod file;
+pub mod fonts;
 pub mod handles;
 pub mod query;
 pub mod sio;
