@@ -1,6 +1,6 @@
 import type { Value } from '@ffcafe/mojito-plugin-sdk'
 import { connectView } from '@ffcafe/mojito-plugin-sdk/view'
-import { type LossUnavailable, type Settings, settingsView, statusView } from './view.js'
+import { fontList, type LossUnavailable, type Settings, settingsView, statusView } from './view.js'
 import './style.css'
 
 export const NOTICES: Record<Exclude<LossUnavailable, null>, string> = {
@@ -19,7 +19,8 @@ export interface FormValues {
   emptyText: string
   intervalSeconds: string
   usePingPackets: boolean
-  fontSize: string
+  fontFamily: string
+  fontSizePt: string
 }
 
 export function toForm(settings: Settings): FormValues {
@@ -28,7 +29,8 @@ export function toForm(settings: Settings): FormValues {
     emptyText: settings.emptyText,
     intervalSeconds: String(settings.intervalSeconds),
     usePingPackets: settings.usePingPackets,
-    fontSize: String(settings.fontSize),
+    fontFamily: settings.fontFamily,
+    fontSizePt: String(settings.fontSizePt),
   }
 }
 
@@ -43,8 +45,26 @@ export function fromForm(form: FormValues): Record<string, Value> {
     emptyText: form.emptyText,
     intervalSeconds: number(form.intervalSeconds),
     usePingPackets: form.usePingPackets,
-    fontSize: number(form.fontSize),
+    fontFamily: form.fontFamily,
+    fontSizePt: number(form.fontSizePt),
   }
+}
+
+/** The value the "−" and "+" buttons step from: what the field holds if it is a whole number, or else `saved`. */
+export function stepBase(text: string, saved: number): number {
+  const typed = text.trim() === '' ? Number.NaN : Number(text)
+  return Number.isInteger(typed) ? typed : saved
+}
+
+/** The value after pressing "−" (`delta` -1) or "+" (1); always a whole number in range, so the save succeeds. */
+export function stepValue(text: string, saved: number, delta: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, stepBase(text, saved) + delta))
+}
+
+/** The fonts whose name contains `query`, ignoring case; all of them for an empty query. */
+export function filterFonts(fonts: readonly string[], query: string): string[] {
+  const needle = query.trim().toLocaleLowerCase()
+  return needle ? fonts.filter((font) => font.toLocaleLowerCase().includes(needle)) : [...fonts]
 }
 
 export function errorText(error: unknown): string {
@@ -79,31 +99,221 @@ export function saveQueue(save: () => Promise<void>, idle: () => void) {
   }
 }
 
+const stepper = (name: string, min: number, max: number, what: string) => `
+    <div class="stepper">
+      <input id="${name}" name="${name}" type="number" min="${min}" max="${max}" step="1">
+      <button type="button" data-step="-1" aria-label="减少${what}">−</button>
+      <button type="button" data-step="1" aria-label="增加${what}">+</button>
+    </div>`
+
 const template = `
 <p id="notice" class="mojito-callout" data-tone="warn" role="status" hidden></p>
 <form class="mojito-panel" novalidate>
   <div class="mojito-field" data-preference="template">
-    <div><label for="template">显示文本</label><small>可使用 {ping}、{ping_ms_na}、{lost}、{server_ip}、{local_ip}，\\n 表示换行。</small></div>
-    <textarea id="template" name="template" rows="2" maxlength="200" required></textarea>
+    <div><label for="template">显示文本</label><small>可使用 {ping}、{ping_ms_na}、{lost}、{server_ip}、{local_ip}。</small></div>
+    <textarea id="template" name="template" rows="2" maxlength="200" spellcheck="false" required></textarea>
   </div>
   <div class="mojito-field" data-preference="empty-text">
     <div><label for="emptyText">无数据文本</label><small>没有连接到游戏时显示。</small></div>
-    <input id="emptyText" name="emptyText" maxlength="200">
+    <input id="emptyText" name="emptyText" maxlength="200" spellcheck="false">
   </div>
   <div class="mojito-field" data-preference="interval">
-    <div><label for="intervalSeconds">刷新间隔</label><small>1 到 10 秒。</small></div>
-    <input id="intervalSeconds" name="intervalSeconds" type="number" min="1" max="10" step="1">
+    <div><label for="intervalSeconds">刷新间隔</label><small>1 到 10 秒。</small></div>${stepper('intervalSeconds', 1, 10, '刷新间隔')}
   </div>
   <div class="mojito-field" data-preference="ping-packets">
-    <div><label for="usePingPackets">使用游戏 Ping 包</label><small>关闭后只用 TCP 连接的统计测量延迟。</small></div>
+    <div>
+      <label for="usePingPackets">启用高级延迟检测</label>
+      <small>* 通过启用高级延迟检测，插件将捕获并读取游戏连接的内容，并使用心跳包计算延迟。</small>
+      <small>* 这可以得到游戏客户端发送数据包到服务器和接收到响应数据包之间的真实延迟。</small>
+      <small>* 但是，由于服务器 Tick Rate 的存在，这个延迟可能会比正常的 Ping 值大得多，并且会有较大的波动。</small>
+      <small>* 如果你使用了任何类型的 VPN 软件那么通常你需要启用这个选项。</small>
+    </div>
     <input id="usePingPackets" name="usePingPackets" type="checkbox" role="switch">
   </div>
+  <div class="mojito-field" data-preference="font">
+    <div><label for="fontFamily">字体</label><small>可以从列表中选择，也可以输入字体名。</small></div>
+    <div class="font-picker">
+      <input id="fontFamily" name="fontFamily" maxlength="64" autocomplete="off" spellcheck="false" role="combobox"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="font-list">
+      <button type="button" class="font-toggle" tabindex="-1" aria-label="显示字体列表">
+        <svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+  </div>
   <div class="mojito-field" data-preference="font-size">
-    <div><label for="fontSize">字体大小</label><small>12 到 72 像素。</small></div>
-    <input id="fontSize" name="fontSize" type="number" min="12" max="72" step="1">
+    <div><label for="fontSizePt">字体大小</label><small>8 到 54 pt。</small></div>${stepper('fontSizePt', 8, 54, '字体大小')}
   </div>
 </form>
+<div id="font-list" popover="manual" role="listbox" aria-label="本机字体"></div>
 <p class="error" role="alert" hidden></p>`
+
+type NumberField = 'intervalSeconds' | 'fontSizePt'
+
+interface FontPicker {
+  setFonts(fonts: string[]): void
+  /** Enables or disables the controls; the list button stays disabled while there are no fonts. */
+  enable(enabled: boolean): void
+}
+
+/**
+ * The font field: an input with a list of the installed fonts below it. The input's own `change` event is not used:
+ * it would save the half-typed text when a click on the list moves the focus, so `commit` saves instead.
+ */
+function fontPicker(
+  input: HTMLInputElement,
+  toggle: HTMLButtonElement,
+  list: HTMLElement,
+  saved: () => string | null,
+  commit: () => void,
+): FontPicker {
+  let fonts: string[] = []
+  let shown: string[] = []
+  let active = -1
+  let enabled = false
+  const isOpen = () => list.matches(':popover-open')
+
+  const setActive = (index: number) => {
+    list.querySelector('.active')?.classList.remove('active')
+    active = index
+    const option = list.children[index] as HTMLElement | undefined
+    if (option) {
+      option.classList.add('active')
+      // Scrolls the list only; scrollIntoView could scroll the page, which closes the list.
+      const bottom = option.offsetTop + option.offsetHeight
+      if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight
+      input.setAttribute('aria-activedescendant', option.id)
+    } else input.removeAttribute('aria-activedescendant')
+  }
+
+  const close = () => {
+    if (isOpen()) list.hidePopover()
+    input.setAttribute('aria-expanded', 'false')
+    input.removeAttribute('aria-activedescendant')
+    active = -1
+  }
+
+  const place = () => {
+    const field = input.parentElement!.getBoundingClientRect()
+    list.style.left = `${field.left}px`
+    list.style.width = `${field.width}px`
+    const below = field.bottom + 4
+    const height = list.offsetHeight
+    list.style.top = `${below + height > window.innerHeight && field.top - 4 - height >= 0 ? field.top - 4 - height : below}px`
+  }
+
+  const open = (names: string[], highlight: string | null) => {
+    shown = names
+    if (shown.length === 0) {
+      close()
+      return
+    }
+    const current = saved()
+    list.replaceChildren(
+      ...shown.map((name, index) => {
+        const option = document.createElement('div')
+        option.id = `font-option-${index}`
+        option.setAttribute('role', 'option')
+        option.setAttribute('aria-selected', String(name === current))
+        option.textContent = name
+        return option
+      }),
+    )
+    if (!isOpen()) list.showPopover()
+    input.setAttribute('aria-expanded', 'true')
+    place()
+    setActive(highlight === null ? -1 : shown.indexOf(highlight))
+  }
+
+  const pick = (index: number) => {
+    const name = shown[index]
+    if (name === undefined) return
+    input.value = name
+    close()
+    commit()
+  }
+
+  const restore = () => {
+    const current = saved()
+    if (current !== null) input.value = current
+  }
+
+  // Keeps the focus in the input, so picking from the list does not first save the half-typed text.
+  for (const element of [toggle, list]) element.addEventListener('mousedown', (event) => event.preventDefault())
+  toggle.addEventListener('click', () => {
+    if (isOpen()) {
+      close()
+      return
+    }
+    input.focus()
+    open(fonts, saved())
+  })
+  list.addEventListener('click', (event) => {
+    const option = (event.target as Element).closest('[role="option"]')
+    if (option) pick([...list.children].indexOf(option))
+  })
+  input.addEventListener('input', () => open(filterFonts(fonts, input.value), null))
+  input.addEventListener('keydown', (event) => {
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        event.preventDefault()
+        if (!isOpen()) {
+          open(filterFonts(fonts, ''), saved())
+          return
+        }
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setActive(active < 0 ? (step > 0 ? 0 : shown.length - 1) : (active + step + shown.length) % shown.length)
+        return
+      }
+      case 'Enter':
+        event.preventDefault()
+        if (isOpen() && active >= 0) pick(active)
+        else {
+          close()
+          commit()
+        }
+        return
+      case 'Escape':
+        event.preventDefault()
+        if (isOpen()) close()
+        else restore()
+        return
+    }
+  })
+  input.addEventListener('blur', () => {
+    close()
+    commit()
+  })
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target as Node
+    if (isOpen() && !list.contains(target) && !input.parentElement!.contains(target)) close()
+  })
+  window.addEventListener(
+    'scroll',
+    (event) => {
+      if (event.target !== list) close()
+    },
+    true,
+  )
+  window.addEventListener('resize', close)
+
+  const update = () => {
+    input.disabled = !enabled
+    toggle.disabled = !enabled || fonts.length === 0
+  }
+  return {
+    setFonts(names) {
+      fonts = names
+      update()
+    },
+    enable(value) {
+      enabled = value
+      update()
+    },
+  }
+}
 
 async function main() {
   const app = document.querySelector<HTMLElement>('#app')!
@@ -112,21 +322,51 @@ async function main() {
   const field = <T extends HTMLElement>(name: keyof FormValues) => form.querySelector<T>(`#${name}`)!
   const text = (name: keyof FormValues) => field<HTMLInputElement | HTMLTextAreaElement>(name)
   const toggle = field<HTMLInputElement>('usePingPackets')
+  const fontInput = field<HTMLInputElement>('fontFamily')
   const error = app.querySelector<HTMLElement>('.error')!
   const noticeElement = app.querySelector<HTMLElement>('#notice')!
-  const controls = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')]
+  const controls = [
+    ...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement>(
+      'input:not(#fontFamily), textarea, .stepper button',
+    ),
+  ]
   for (const control of controls) control.disabled = true
 
   let current: Settings | null = null
+
+  const steppers = (['intervalSeconds', 'fontSizePt'] as const).map((name: NumberField) => {
+    const input = field<HTMLInputElement>(name)
+    const [down, up] = input.parentElement!.querySelectorAll('button')
+    const min = Number(input.min)
+    const max = Number(input.max)
+    const refresh = () => {
+      if (!current) return
+      const base = stepBase(input.value, current[name])
+      down.disabled = base <= min
+      up.disabled = base >= max
+    }
+    for (const button of [down, up])
+      button.addEventListener('click', () => {
+        if (!current) return
+        input.value = String(stepValue(input.value, current[name], Number(button.dataset.step), min, max))
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+        refresh()
+      })
+    input.addEventListener('input', refresh)
+    return refresh
+  })
+
   const show = (settings: Settings) => {
     current = settings
     const values = toForm(settings)
-    for (const name of ['template', 'emptyText', 'intervalSeconds', 'fontSize'] as const) {
+    for (const name of ['template', 'emptyText', 'intervalSeconds', 'fontFamily', 'fontSizePt'] as const) {
       // Leave a field the user is typing in alone; its change event saves it.
       if (text(name) !== document.activeElement) text(name).value = values[name]
     }
     toggle.checked = values.usePingPackets
     for (const control of controls) control.disabled = false
+    fonts.enable(true)
+    for (const refresh of steppers) refresh()
   }
 
   const bridge = await connectView()
@@ -137,7 +377,8 @@ async function main() {
         emptyText: text('emptyText').value,
         intervalSeconds: text('intervalSeconds').value,
         usePingPackets: toggle.checked,
-        fontSize: text('fontSize').value,
+        fontFamily: fontInput.value,
+        fontSizePt: text('fontSizePt').value,
       })
       try {
         const saved = await bridge.command('settings', { type: 'set', value })
@@ -157,8 +398,28 @@ async function main() {
   const save = () => {
     if (current) saves.request()
   }
-  form.addEventListener('change', save)
+  const fonts = fontPicker(
+    fontInput,
+    form.querySelector<HTMLButtonElement>('.font-toggle')!,
+    app.querySelector<HTMLElement>('#font-list')!,
+    () => current?.fontFamily ?? null,
+    () => {
+      if (!current) return
+      const name = fontInput.value.trim()
+      // An emptied field goes back to the saved font instead of failing to save.
+      fontInput.value = name || current.fontFamily
+      if (name && name !== current.fontFamily) save()
+    },
+  )
+  fonts.enable(false)
+  form.addEventListener('change', (event) => {
+    if (event.target !== fontInput) save()
+  })
   form.addEventListener('submit', (event) => event.preventDefault())
+  void bridge
+    .command('settings', { type: 'fonts' })
+    .then((value) => fonts.setFonts(fontList(value)))
+    .catch(() => {})
 
   const receive = (channel: string, value: Value) => {
     if (channel === 'settings') {

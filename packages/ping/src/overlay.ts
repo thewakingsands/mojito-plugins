@@ -3,17 +3,29 @@ import { connectView } from '@ffcafe/mojito-plugin-sdk/view'
 import { overlayView } from './view.js'
 import './style.css'
 
+/**
+ * The `font-family` for the user's font. Microsoft Sans Serif has no Chinese glyphs, so Chinese falls to Microsoft
+ * YaHei as in the original ACT plugin on Chinese Windows; `sans-serif` covers systems without either.
+ */
+export function fontStack(family: string): string {
+  return `"${family.replace(/["\\]/g, '\\$&')}", "Microsoft Sans Serif", "Microsoft YaHei", sans-serif`
+}
+
 async function main() {
   const app = document.querySelector<HTMLElement>('#app')!
   const text = document.createElement('p')
   text.className = 'ping'
+  // Hidden until the first text arrives, so no empty black box shows while connecting.
+  text.hidden = true
   app.append(text)
   let received = false
   const show = (value: Value) => {
     const view = overlayView(value)
     if (!view) return
     text.textContent = view.text
+    text.style.fontFamily = fontStack(view.fontFamily)
     text.style.fontSize = `${view.fontSize}px`
+    text.hidden = view.text === ''
   }
   const bridge = await connectView()
   const subscription = bridge.subscribe('overlay', (batch) => {

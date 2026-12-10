@@ -5,17 +5,25 @@ body[data-page="overlay"] {
   background: transparent;
   overflow: hidden;
 }
+/* Like the original ACT plugin's window: white text with an orange glow on solid black that wraps only the text.
+   The host's overlay window cannot size itself to the text, so the black is drawn on the text box instead. */
 .ping {
+  display: inline-block;
+  max-width: 100%;
   margin: 0;
-  padding: 4px 8px;
+  padding: 5px 10px;
+  background: #000;
   color: #fff;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
   /* Keeps the spaces of a template that lines its rows up. */
   white-space: pre-wrap;
-  text-shadow:
-    0 0 2px #000,
-    0 1px 3px #000;
+  text-shadow: 0 0 7px #ffc64c;
+}
+/* `display` above would otherwise override `hidden`. */
+.ping[hidden] {
+  display: none;
 }
 body[data-page="settings"] #app {
   max-width: 760px;
@@ -30,6 +38,89 @@ body[data-page="settings"] #app {
 body[data-page="settings"] textarea {
   min-width: 280px;
   resize: vertical;
+}
+/* The base styles stretch the label across the column, so a click beside its text would toggle the switch. */
+body[data-page="settings"] .mojito-field > :first-child > label {
+  justify-self: start;
+}
+
+/* A number field with "−" and "+" buttons, joined into one control. */
+.stepper {
+  display: inline-flex;
+  flex: none;
+}
+.stepper input {
+  width: 64px;
+  border-radius: var(--mojito-radius-control) 0 0 var(--mojito-radius-control);
+  text-align: center;
+  appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.stepper button,
+.font-picker button {
+  width: var(--mojito-control-height);
+  padding: 0;
+  margin-left: -1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+.stepper button:last-child,
+.font-picker button {
+  border-radius: 0 var(--mojito-radius-control) var(--mojito-radius-control) 0;
+}
+/* Puts the focused or hovered part's border above its neighbour's. */
+:is(.stepper, .font-picker) > :is(:hover, :focus-visible) {
+  position: relative;
+  z-index: 1;
+}
+.stepper button:disabled {
+  cursor: default;
+}
+
+.font-picker {
+  display: inline-flex;
+  flex: none;
+}
+.font-picker input {
+  width: 200px;
+  border-radius: var(--mojito-radius-control) 0 0 var(--mojito-radius-control);
+}
+.font-picker svg {
+  width: 14px;
+  height: 14px;
+}
+/* Placed by the page under the font field; the base styles' anchoring needs a source element. */
+#font-list {
+  position-area: none;
+  position-try-fallbacks: none;
+  margin: 0;
+  max-width: none;
+  max-height: calc(10 * 28px + 10px);
+  padding: 4px;
+  overflow-y: auto;
+  transform-origin: top;
+}
+#font-list [role="option"] {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--mojito-radius-control);
+  font-size: var(--mojito-text-sm);
+  line-height: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+#font-list [role="option"]:is(:hover, .active) {
+  background: var(--mojito-bg-subtle);
+}
+#font-list [role="option"][aria-selected="true"] {
+  color: var(--mojito-accent);
+  font-weight: 500;
 }
 .error {
   margin: 0;

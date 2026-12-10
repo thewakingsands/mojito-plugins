@@ -6,13 +6,17 @@ export interface Settings {
   emptyText: string
   intervalSeconds: number
   usePingPackets: boolean
-  fontSize: number
+  fontFamily: string
+  /** Points */
+  fontSizePt: number
 }
 
 export interface OverlayView {
-  /** Rendered text; `\n` in the template is already a line break */
+  /** Rendered text; line breaks of the template are kept */
   text: string
-  /** Pixels */
+  /** The font the user picked, before the fallbacks */
+  fontFamily: string
+  /** Pixels, converted from points, so it may have a fraction */
   fontSize: number
 }
 
@@ -36,8 +40,16 @@ const integer = (value: Value) => typeof value === 'number' && Number.isInteger(
 
 export function overlayView(value: Value): OverlayView | null {
   const view = record(value)
-  if (!view || typeof view.text !== 'string' || !integer(view.fontSize)) return null
-  return { text: view.text, fontSize: view.fontSize as number }
+  if (
+    !view ||
+    typeof view.text !== 'string' ||
+    typeof view.fontFamily !== 'string' ||
+    typeof view.fontSize !== 'number' ||
+    !Number.isFinite(view.fontSize) ||
+    view.fontSize <= 0
+  )
+    return null
+  return { text: view.text, fontFamily: view.fontFamily, fontSize: view.fontSize }
 }
 
 export function settingsView(value: Value): SettingsView | null {
@@ -48,7 +60,8 @@ export function settingsView(value: Value): SettingsView | null {
     typeof settings.emptyText !== 'string' ||
     !integer(settings.intervalSeconds) ||
     typeof settings.usePingPackets !== 'boolean' ||
-    !integer(settings.fontSize)
+    typeof settings.fontFamily !== 'string' ||
+    !integer(settings.fontSizePt)
   )
     return null
   return {
@@ -57,7 +70,8 @@ export function settingsView(value: Value): SettingsView | null {
       emptyText: settings.emptyText,
       intervalSeconds: settings.intervalSeconds as number,
       usePingPackets: settings.usePingPackets,
-      fontSize: settings.fontSize as number,
+      fontFamily: settings.fontFamily,
+      fontSizePt: settings.fontSizePt as number,
     },
   }
 }
@@ -66,4 +80,10 @@ export function statusView(value: Value): StatusView | null {
   const reason = record(value)?.lossUnavailable
   if (reason !== null && reason !== 'permission' && reason !== 'other') return null
   return { lossUnavailable: reason }
+}
+
+/** The result of the `fonts` command: the installed font families. */
+export function fontList(value: Value): string[] {
+  const fonts = record(value)?.fonts
+  return Array.isArray(fonts) ? fonts.filter((font): font is string => typeof font === 'string') : []
 }

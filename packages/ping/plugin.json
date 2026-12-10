@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "ffcafe.ping",
   "name": "延迟显示",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "apiVersion": "^1.0.0",
   "description": "悬浮窗插件。显示与游戏服务器之间的延迟和丢包率。",
   "author": "FFCafe",
