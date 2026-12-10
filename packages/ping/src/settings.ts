@@ -52,6 +52,33 @@ export function errorText(error: unknown): string {
   return message ? `保存失败：${message}` : '保存失败，请重试'
 }
 
+/**
+ * Runs `save` one at a time. A request made while one runs is not dropped: one more save follows, and it reads the
+ * form as it is then, so every change made meanwhile is sent. `idle` runs once nothing is left to save.
+ */
+export function saveQueue(save: () => Promise<void>, idle: () => void) {
+  let running = false
+  let again = false
+  return {
+    request() {
+      if (running) {
+        again = true
+        return
+      }
+      running = true
+      void (async () => {
+        do {
+          again = false
+          await save().catch(() => {})
+        } while (again)
+        running = false
+        idle()
+      })()
+    },
+    busy: () => running,
+  }
+}
+
 const template = `
 <p id="notice" class="mojito-callout" data-tone="warn" role="status" hidden></p>
 <form class="mojito-panel" novalidate>
@@ -91,7 +118,6 @@ async function main() {
   for (const control of controls) control.disabled = true
 
   let current: Settings | null = null
-  let saving = false
   const show = (settings: Settings) => {
     current = settings
     const values = toForm(settings)
@@ -100,36 +126,36 @@ async function main() {
       if (text(name) !== document.activeElement) text(name).value = values[name]
     }
     toggle.checked = values.usePingPackets
-    for (const control of controls) control.disabled = saving
+    for (const control of controls) control.disabled = false
   }
 
   const bridge = await connectView()
-  const save = () => {
-    if (!current || saving) return
-    saving = true
-    for (const control of controls) control.disabled = true
-    const value = fromForm({
-      template: text('template').value,
-      emptyText: text('emptyText').value,
-      intervalSeconds: text('intervalSeconds').value,
-      usePingPackets: toggle.checked,
-      fontSize: text('fontSize').value,
-    })
-    void bridge
-      .command('settings', { type: 'set', value })
-      .then((saved) => {
+  const saves = saveQueue(
+    async () => {
+      const value = fromForm({
+        template: text('template').value,
+        emptyText: text('emptyText').value,
+        intervalSeconds: text('intervalSeconds').value,
+        usePingPackets: toggle.checked,
+        fontSize: text('fontSize').value,
+      })
+      try {
+        const saved = await bridge.command('settings', { type: 'set', value })
         error.hidden = true
         const view = settingsView({ settings: saved })
         if (view) current = view.settings
-      })
-      .catch((reason) => {
+      } catch (reason) {
         error.textContent = errorText(reason)
         error.hidden = false
-      })
-      .finally(() => {
-        saving = false
-        if (current) show(current)
-      })
+      }
+    },
+    // Shows what the backend kept, which undoes a value it rejected.
+    () => {
+      if (current) show(current)
+    },
+  )
+  const save = () => {
+    if (current) saves.request()
   }
   form.addEventListener('change', save)
   form.addEventListener('submit', (event) => event.preventDefault())
@@ -137,7 +163,8 @@ async function main() {
   const receive = (channel: string, value: Value) => {
     if (channel === 'settings') {
       const view = settingsView(value)
-      if (view && !saving) show(view.settings)
+      // While saving, the form holds newer values than the channel.
+      if (view && !saves.busy()) show(view.settings)
     } else {
       const view = statusView(value)
       if (!view) return

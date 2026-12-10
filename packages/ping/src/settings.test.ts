@@ -1,6 +1,6 @@
 import { PluginError } from '@ffcafe/mojito-plugin-sdk'
-import { describe, expect, it } from 'vitest'
-import { errorText, fromForm, NOTICES, notice, toForm } from './settings.js'
+import { describe, expect, it, vi } from 'vitest'
+import { errorText, fromForm, NOTICES, notice, saveQueue, toForm } from './settings.js'
 
 const settings = {
   template: '延迟 {ping_ms_na}，丢包 {lost}',
@@ -35,5 +35,48 @@ describe('settings form', () => {
     })
     expect(errorText(error)).toBe('保存失败：字体大小必须是 12 到 72 之间的整数')
     expect(errorText(new Error(''))).toBe('保存失败，请重试')
+  })
+})
+
+describe('saveQueue', () => {
+  it('saves again after the running save when changes came in meanwhile', async () => {
+    const finishes: (() => void)[] = []
+    let saves = 0
+    let idle = 0
+    const queue = saveQueue(
+      () =>
+        new Promise<void>((resolve) => {
+          saves++
+          finishes.push(resolve)
+        }),
+      () => idle++,
+    )
+    queue.request()
+    queue.request()
+    queue.request()
+    expect(saves).toBe(1)
+    expect(queue.busy()).toBe(true)
+    finishes.shift()!()
+    await vi.waitFor(() => expect(saves).toBe(2))
+    expect(idle).toBe(0)
+    finishes.shift()!()
+    await vi.waitFor(() => expect(idle).toBe(1))
+    expect(saves).toBe(2)
+    expect(queue.busy()).toBe(false)
+  })
+  it('keeps going after a failed save', async () => {
+    let saves = 0
+    let idle = 0
+    const queue = saveQueue(
+      () => {
+        saves++
+        return Promise.reject(new Error('x'))
+      },
+      () => idle++,
+    )
+    queue.request()
+    queue.request()
+    await vi.waitFor(() => expect(idle).toBe(1))
+    expect(saves).toBe(2)
   })
 })
