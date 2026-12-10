@@ -42,7 +42,8 @@ jobs:
                 ;;
               crates/plugin-protocol/Cargo.toml|crates/plugin-protocol/src/*|\
               crates/plugin-protocol/tests/*|crates/plugin-protocol/examples/*|crates/plugin-protocol/fixtures/*|\
-              include/*|rustfmt.toml|scripts/package-cli-smoke.mjs|scripts/package-ffi-smoke.py|examples/catalog/*)
+              include/*|rustfmt.toml|scripts/package-cli-smoke.mjs|scripts/package-ffi-smoke.py|examples/catalog/*|\
+              crates/ping/Cargo.toml|crates/ping/src/*|crates/ping/tests/*)
                 codec=true
                 ;;
               crates/package/web/*|packages/package/*|scripts/build-package-web.mjs|scripts/build-package-wasm.mjs|\
@@ -65,10 +66,16 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32-unknown-unknown, x86_64-pc-windows-msvc
       - uses: taiki-e/install-action@v2
         with:
-          tool: wasm-bindgen@0.2.129
+          tool: wasm-bindgen@0.2.129,cargo-xwin
+      # cargo-xwin links the ping DLL with lld-link, which the runner image does not have.
+      - run: sudo apt-get update && sudo apt-get install -y lld
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/cargo-xwin
+          key: cargo-xwin-${{ runner.os }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm docs:build
       - run: pnpm build:official
@@ -103,6 +110,8 @@ jobs:
       - run: cargo clippy --locked --package mojito-package --features ffi --all-targets -- -D warnings
       - run: cargo test --locked --package plugin-protocol
       - run: cargo test --locked --package mojito-package --features ffi
+      - run: cargo clippy --locked --package ping --all-targets -- -D warnings
+      - run: cargo test --locked --package ping
       - run: cargo build --locked --release --package mojito-package --features ffi
       - run: node scripts/package-cli-smoke.mjs
       - run: python scripts/package-ffi-smoke.py

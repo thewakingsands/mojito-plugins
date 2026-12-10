@@ -66,6 +66,7 @@ export async function activate(context) {
 | SkillDisplay  | `packages/plugin-skill-display` | 以时间轴形式显示本人施放的技能                                                           |
 | DeepSeek 语音 | `packages/deepseek-tts`        | 为语音播报提供 DeepSeek 的海星与暗潮两种音色                                             |
 | ACT 日志      | `packages/act-log`             | 将实时采集或录制回放写入 ACT 格式的日志文件                                              |
+| 延迟显示      | `packages/ping`                | 在悬浮窗中显示与游戏服务器之间的延迟和丢包率；原生后台位于 `crates/ping`                   |
 
 战斗统计的战斗模型（`packages/combat-model`）负责拆分持续伤害、按增益分摊伤害。Raidboss 的运行时和规则集位于 `packages/raidboss`，社区规则包的构建工具位于 `packages/raidboss-tools`。悬浮窗模板按固定的上游提交构建，并应用本仓库中的补丁。
 

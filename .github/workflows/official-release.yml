@@ -17,10 +17,16 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32-unknown-unknown, x86_64-pc-windows-msvc
       - uses: taiki-e/install-action@v2
         with:
-          tool: wasm-bindgen@0.2.129
+          tool: wasm-bindgen@0.2.129,cargo-xwin
+      # cargo-xwin links the ping DLL with lld-link, which the runner image does not have.
+      - run: sudo apt-get update && sudo apt-get install -y lld
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/cargo-xwin
+          key: cargo-xwin-${{ runner.os }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:official
       - uses: actions/upload-artifact@v4
@@ -35,6 +41,7 @@ jobs:
             packages/combat-statistics/dist
             packages/plugin-raidboss/dist
             packages/deepseek-tts/dist
+            packages/ping/dist
             packages/overlay-plugins/dist
             target/release/mojito-package
   sign:

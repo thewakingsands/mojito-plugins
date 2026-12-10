@@ -21,16 +21,17 @@ SDK 开发文档在 `packages/plugin-sdk/docs/`，中文位于根目录，英文
 
 - `packages/plugin-sdk`：`@ffcafe/mojito-plugin-sdk`，插件作者使用的 SDK，以 LGPL-3.0-only 发布到 npm。
 - `packages/package`：`@ffcafe/mojito-package`，Node CLI 和浏览器共用的 WASM 工具包。
-- `packages/*` 的其余目录：官方插件及其依赖（`matcha`、`combat-model`、`combat-statistics`、`overlay-plugins`、`raidboss`、`plugin-raidboss`、`raidboss-tools`、`plugin-skill-display`、`deepseek-tts`）。这些包都是 `private`，不发布到 npm；官方插件以签名的 `.lgpkg` 包发布，列表见 `scripts/pack-official.mjs`。
+- `packages/*` 的其余目录：官方插件及其依赖（`matcha`、`combat-model`、`combat-statistics`、`overlay-plugins`、`raidboss`、`plugin-raidboss`、`raidboss-tools`、`plugin-skill-display`、`deepseek-tts`、`ping`）。这些包都是 `private`，不发布到 npm；官方插件以签名的 `.lgpkg` 包发布，列表见 `scripts/pack-official.mjs`。
 - `examples/*`：开发者示例和测试插件，同属 pnpm workspace。
 - `crates/package`：包格式编解码器、CLI `mojito-package`、C ABI（`ffi` feature）和插件包工作台（`crates/package/web`）。
 - `crates/plugin-protocol` 和 `include/`：原生插件协议和 C 头文件。
+- `crates/ping`：官方插件“延迟显示”（`packages/ping`）的原生后台 DLL。
 - `scripts/`：官方包打包（`pack-official.mjs`）、悬浮窗模板构建（`overlay-templates/`）、插件包工作台构建、冒烟测试和遥测验收脚本。
 - `vendor/matcha-overlay`：git submodule，Matcha 的界面，也是 pnpm workspace 成员。`packages/raidboss/vendor/cactbot` 是改编的 cactbot 副本。`vendor/` 下的内容不经过 biome 检查。
 
 ## 构建与检查
 
-环境：Node 24（`.nvmrc`）、pnpm 12.13.0（`packageManager`）、stable Rust。首次检出先运行 `git submodule update --init --recursive` 和 `pnpm install --frozen-lockfile`。
+环境：Node 24（`.nvmrc`）、pnpm 12.13.0（`packageManager`）、stable Rust。`pnpm build` 会构建 `crates/ping` 的 Windows DLL：在 Windows 上需要 `x86_64-pc-windows-msvc` target，在其他系统上还需要 cargo-xwin 和 `lld`（提供 `lld-link`）。首次检出先运行 `git submodule update --init --recursive` 和 `pnpm install --frozen-lockfile`。
 
 根目录 `package.json` 中的脚本：
 
@@ -44,7 +45,7 @@ SDK 开发文档在 `packages/plugin-sdk/docs/`，中文位于根目录，英文
 - `pnpm test:official`：`scripts/pack-official.test.mjs`。
 - `pnpm pack:official <private.jwk> <expected-fingerprint>`：为官方插件签名打包。
 
-CI（`.github/workflows/checks.yml`）的 plugins job 依次运行 `pnpm install --frozen-lockfile`、`pnpm docs:build`、`pnpm build:official`、`pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm test:official`，并构建 `examples/overlayplugin-fixture`。改动 Rust 代码、协议、头文件或 `examples/catalog` 时，codec job 还会在 Linux 和 Windows 上运行 `cargo fmt --all --check`、`cargo clippy --locked --package mojito-package --features ffi --all-targets -- -D warnings`、Cargo 测试和冒烟测试。web job 在 PR 中构建受影响的工作台。提交前在本地跑过对应的检查。
+CI（`.github/workflows/checks.yml`）的 plugins job 依次运行 `pnpm install --frozen-lockfile`、`pnpm docs:build`、`pnpm build:official`、`pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm test:official`，并构建 `examples/overlayplugin-fixture`。改动 Rust 代码、协议、头文件或 `examples/catalog` 时，codec job 还会在 Linux 和 Windows 上运行 `cargo fmt --all --check`、`mojito-package` 和 `ping` 的 `cargo clippy`、Cargo 测试和冒烟测试；`ping` 的集成测试只在 Windows 上运行。web job 在 PR 中构建受影响的工作台。提交前在本地跑过对应的检查。
 
 启用 `PAGES_DEPLOY_ENABLED` 后，推送到 `main` 会通过 `.github/workflows/pages.yml` 发布工作台和文档。`build` job 将两者打包为同一个 Pages 产物并上传，`deploy` job 等待上传完成后再部署。
 

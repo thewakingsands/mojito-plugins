@@ -5,4 +5,5 @@ export const officialNativePlugins = [
   ['ffcafe.combat-statistics', 'packages/combat-statistics'],
   ['ffcafe.raidboss', 'packages/plugin-raidboss'],
   ['ffcafe.tts-deepseek', 'packages/deepseek-tts'],
+  ['ffcafe.ping', 'packages/ping'],
 ]

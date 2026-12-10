@@ -66,6 +66,7 @@ The source of every official plugin is in this repository and serves as a comple
 | SkillDisplay      | `packages/plugin-skill-display` | Shows the abilities you use on a timeline                                                         |
 | DeepSeek Voices   | `packages/deepseek-tts`         | Provides DeepSeek's Stella and Tide voices for text-to-speech                                     |
 | ACT Log           | `packages/act-log`              | Writes a live capture or a replayed recording to an ACT-format log file                           |
+| Latency           | `packages/ping`                 | Shows the latency and loss rate to the game server in an overlay; the native backend is in `crates/ping` |
 
 The combat model of Combat Statistics (`packages/combat-model`) splits damage over time and attributes damage to buffs. The Raidboss runtime and rule sets are in `packages/raidboss`, and the build tool for community rule packs is in `packages/raidboss-tools`. Overlay templates are built from pinned upstream commits with the patches kept in this repository.
 
