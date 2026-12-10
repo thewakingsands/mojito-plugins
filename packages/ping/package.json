@@ -1,0 +1,13 @@
+{
+  "name": "@ffcafe/mojito-plugin-ping",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && node build-dll.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ffcafe/mojito-plugin-sdk": "workspace:*"
+  }
+}

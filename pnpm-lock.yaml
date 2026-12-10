@@ -353,6 +353,12 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
+  packages/ping:
+    dependencies:
+      '@ffcafe/mojito-plugin-sdk':
+        specifier: workspace:*
+        version: link:../plugin-sdk
+
   packages/plugin-raidboss:
     dependencies:
       '@ffcafe/mojito-plugin-sdk':
