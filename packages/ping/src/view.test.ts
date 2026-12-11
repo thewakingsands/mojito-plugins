@@ -8,14 +8,19 @@ const settings = {
   usePingPackets: true,
   fontFamily: 'Microsoft Sans Serif',
   fontSizePt: 12,
+  background: 'black',
 }
-const overlay = { text: 'Ping 45ms', fontFamily: 'Consolas', fontSize: 16 }
+const overlay = { text: 'Ping 45ms', fontFamily: 'Consolas', fontSize: 16, background: 'black' }
 
 describe('channel data', () => {
   it('accepts what the backend publishes', () => {
     expect(overlayView(overlay)).toEqual(overlay)
     expect(overlayView({ ...overlay, fontSize: 64 / 3 })).toEqual({ ...overlay, fontSize: 64 / 3 })
+    expect(overlayView({ ...overlay, background: 'transparent' })).toEqual({ ...overlay, background: 'transparent' })
     expect(settingsView({ settings })).toEqual({ settings })
+    expect(settingsView({ settings: { ...settings, background: 'transparent' } })).toEqual({
+      settings: { ...settings, background: 'transparent' },
+    })
     expect(statusView({ lossUnavailable: null })).toEqual({ lossUnavailable: null })
     expect(statusView({ lossUnavailable: 'permission' })).toEqual({ lossUnavailable: 'permission' })
   })
@@ -26,6 +31,14 @@ describe('channel data', () => {
     expect(overlayView({ ...overlay, fontSize: 0 })).toBeNull()
     expect(settingsView({ settings: { ...settings, fontSizePt: 12.5 } })).toBeNull()
     expect(settingsView({ settings: { ...settings, usePingPackets: 'yes' } })).toBeNull()
+    const { background: _overlayBackground, ...overlayWithout } = overlay
+    const { background: _settingsBackground, ...settingsWithout } = settings
+    expect(overlayView(overlayWithout)).toBeNull()
+    expect(settingsView({ settings: settingsWithout })).toBeNull()
+    for (const background of ['white', 1]) {
+      expect(overlayView({ ...overlay, background })).toBeNull()
+      expect(settingsView({ settings: { ...settings, background } })).toBeNull()
+    }
     expect(settingsView({})).toBeNull()
     expect(statusView({ lossUnavailable: 'maybe' })).toBeNull()
     expect(statusView([])).toBeNull()

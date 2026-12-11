@@ -21,6 +21,8 @@ export interface FormValues {
   usePingPackets: boolean
   fontFamily: string
   fontSizePt: string
+  /** The checked radio's value */
+  background: string
 }
 
 export function toForm(settings: Settings): FormValues {
@@ -31,6 +33,7 @@ export function toForm(settings: Settings): FormValues {
     usePingPackets: settings.usePingPackets,
     fontFamily: settings.fontFamily,
     fontSizePt: String(settings.fontSizePt),
+    background: settings.background,
   }
 }
 
@@ -47,6 +50,7 @@ export function fromForm(form: FormValues): Record<string, Value> {
     usePingPackets: form.usePingPackets,
     fontFamily: form.fontFamily,
     fontSizePt: number(form.fontSizePt),
+    background: form.background,
   }
 }
 
@@ -143,6 +147,13 @@ const template = `
   </div>
   <div class="mojito-field" data-preference="font-size">
     <div><label for="fontSizePt">字体大小</label><small>8 到 54 pt。</small></div>${stepper('fontSizePt', 8, 54, '字体大小')}
+  </div>
+  <div class="mojito-field" data-preference="background">
+    <div><span id="background-label" class="field-label">悬浮窗背景</span><small>透明时只显示文字。</small></div>
+    <div class="mojito-segmented" role="radiogroup" aria-labelledby="background-label">
+      <label><input type="radio" name="background" value="black"> 黑色</label>
+      <label><input type="radio" name="background" value="transparent"> 透明</label>
+    </div>
   </div>
 </form>
 <div id="font-list" popover="manual" role="listbox" aria-label="本机字体"></div>
@@ -323,8 +334,9 @@ async function main() {
   const app = document.querySelector<HTMLElement>('#app')!
   app.innerHTML = template
   const form = app.querySelector('form')!
-  const field = <T extends HTMLElement>(name: keyof FormValues) => form.querySelector<T>(`#${name}`)!
-  const text = (name: keyof FormValues) => field<HTMLInputElement | HTMLTextAreaElement>(name)
+  const field = <T extends HTMLElement>(name: Exclude<keyof FormValues, 'background'>) =>
+    form.querySelector<T>(`#${name}`)!
+  const text = (name: Exclude<keyof FormValues, 'background'>) => field<HTMLInputElement | HTMLTextAreaElement>(name)
   const toggle = field<HTMLInputElement>('usePingPackets')
   const fontInput = field<HTMLInputElement>('fontFamily')
   const error = app.querySelector<HTMLElement>('.error')!
@@ -373,6 +385,8 @@ async function main() {
       if (text(name) !== document.activeElement) text(name).value = values[name]
     }
     toggle.checked = values.usePingPackets
+    for (const radio of form.querySelectorAll<HTMLInputElement>('input[name="background"]'))
+      radio.checked = radio.value === values.background
     for (const control of controls) control.disabled = false
     fonts.enable(true)
     for (const refresh of steppers) refresh()
@@ -388,6 +402,7 @@ async function main() {
         usePingPackets: toggle.checked,
         fontFamily: fontInput.value,
         fontSizePt: text('fontSizePt').value,
+        background: form.querySelector<HTMLInputElement>('input[name="background"]:checked')?.value ?? '',
       })
       try {
         const saved = await bridge.command('settings', { type: 'set', value })
@@ -465,7 +480,8 @@ async function main() {
     const row = app.querySelector<HTMLElement>(`[data-preference="${CSS.escape(id)}"]`)
     if (!row) return
     row.scrollIntoView({ block: 'center' })
-    row.querySelector<HTMLElement>('input, textarea')?.focus()
+    // Two queries: one with both selectors returns whichever comes first in the row, which is "黑色" even when "透明" is checked.
+    ;(row.querySelector<HTMLElement>('input:checked') ?? row.querySelector<HTMLElement>('input, textarea'))?.focus()
   })
   window.addEventListener(
     'pagehide',

@@ -1,5 +1,8 @@
 import type { Value } from '@ffcafe/mojito-plugin-sdk'
 
+/** What the overlay draws behind its text. */
+export type Background = 'black' | 'transparent'
+
 /** The `config` key `settings`, as the backend publishes and validates it. */
 export interface Settings {
   template: string
@@ -9,6 +12,7 @@ export interface Settings {
   fontFamily: string
   /** Points */
   fontSizePt: number
+  background: Background
 }
 
 export interface OverlayView {
@@ -18,6 +22,7 @@ export interface OverlayView {
   fontFamily: string
   /** Pixels, converted from points, so it may have a fraction */
   fontSize: number
+  background: Background
 }
 
 export interface SettingsView {
@@ -38,6 +43,8 @@ function record(value: Value): Record<string, Value> | null {
 
 const integer = (value: Value) => typeof value === 'number' && Number.isInteger(value)
 
+const isBackground = (value: Value): value is Background => value === 'black' || value === 'transparent'
+
 export function overlayView(value: Value): OverlayView | null {
   const view = record(value)
   if (
@@ -46,10 +53,11 @@ export function overlayView(value: Value): OverlayView | null {
     typeof view.fontFamily !== 'string' ||
     typeof view.fontSize !== 'number' ||
     !Number.isFinite(view.fontSize) ||
-    view.fontSize <= 0
+    view.fontSize <= 0 ||
+    !isBackground(view.background)
   )
     return null
-  return { text: view.text, fontFamily: view.fontFamily, fontSize: view.fontSize }
+  return { text: view.text, fontFamily: view.fontFamily, fontSize: view.fontSize, background: view.background }
 }
 
 export function settingsView(value: Value): SettingsView | null {
@@ -61,7 +69,8 @@ export function settingsView(value: Value): SettingsView | null {
     !integer(settings.intervalSeconds) ||
     typeof settings.usePingPackets !== 'boolean' ||
     typeof settings.fontFamily !== 'string' ||
-    !integer(settings.fontSizePt)
+    !integer(settings.fontSizePt) ||
+    !isBackground(settings.background)
   )
     return null
   return {
@@ -72,6 +81,7 @@ export function settingsView(value: Value): SettingsView | null {
       usePingPackets: settings.usePingPackets,
       fontFamily: settings.fontFamily,
       fontSizePt: settings.fontSizePt as number,
+      background: settings.background,
     },
   }
 }

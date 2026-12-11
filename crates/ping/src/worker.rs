@@ -175,6 +175,7 @@ pub mod tests {
       tests::{Count, describe, drain, envelope, live},
     },
     reader::Reading,
+    settings::Background,
     tcp::{Stats, tests::connection},
     value::{as_str, field, get, map, number, text},
   };
@@ -333,12 +334,36 @@ pub mod tests {
         map([
           ("text", text("Ping 45ms, 丢包率 0%")),
           ("fontFamily", text("Microsoft Sans Serif")),
-          ("fontSize", number(16.0))
+          ("fontSize", number(16.0)),
+          ("background", text("black"))
         ])
       )]
     );
     assert!(worker.step());
     assert!(published(&shared).is_empty());
+  }
+
+  #[test]
+  fn a_new_background_is_published_at_the_next_step() {
+    let shared = running();
+    let (mut worker, _clock) = worker(&shared, FakeReader::default());
+    assert!(worker.step());
+    assert!(published(&shared).is_empty());
+    shared.lock().settings.background = Background::Transparent;
+    // The text stays the idle text, so only the background tells this overlay from the last one.
+    assert!(worker.step());
+    assert_eq!(
+      published(&shared),
+      [(
+        "overlay".to_owned(),
+        map([
+          ("text", text("没有数据...")),
+          ("fontFamily", text("Microsoft Sans Serif")),
+          ("fontSize", number(16.0)),
+          ("background", text("transparent"))
+        ])
+      )]
+    );
   }
 
   #[test]
@@ -372,7 +397,8 @@ pub mod tests {
       map([
         ("text", text("Ping N/A, 丢包率 N/A")),
         ("fontFamily", text("Microsoft Sans Serif")),
-        ("fontSize", number(16.0))
+        ("fontSize", number(16.0)),
+        ("background", text("black"))
       ])
     )));
   }

@@ -21,6 +21,10 @@ body[data-page="overlay"] {
   white-space: pre-wrap;
   text-shadow: 0 0 7px #ffc64c;
 }
+/* Keeps the padding, so the text stays put when the background is switched; the glow keeps it readable. */
+.ping[data-background="transparent"] {
+  background: transparent;
+}
 /* `display` above would otherwise override `hidden`. */
 .ping[hidden] {
   display: none;
@@ -38,6 +42,18 @@ body[data-page="settings"] #app {
 body[data-page="settings"] textarea {
   min-width: 280px;
   resize: vertical;
+}
+/* A row title that is not a `label`, because it names a group of controls; the base styles size only labels. */
+.field-label {
+  font-size: var(--mojito-text-sm);
+}
+body[data-page="settings"] .mojito-segmented {
+  flex: none;
+}
+/* The base styles keep the text of segmented buttons on one line and unselectable, but not of labels. */
+body[data-page="settings"] .mojito-segmented > label {
+  white-space: nowrap;
+  user-select: none;
 }
 /* The base styles stretch the label across the column, so a click beside its text would toggle the switch. */
 body[data-page="settings"] .mojito-field > :first-child > label {

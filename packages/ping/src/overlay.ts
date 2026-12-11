@@ -25,6 +25,7 @@ async function main() {
     text.textContent = view.text
     text.style.fontFamily = fontStack(view.fontFamily)
     text.style.fontSize = `${view.fontSize}px`
+    text.dataset.background = view.background
     text.hidden = view.text === ''
   }
   const bridge = await connectView()

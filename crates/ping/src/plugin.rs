@@ -248,6 +248,7 @@ impl Core {
         "fontSize",
         number(self.settings.font_size_pt as f64 * 96.0 / 72.0),
       ),
+      ("background", text(self.settings.background.as_str())),
     ])
   }
 
@@ -817,6 +818,7 @@ pub mod tests {
       as_str(get(overlay, "fontFamily")),
       Some("Microsoft Sans Serif")
     );
+    assert_eq!(as_str(get(overlay, "background")), Some("black"));
     for id in 6..9 {
       assert_eq!(harness.submit(response(id, Value::Null)), Effect::None);
     }
@@ -923,6 +925,7 @@ pub mod tests {
     harness.drain();
     let changed = Settings {
       font_size_pt: 40,
+      background: settings::Background::Transparent,
       ..Settings::default()
     };
     harness.submit(command(0, "settings", set(&changed)));
@@ -932,6 +935,8 @@ pub mod tests {
     harness.submit(response(9, Value::Null));
     let messages = drain(&harness.outbox);
     assert_eq!(describe(&messages[0]), "request views.set 10");
+    let view = get(field(messages[0].fields(), "params").unwrap(), "payload").unwrap();
+    assert_eq!(get(view, "settings"), Some(&changed.to_value()));
     assert_eq!(messages[1].kind(), "response");
     assert_eq!(
       field(messages[1].fields(), "value"),
@@ -939,6 +944,11 @@ pub mod tests {
     );
     assert_eq!(harness.core.settings, changed);
     assert!(harness.core.revision > revision);
+    // Only the settings view is published here; the worker's next step publishes the overlay.
+    assert_eq!(
+      as_str(get(&harness.core.empty_overlay(), "background")),
+      Some("transparent")
+    );
 
     // A failed save changes nothing and passes the host's error on.
     let other = Settings {

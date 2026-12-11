@@ -9,12 +9,14 @@ const settings = {
   usePingPackets: true,
   fontFamily: 'Microsoft Sans Serif',
   fontSizePt: 12,
+  background: 'black' as const,
 }
 
 describe('settings form', () => {
   it('converts settings to form values and back', () => {
     expect(toForm(settings)).toEqual({ ...settings, intervalSeconds: '3', fontSizePt: '12' })
     expect(fromForm(toForm(settings))).toEqual(settings)
+    expect(fromForm({ ...toForm(settings), background: 'transparent' }).background).toBe('transparent')
   })
   it('leaves range checks to the backend and sends unparsable numbers as null', () => {
     const form = toForm(settings)

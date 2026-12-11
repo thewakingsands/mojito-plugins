@@ -7,6 +7,23 @@ pub const INTERVAL_SECONDS: std::ops::RangeInclusive<u32> = 1..=10;
 pub const FONT_SIZE_PT: std::ops::RangeInclusive<u32> = 8..=54;
 pub const MAX_FONT_FAMILY_CHARS: usize = 64;
 
+/// What the overlay draws behind its text.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Background {
+  #[default]
+  Black,
+  Transparent,
+}
+
+impl Background {
+  pub fn as_str(self) -> &'static str {
+    match self {
+      Self::Black => "black",
+      Self::Transparent => "transparent",
+    }
+  }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
   pub template: String,
@@ -15,6 +32,7 @@ pub struct Settings {
   pub use_ping_packets: bool,
   pub font_family: String,
   pub font_size_pt: u32,
+  pub background: Background,
 }
 
 impl Default for Settings {
@@ -26,6 +44,7 @@ impl Default for Settings {
       use_ping_packets: true,
       font_family: "Microsoft Sans Serif".into(),
       font_size_pt: 12,
+      background: Background::Black,
     }
   }
 }
@@ -71,6 +90,14 @@ fn font_size_pt(value: Option<&Value>) -> Result<u32, &'static str> {
   integer(value, &FONT_SIZE_PT).ok_or("字体大小必须是 8 到 54 之间的整数")
 }
 
+fn background(value: Option<&Value>) -> Result<Background, &'static str> {
+  match as_str(value) {
+    Some("black") => Ok(Background::Black),
+    Some("transparent") => Ok(Background::Transparent),
+    _ => Err("悬浮窗背景必须是黑色或透明"),
+  }
+}
+
 fn use_ping_packets(value: Option<&Value>) -> Result<bool, &'static str> {
   as_bool(value).ok_or("启用高级延迟检测必须是开或关")
 }
@@ -89,6 +116,7 @@ impl Settings {
       // The pixel size older versions stored under `fontSize` is not read: taken as points it would enlarge the text.
       font_family: font_family(get(value, "fontFamily")).unwrap_or(defaults.font_family),
       font_size_pt: font_size_pt(get(value, "fontSizePt")).unwrap_or(defaults.font_size_pt),
+      background: background(get(value, "background")).unwrap_or(defaults.background),
     }
   }
 
@@ -105,6 +133,7 @@ impl Settings {
       use_ping_packets: use_ping_packets(get(value, "usePingPackets"))?,
       font_family: font_family(get(value, "fontFamily"))?,
       font_size_pt: font_size_pt(get(value, "fontSizePt"))?,
+      background: background(get(value, "background"))?,
     })
   }
 
@@ -116,6 +145,7 @@ impl Settings {
       ("usePingPackets", Value::Bool(self.use_ping_packets)),
       ("fontFamily", text(&self.font_family)),
       ("fontSizePt", number(self.font_size_pt as f64)),
+      ("background", text(self.background.as_str())),
     ])
   }
 }
@@ -140,6 +170,11 @@ pub fn preference_items() -> Value {
     item("ping-packets", "启用高级延迟检测", "用游戏的心跳包计算延迟"),
     item("font", "字体", "悬浮窗文字的字体"),
     item("font-size", "字体大小", "悬浮窗文字的大小"),
+    item(
+      "background",
+      "悬浮窗背景",
+      "悬浮窗文字后面显示黑色背景，或者使用透明背景",
+    ),
   ])
 }
 
@@ -166,6 +201,11 @@ mod tests {
     assert!(defaults.use_ping_packets);
     assert_eq!(defaults.font_family, "Microsoft Sans Serif");
     assert_eq!(defaults.font_size_pt, 12);
+    assert_eq!(defaults.background, Background::Black);
+    assert_eq!(
+      as_str(get(&defaults.to_value(), "background")),
+      Some("black")
+    );
     assert_eq!(Settings::parse(&defaults.to_value()), Ok(defaults.clone()));
     assert_eq!(Settings::from_stored(&Value::Null), defaults);
   }
@@ -191,6 +231,9 @@ mod tests {
       ("fontFamily", text("Arial\nBlack")),
       ("fontFamily", number(1.0)),
       ("usePingPackets", number(1.0)),
+      ("background", text("white")),
+      ("background", text("")),
+      ("background", number(1.0)),
     ] {
       assert!(
         Settings::parse(&with(std::slice::from_ref(&patch))).is_err(),
@@ -203,8 +246,10 @@ mod tests {
       ("intervalSeconds", number(10.0)),
       ("fontSizePt", number(54.0)),
       ("fontFamily", text(&"a".repeat(64))),
+      ("background", text("transparent")),
     ]))
     .unwrap();
+    assert_eq!(accepted.background, Background::Transparent);
     assert_eq!(accepted.template.chars().count(), 200);
     assert_eq!(accepted.interval_seconds, 10);
     assert_eq!(accepted.font_size_pt, 54);
@@ -226,6 +271,11 @@ mod tests {
     assert_eq!(settings.font_family, "Consolas");
     assert_eq!(settings.interval_seconds, 3);
     assert_eq!(settings.template, Settings::default().template);
+    assert_eq!(settings.background, Background::Black);
+    let transparent = Settings::from_stored(&map([("background", text("transparent"))]));
+    assert_eq!(transparent.background, Background::Transparent);
+    let invalid = Settings::from_stored(&map([("background", text("white"))]));
+    assert_eq!(invalid.background, Background::Black);
   }
 
   #[test]
