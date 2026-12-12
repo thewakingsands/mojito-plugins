@@ -5,7 +5,6 @@ export const officialTemplates = [
   'horizoverlay',
   'cmskin',
   'mopimopi1',
-  'mopimopi2',
   'ikegami',
   'ember',
   'amethyst',

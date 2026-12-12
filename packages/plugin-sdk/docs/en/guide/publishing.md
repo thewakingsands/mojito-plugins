@@ -32,10 +32,10 @@ A `catalog.json` with only one plugin looks like this:
       "version": "0.1.0",
       "apiVersion": "^1.0.0",
       "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1070,
-      "sha256": "997e9d934ba94177452e7bd28c31059f8f783344bfdc57a43d2fb2b6292d46c0",
-      "manifest": { "schemaVersion": 1, "id": "example.my-plugin", "version": "0.1.0", "…": "…" },
-      "signer": "b41bf8d761518122af79386884bf5e4b47b6d23a48aa14df17c2fb2c011232ac",
+      "size": 1110,
+      "sha256": "9981c2e900406807b3542f367984634eaf6de7287c548dece50023bc76875fc2",
+      "manifest": { "schemaVersion": 1, "id": "example.my-plugin", "version": "0.1.0", "category": "feature", "…": "…" },
+      "signer": "dc26b548c925bcd40586d5376d57e94c53cc62e7d83d5476d55433992b617361",
       "changelog": "The first version."
     }
   ]
@@ -73,6 +73,7 @@ LookingGrass checks `catalog.json` very strictly, because it describes the code 
 - Each plugin can appear only once in `catalog.json`.
 - A release entry can contain only the fields in the table above. Any other field is not allowed.
 - `pluginId`, `version`, `apiVersion`, `os` and `arch` have to match the `manifest` in the entry.
+- The plugin's category is written only as `category` in the `manifest`; a release entry has no `category` field of its own. If the entry's `manifest` differs from the one in the package, LookingGrass refuses to install it, even when only `category` differs and both values are valid.
 
 If even one entry doesn't meet the requirements, the whole `catalog.json` fails to load, and users see the message “获取插件仓库目录失败” (Failed to fetch the plugin repository catalog) on the “插件” page. LookingGrass then keeps using the content from the last successful fetch, so users can't see anything from this change, including new versions of other plugins. So after each change to `catalog.json`, test it locally first. See [Testing locally](#testing-locally) below.
 
@@ -148,7 +149,7 @@ Run `verify`, and following the instructions in [Getting the release entry detai
       "version": "0.1.0",
       "apiVersion": "^1.0.0",
       "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1070,
+      "size": 1110,
       "sha256": "…",
       "manifest": { "…": "copied as it is from metadata.manifest" },
       "signer": "…",
@@ -224,6 +225,8 @@ Your plugin already has users, and now you want to publish version 0.2.0:
 3. Use `verify` to get the new release entry details.
 4. In `catalog.json`, replace this plugin's entry with the new version's information. Each plugin can appear only once, so change the original entry directly instead of adding a new one.
 5. Commit and push. Leave the old version's `.lgpkg` file where it is.
+
+If a package you published earlier has no `category`, newer versions of LookingGrass reject its entry. Add `category` to `plugin.json`, raise `version`, sign and package it again, and update the entry from the new package. Editing only the `manifest` in `catalog.json` doesn't help, because it has to match the signed manifest in the package. For users who installed an old version, the plugin list shows it as unreadable (“无法读取”) when the current version or the version they could roll back to lacks the field. If they remove the plugin, its data may be deleted with it.
 
 The next time the user starts LookingGrass or clicks “检查更新”, they see the new version and its release notes under “更新” on the “插件” page. After the user clicks “更新”, LookingGrass downloads and installs the new version. Updates aren't installed automatically, and need the user's confirmation.
 

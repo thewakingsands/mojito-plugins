@@ -19,6 +19,7 @@ The first file is `plugin.json`, the plugin's manifest. LookingGrass uses it to 
   "name": "Hello LookingGrass",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read"],
   "networkOrigins": []
@@ -29,6 +30,7 @@ The most important fields are:
 
 - `id` is the plugin's unique identifier, written as `<namespace>.<plugin name>`. Once the plugin is published, it can't be changed.
 - `apiVersion` is the range of Plugin API versions the plugin is compatible with. Write `^1.0.0`.
+- `category` is the plugin's main use. It is required and must be `"feature"` (feature plugin) or `"overlay"`. This plugin shows no overlay, so it writes `"feature"`.
 - `entry` points to the plugin's background file. `"kind": "worker"` means the background is a JavaScript module, which LookingGrass runs in a separate Web Worker.
 - `capabilities` lists the permissions the plugin needs. This plugin only reads the session state, so it requests only `session.read`.
 - `networkOrigins` lists the websites the plugin may access. This plugin doesn't use the network, so it is an empty array.

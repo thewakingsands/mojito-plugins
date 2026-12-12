@@ -32,10 +32,10 @@
       "version": "0.1.0",
       "apiVersion": "^1.0.0",
       "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1070,
-      "sha256": "997e9d934ba94177452e7bd28c31059f8f783344bfdc57a43d2fb2b6292d46c0",
-      "manifest": { "schemaVersion": 1, "id": "example.my-plugin", "version": "0.1.0", "…": "…" },
-      "signer": "b41bf8d761518122af79386884bf5e4b47b6d23a48aa14df17c2fb2c011232ac",
+      "size": 1110,
+      "sha256": "9981c2e900406807b3542f367984634eaf6de7287c548dece50023bc76875fc2",
+      "manifest": { "schemaVersion": 1, "id": "example.my-plugin", "version": "0.1.0", "category": "feature", "…": "…" },
+      "signer": "dc26b548c925bcd40586d5376d57e94c53cc62e7d83d5476d55433992b617361",
       "changelog": "第一个版本。"
     }
   ]
@@ -73,6 +73,7 @@
 - 每个插件在 `catalog.json` 中只能出现一次。
 - 发布条目中只能包含上表中的字段，多出任何其他字段都不行。
 - `pluginId`、`version`、`apiVersion`、`os` 和 `arch` 需要与条目中的 `manifest` 一致。
+- 插件的分类只写在 `manifest` 的 `category` 中，发布条目不另设 `category` 字段。条目中的 `manifest` 与包中的不一致时，即使只是 `category` 不同，两个值也都合法，透镜草也会拒绝安装。
 
 只要有一个条目不符合要求，整个 `catalog.json` 都无法加载，用户会在“插件”页看到“获取插件仓库目录失败”的提示。这时，透镜草会继续使用上一次成功获取的内容，所以这次修改中的所有内容，包括其他插件的新版本，用户都看不到。所以，每次修改 `catalog.json` 以后，请先在本机测试一遍，见下文的[在本机测试](#在本机测试)。
 
@@ -148,7 +149,7 @@ https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg
       "version": "0.1.0",
       "apiVersion": "^1.0.0",
       "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1070,
+      "size": 1110,
       "sha256": "…",
       "manifest": { "…": "从 metadata.manifest 原样复制" },
       "signer": "…",
@@ -233,6 +234,8 @@ python -m http.server 18080 --bind 127.0.0.1
 - 兼容用户的透镜草当前的 Plugin API 版本。
 
 如果新版本申请了新的权限，请在 `changelog` 中说明原因，让用户知道为什么需要这项权限。
+
+以前打包的插件如果没有 `category`，新版透镜草会拒绝这个条目。请在 `plugin.json` 中补上 `category`，提高 `version`，重新签名打包，再用新包的信息更新条目。只修改 `catalog.json` 中的 `manifest` 不起作用，因为它必须与包中经过签名的 manifest 一致。已经安装旧版本的用户，如果当前版本或可以回退的版本缺少这个字段，插件列表中会显示“无法读取”。用户主动移除这个插件时，插件的数据可能会一起被删除。
 
 如果只是更换了下载地址，文件本身没有变化，就不需要重新打包，修改 `downloadUrl` 即可。
 

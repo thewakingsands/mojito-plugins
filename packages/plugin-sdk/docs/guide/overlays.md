@@ -10,6 +10,8 @@
 
 本章依次介绍这些内容。阅读本章之前，请先阅读[页面](./pages.md)和[页面与后台通信](./views.md)。
 
+如果用户安装你的插件主要是为了添加悬浮窗、模板或皮肤，请在 `plugin.json` 中写 `"category": "overlay"`，插件仓库会把它列在“悬浮窗”中。插件也可以带有后台逻辑或设置页。反过来，以统计、日志、语音等功能为主、顺便提供悬浮窗的插件，仍然写 `"category": "feature"`。一个插件只能选一种，见[主要用途](../reference/manifest.md#category)。
+
 ## 注册悬浮窗
 
 后台用 `context.ui.registerOverlay` 注册悬浮窗。它和注册功能页一样需要 `ui.register` 权限，参数也类似，但没有 `placement` 和 `icon`，并且需要提供悬浮窗默认的尺寸 `defaultSize`：

@@ -12,7 +12,7 @@ pnpm --filter @ffcafe/mojito-plugin-raidboss build
 pnpm --filter @ffcafe/mojito-raidboss-tools build
 node packages/raidboss-tools/dist/cli.js \
   --key /path/to/private-key.json \
-  --id author.raidboss-rules --name 'My Raidboss rules' --version 1.0.0 \
+  --id author.raidboss-rules --name 'My Raidboss rules' --version 1.0.0 --category overlay \
   --entry /path/to/rules.ts --timeline /path/to/timeline.txt \
   --out /path/to/MyRaidbossRules.lgpkg
 ```
@@ -21,6 +21,10 @@ node packages/raidboss-tools/dist/cli.js \
 时间轴以文件名为键，文件名重复会失败。更新规则时保持明确且稳定的 `set.id` 和 `trigger.id`。
 没有 ID 的 set 以其入口相对于公共入口目录的路径作为备用标识。使用社区自己的插件 ID，不能与
 `ffcafe.raidboss` 相同。
+
+`--category` 必须且只能传一次，取值 `feature`（功能插件）或 `overlay`（悬浮窗），按规则包的主要用途选择，
+写入插件清单后决定它在插件仓库里归入哪一类。工具不沿用官方 Raidboss 的选择；缺少、重复或取值非法时
+构建失败，也不会写出或覆盖输出文件。
 
 重新构建并安装已有社区规则包，即可使用「信息」「注意」「警报」语音频道。沿用原插件 ID 后，
 「信息」会继续使用原默认频道的音色和优先级。

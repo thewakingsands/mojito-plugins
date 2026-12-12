@@ -45,6 +45,7 @@ Here is a typical manifest. This plugin reads the player's combat state and show
   "name": "Combat timer",
   "version": "1.0.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": [],
@@ -74,6 +75,12 @@ The plugin's own version number, such as `1.0.0`. You need to change it every ti
 ### `apiVersion`
 
 The range of Plugin API versions the plugin is compatible with. Write `^1.0.0`. The plugin can start only when this range includes LookingGrass's current Plugin API version; see [Plugin API version range](#plugin-api-version-range) below.
+
+### `category`
+
+The plugin's main use, which decides whether the plugin repository lists it as a feature plugin or as an overlay. Write `"feature"` when people install it mainly for a feature such as statistics, logs, speech or a data service, and `"overlay"` when they install it mainly to add an overlay, template or skin.
+
+A plugin with both uses still picks one. The timer above has both a page and an overlay, but people use it mainly to time fights, so it writes `"feature"`. LookingGrass does not decide for you from the permissions or the registered pages, and does not fill in a default when the field is missing. For the exact rules, see [Manifest fields](../reference/manifest.md#category).
 
 ### `entry`
 
@@ -225,6 +232,8 @@ The paths written in the manifest, and the path of every file in the plugin pack
 | Symptom | Cause |
 | --- | --- |
 | The message `Unknown field` | A field name is misspelled, or you wrote a field the manifest doesn't support. |
+| The message `Missing field` | A required field is missing, for example `category` hasn't been written yet. |
+| The message `Invalid category` | `category` isn't `"feature"` or `"overlay"`; for example it was written as `"Feature"`, `"all"` or an array. |
 | The message `Invalid plugin ID` | The ID contains uppercase letters, spaces or more than one dot. |
 | The message `Network origin must be a canonical http: or https: origin` | The address has an extra trailing `/`, or has a path. |
 | Start fails with the reason `not_found` | The file `entry.path` points to isn't in the plugin package. Build first, then check the path. |
@@ -234,7 +243,7 @@ The paths written in the manifest, and the path of every file in the plugin pack
 ## Summary
 
 - A plugin package is a directory with `plugin.json` in its root, containing the built files.
-- `plugin.json` declares the plugin's ID, name, version, entry, permissions and the websites it may access, and LookingGrass checks it strictly.
+- `plugin.json` declares the plugin's ID, name, version, main use, entry, permissions and the websites it may access, and LookingGrass checks it strictly.
 - An ID consists of lowercase letters, digits, hyphens and underscores, with one dot in the middle. Don't change it after publishing.
 - `version` is the plugin's own version, and `apiVersion` is the range of Plugin API versions the plugin needs. Write `^1.0.0`.
 - The entry file is a JavaScript module that exports `activate`, and runs in a browser Web Worker.

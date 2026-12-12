@@ -1,5 +1,11 @@
 import { parse as parseVersion, satisfies, validRange } from 'semver'
-import { defaultStorageLimits, type Manifest, storageLimits } from './manifest.js'
+import {
+  defaultStorageLimits,
+  type Manifest,
+  type PluginCategory,
+  pluginCategories,
+  storageLimits,
+} from './manifest.js'
 import { ordinaryCapabilities, sensitiveCapabilities } from './types.js'
 
 export function check(condition: unknown, message: string): asserts condition {
@@ -58,7 +64,7 @@ export function range(value: unknown): string {
   return s
 }
 /** The plugin API this host implements; manifests and catalog releases declare a range that must include it */
-export const pluginApiVersion = '1.0.0'
+export const pluginApiVersion = '1.0.1'
 export function supportsApiVersion(value: string): boolean {
   return satisfies(pluginApiVersion, range(value))
 }
@@ -102,20 +108,39 @@ export function serviceId(value: unknown): { pluginId: string; name: string } {
   check(slash > 0, 'Service names are written as pluginId/name')
   return { pluginId: id(s.slice(0, slash)), name: localServiceName(s.slice(slash + 1)) }
 }
+/** The category exactly as written; hosts filter by `all`, but a manifest never declares it */
+export function category(value: unknown): PluginCategory {
+  check(
+    pluginCategories.includes(value as PluginCategory),
+    `Invalid category: expected ${pluginCategories.map((item) => JSON.stringify(item)).join(' or ')}`,
+  )
+  return value as PluginCategory
+}
 function strings(value: unknown): string[] {
   check(Array.isArray(value), 'Expected string array')
   return value.map(text)
 }
 
-export type { Manifest } from './manifest.js'
+export type { Manifest, PluginCategory } from './manifest.js'
 export function manifest(input: unknown): Manifest {
   const o = object(input)
-  requiredFields(o, ['schemaVersion', 'id', 'name', 'version', 'apiVersion', 'entry', 'capabilities', 'networkOrigins'])
+  requiredFields(o, [
+    'schemaVersion',
+    'id',
+    'name',
+    'version',
+    'apiVersion',
+    'category',
+    'entry',
+    'capabilities',
+    'networkOrigins',
+  ])
   check(o.schemaVersion === 1, 'Unsupported manifest schema')
   id(o.id)
   text(o.name)
   version(o.version)
   range(o.apiVersion)
+  category(o.category)
   for (const key of ['author', 'description', 'homepage', 'license']) if (o[key] !== undefined) text(o[key])
   const entry = object(o.entry)
   const path = resourcePath(entry.path)

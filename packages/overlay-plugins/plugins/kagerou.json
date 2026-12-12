@@ -4,8 +4,9 @@
   "name": "Kagerou",
   "description": "悬浮窗插件。Material Design 风格的伤害统计，显示项目与样式均可自定义。",
   "author": "hibiya",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

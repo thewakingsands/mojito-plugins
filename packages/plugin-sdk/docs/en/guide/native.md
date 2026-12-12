@@ -44,6 +44,7 @@ A native plugin's `entry` must state the DLL's path, the platform it runs on and
   "name": "Native session notes example",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": {
     "kind": "native",
     "path": "mojito_native_example.dll",

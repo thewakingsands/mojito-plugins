@@ -9,6 +9,7 @@ const manifest = {
   name: 'Package test',
   version: '1.0.0',
   apiVersion: '^1.0.0',
+  category: 'feature',
   entry: { kind: 'worker', path: 'backend/main.mjs' },
   capabilities: [],
 }
@@ -53,6 +54,7 @@ test('Copy and LZMA2 return complete-file catalog metadata', () => {
     const bytes = packFiles(files(), key, compression)
     const result = verifyPackage(bytes)
     assert.deepEqual(result.metadata.manifest, manifest)
+    assert.equal(result.metadata.manifest.category, 'feature')
     assert.equal(result.signatureValid, true)
     assert.equal(result.size, bytes.length)
     assert.equal(result.sha256, hash(bytes))

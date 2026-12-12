@@ -4,8 +4,9 @@
   "name": "Amethyst",
   "description": "悬浮窗插件。韩服社区制作的伤害统计，可为每个职业单独设置背景色。",
   "author": "lalafellsleep",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

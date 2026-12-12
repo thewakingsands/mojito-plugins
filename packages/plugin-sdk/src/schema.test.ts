@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { ttsChannels } from './manifest.js'
 import { id, manifest, pluginApiVersion, serviceId, supportsApiVersion } from './schema.js'
@@ -8,6 +9,7 @@ const base = {
   name: 'Fixture',
   version: '1.0.0',
   apiVersion: '^1.0.0',
+  category: 'feature',
   entry: { kind: 'worker', path: 'worker.js' },
   capabilities: ['events.read', 'identity.read'],
   networkOrigins: ['https://example.com', 'http://192.168.1.10:8080'],
@@ -17,6 +19,52 @@ const native = {
   ...base,
   entry: { kind: 'native', path: 'plugin.dll', os: 'win32', arch: 'x64', abiVersion: 1 },
 }
+
+it('requires one of the two categories, for worker and native plugins alike', () => {
+  for (const input of [base, native]) {
+    for (const category of ['feature', 'overlay']) expect(manifest({ ...input, category }).category).toBe(category)
+    const { category: _, ...missing } = input
+    expect(() => manifest(missing)).toThrow('Missing field')
+    for (const category of [
+      '',
+      ' ',
+      'Feature',
+      'OVERLAY',
+      ' feature',
+      'overlay ',
+      'all',
+      'tool',
+      ['feature'],
+      { feature: true },
+      0,
+      1,
+      true,
+      false,
+      null,
+      undefined,
+    ])
+      expect(() => manifest({ ...input, category }), JSON.stringify(category)).toThrow(
+        'Invalid category: expected "feature" or "overlay"',
+      )
+  }
+})
+
+it("keeps the author's category whatever the plugin provides or shows", () => {
+  const provider = {
+    ...base,
+    category: 'feature',
+    capabilities: ['events.read', 'ui.register', 'ui.overlayplugin', 'services.provide'],
+    services: { provides: [{ name: 'overlay', version: '1.0.0' }] },
+  }
+  expect(manifest(provider).category).toBe('feature')
+  const skin = {
+    ...base,
+    category: 'overlay',
+    services: { consumes: [{ name: 'ffcafe.combat-statistics/overlay', versionRange: '^1.0.0', optional: false }] },
+  }
+  expect(manifest(skin).category).toBe('overlay')
+  expect(manifest({ ...native, category: 'overlay' }).category).toBe('overlay')
+})
 
 it('accepts an optional administrator requirement for native plugins', () => {
   expect(manifest(native).requiresAdmin).toBeUndefined()
@@ -115,8 +163,20 @@ it('takes TTS channels whose ids are service names, and always has a default cha
   expect(() => manifest({ ...base, tts: { channels: [tts.channels[0], tts.channels[0]] } })).toThrow(/Duplicate/)
 })
 
-it('accepts ranges that include Plugin API 1.0.0 and rejects the rest', () => {
-  expect(pluginApiVersion).toBe('1.0.0')
-  for (const range of ['^1.0.0', '1.x', '>=1.0.0']) expect(supportsApiVersion(range)).toBe(true)
-  for (const range of ['^1.0.1', '^1.1.0', '^2.0.0', '^2.6.0', '<1.0.0']) expect(supportsApiVersion(range)).toBe(false)
+it('accepts ranges that include Plugin API 1.0.1 and rejects the rest', () => {
+  expect(pluginApiVersion).toBe('1.0.1')
+  for (const range of ['^1.0.0', '^1.0.1', '1.x', '>=1.0.0']) expect(supportsApiVersion(range)).toBe(true)
+  for (const range of ['1.0.0', '^1.1.0', '^2.0.0', '^2.6.0', '<1.0.0']) expect(supportsApiVersion(range)).toBe(false)
+})
+
+it.each([
+  'plugin-worker',
+  'plugin-native-rust',
+  'plugin-views',
+  'tts-provider',
+  'overlayplugin-fixture',
+  'catalog/plugin',
+])('the %s example declares a valid category', (example) => {
+  const source = JSON.parse(readFileSync(new URL(`../../../examples/${example}/plugin.json`, import.meta.url), 'utf8'))
+  expect(manifest(source).category).toBe('feature')
 })

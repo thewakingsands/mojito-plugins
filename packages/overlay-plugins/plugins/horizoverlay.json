@@ -4,8 +4,9 @@
   "name": "Horizoverlay",
   "description": "悬浮窗插件。横向单行布局的伤害统计，显示各成员的 DPS、伤害占比与 HPS，以及战斗时长和团队 DPS。",
   "author": "BSIDES",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

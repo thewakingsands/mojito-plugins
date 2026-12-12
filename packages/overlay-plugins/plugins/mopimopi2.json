@@ -6,6 +6,7 @@
   "author": "HAERU",
   "version": "0.2.1",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

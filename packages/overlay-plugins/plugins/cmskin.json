@@ -4,8 +4,9 @@
   "name": "CMSkin",
   "description": "悬浮窗插件。中文伤害统计，可查看成员的详细数据，并提供迷你与透明模式。",
   "author": "CanisMinor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

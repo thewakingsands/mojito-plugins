@@ -16,6 +16,7 @@ export const worker = {
   name: 'Cast notice',
   version: '1.0.0',
   apiVersion: '^1.0.0',
+  category: 'feature',
   entry: { kind: 'worker', path: 'worker.js' },
   capabilities: ['events.read'],
   networkOrigins: [],
@@ -23,8 +24,20 @@ export const worker = {
 
 export const native = {
   ...worker,
+  category: 'overlay',
   entry: { kind: 'native', path: 'plugin.dll', os: 'win32', arch: 'x64', abiVersion: 1 },
 } satisfies Manifest
+
+export function categories() {
+  const { category: _, ...uncategorized } = worker
+  // @ts-expect-error Every manifest names its category.
+  const missing: Manifest = uncategorized
+  // @ts-expect-error The host filters by all, but a manifest never declares it.
+  const all: Manifest = { ...worker, category: 'all' }
+  // @ts-expect-error A plugin has exactly one category.
+  const both: Manifest = { ...worker, category: ['feature', 'overlay'] }
+  return [missing, all, both]
+}
 
 export function subscriptions(events: EventsService, packets: PacketsService) {
   events.subscribe('castStarted', ({ items }) => {

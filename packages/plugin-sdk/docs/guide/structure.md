@@ -45,6 +45,7 @@ dist/
   "name": "战斗计时器",
   "version": "1.0.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": [],
@@ -74,6 +75,12 @@ manifest 格式本身的版本，目前固定为 `1`。它描述的是 `plugin.j
 ### `apiVersion`
 
 插件兼容的 Plugin API 版本范围，请写 `^1.0.0`。只有当这个范围包含透镜草当前的 Plugin API 版本时，插件才能启动，详见下文的 [Plugin API 版本范围](#plugin-api-版本范围)。
+
+### `category`
+
+插件的主要用途，决定插件仓库把它列为“功能插件”还是“悬浮窗”。用户安装它主要是为了统计、日志、语音、数据服务等功能时，写 `"feature"`；主要是为了添加悬浮窗、模板或皮肤时，写 `"overlay"`。
+
+两种用途都有的插件也只能选一个。上面的计时器同时提供页面和悬浮窗，但用户主要用它计时，所以写 `"feature"`。透镜草不会根据权限或注册的页面替你判断，也不会在缺少这个字段时补上默认值。准确的取值规则见 [Manifest 字段](../reference/manifest.md#category)。
 
 ### `entry`
 
@@ -225,6 +232,8 @@ manifest 中写的路径，以及插件包中每一个文件的路径，都需�
 | 现象 | 原因 |
 | --- | --- |
 | 提示 `Unknown field` | 字段名拼错了，或者写了 manifest 不支持的字段。 |
+| 提示 `Missing field` | 缺少必需的字段，例如还没有写 `category`。 |
+| 提示 `Invalid category` | `category` 不是 `"feature"` 或 `"overlay"`，例如写成了 `"Feature"`、`"all"` 或数组。 |
 | 提示 `Invalid plugin ID` | ID 中有大写字母、空格或多个点。 |
 | 提示 `Network origin must be a canonical http: or https: origin` | 地址结尾多了 `/`，或者带有路径。 |
 | 启动失败，原因为 `not_found` | `entry.path` 指向的文件不在插件包中。请先构建，再检查路径。 |
@@ -234,7 +243,7 @@ manifest 中写的路径，以及插件包中每一个文件的路径，都需�
 ## 小结
 
 - 插件包是一个根目录中有 `plugin.json` 的目录，里面放的是构建好的文件。
-- `plugin.json` 声明了插件的 ID、名称、版本、入口、权限和可以访问的网站，透镜草会严格检查它。
+- `plugin.json` 声明了插件的 ID、名称、版本、主要用途、入口、权限和可以访问的网站，透镜草会严格检查它。
 - ID 由小写字母、数字、短横线和下划线组成，中间有一个点。发布以后不要修改它。
 - `version` 是插件自己的版本，`apiVersion` 是插件需要的 Plugin API 版本范围，写 `^1.0.0` 即可。
 - 入口文件是一个导出 `activate` 的 JavaScript 模块，运行在浏览器的 Web Worker 中。

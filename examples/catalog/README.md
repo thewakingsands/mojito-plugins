@@ -24,7 +24,10 @@ Each release requires `pluginId`, `version`, `apiVersion`, `downloadUrl`, `size`
 plugin's details before downloading) and `signer` (the SHA-256 fingerprint of its
 signing key). `changelog` is optional. Native plugins specify `os: win32`
 and `arch: x64` together; Worker plugins omit both. Signatures are embedded in the
-package; catalogs do not have a `signatureUrl` field.
+package; catalogs do not have a `signatureUrl` field. The plugin's category is the
+`category` in the signed manifest (`feature` here); a release has no `category` field of
+its own, and an entry whose manifest differs from the package, even in `category` alone,
+is refused at install.
 
 Build the CLI and verify the example locally:
 

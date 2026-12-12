@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, generateKeyPairSync } from 'node:crypto'
-import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { verifyPackage } from '../packages/package/dist/index.js'
+import { officialBuilds, packOfficial } from './pack-official.mjs'
 import { gitRevision } from './source-links.mjs'
 
 const templates = [
@@ -32,8 +33,72 @@ const native = [
   'ping',
 ]
 
+const root = fileURLToPath(new URL('../', import.meta.url))
+
+// Lists every file under a directory with its contents, or null when the directory does not exist.
+async function snapshot(directory) {
+  try {
+    const entries = await readdir(directory, { recursive: true, withFileTypes: true })
+    const files = entries.filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name))
+    return Object.fromEntries(
+      await Promise.all(
+        files.sort().map(async (file) => [path.relative(directory, file), await readFile(file, 'utf8')]),
+      ),
+    )
+  } catch (error) {
+    if (error.code === 'ENOENT') return null
+    throw error
+  }
+}
+
+test('a build with a missing or invalid category stops packing before anything is signed or removed', async () => {
+  const builds = await mkdtemp(path.join(tmpdir(), 'official-builds-'))
+  try {
+    for (const [, directory] of officialBuilds)
+      await cp(path.join(root, directory, 'plugin.json'), path.join(builds, directory, 'plugin.json'))
+    const outputs = {
+      absent: path.join(builds, 'absent'),
+      previous: path.join(builds, 'previous'),
+    }
+    await mkdir(outputs.previous)
+    await writeFile(path.join(outputs.previous, 'ffcafe.overlay-ember-0.2.0.lgpkg'), 'previous package')
+    await writeFile(path.join(outputs.previous, 'SHA256SUMS'), 'previous checksums')
+    const previous = await snapshot(outputs.previous)
+    for (const [, directory] of [officialBuilds[0], officialBuilds.at(-1)]) {
+      const file = path.join(builds, directory, 'plugin.json')
+      const valid = await readFile(file, 'utf8')
+      for (const [label, category, message] of [
+        ['missing', undefined, /Missing field/],
+        ['all', 'all', /Invalid category/],
+        ['an array', ['overlay'], /Invalid category/],
+      ]) {
+        const { category: _, ...rest } = JSON.parse(valid)
+        await writeFile(file, JSON.stringify(category === undefined ? rest : { ...rest, category }))
+        for (const output of Object.values(outputs)) {
+          let signed = 0
+          await assert.rejects(
+            packOfficial({ root: builds, output, sign: () => signed++ }),
+            (error) => error.message.startsWith(`${directory}/plugin.json: `) && message.test(error.message),
+            `${directory} with ${label} category`,
+          )
+          assert.equal(signed, 0)
+        }
+        assert.equal(await snapshot(outputs.absent), null)
+        assert.deepEqual(await snapshot(outputs.previous), previous)
+      }
+      await writeFile(file, valid)
+    }
+    for (const [, directory] of officialBuilds)
+      assert.deepEqual(
+        JSON.parse(await readFile(path.join(builds, directory, 'plugin.json'), 'utf8')),
+        JSON.parse(await readFile(path.join(root, directory, 'plugin.json'), 'utf8')),
+      )
+  } finally {
+    await rm(builds, { recursive: true, force: true })
+  }
+})
+
 test('official packages and checksums contain only the approved plugins', async () => {
-  const root = fileURLToPath(new URL('../', import.meta.url))
   const output = path.join(root, 'dist/official')
   const sources = path.join(root, 'packages/overlay-plugins/dist/sources')
   const cli = path.join(root, 'target/release', `mojito-package${process.platform === 'win32' ? '.exe' : ''}`)
@@ -67,6 +132,12 @@ test('official packages and checksums contain only the approved plugins', async 
       }),
     ])
     const expected = manifests.map((m) => `${m.id}-${m.version}.lgpkg`).sort()
+    assert.equal(expected.length, 18)
+    assert.deepEqual(
+      manifests.filter((m) => m.category === 'feature').map((m) => m.id),
+      ['ffcafe.act-log', 'ffcafe.combat-statistics', 'ffcafe.tts-deepseek'],
+    )
+    assert.equal(manifests.filter((m) => m.category === 'overlay').length, 15)
     for (const scenario of ['clean', 'stale']) {
       if (scenario === 'stale') {
         await mkdir(output, { recursive: true })
@@ -95,6 +166,8 @@ test('official packages and checksums contain only the approved plugins', async 
         const { metadata, signer, files } = verifyPackage(await readFile(file))
         assert.equal(signer.fingerprint, fingerprint)
         const packaged = metadata.manifest
+        assert.deepEqual(JSON.parse(execFileSync(cli, ['read', file, 'plugin.json'], { encoding: 'utf8' })), packaged)
+        assert.equal(packaged.category, manifest.category)
         packaged.networkOrigins?.sort()
         manifest.networkOrigins?.sort()
         assert.deepEqual(packaged, manifest)

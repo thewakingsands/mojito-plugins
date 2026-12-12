@@ -2,8 +2,9 @@
   "schemaVersion": 1,
   "id": "ffcafe.matcha",
   "name": "Matcha",
-  "version": "4.0.0-mojito.12",
+  "version": "4.0.0-mojito.13",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

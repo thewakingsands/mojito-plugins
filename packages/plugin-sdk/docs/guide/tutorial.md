@@ -66,16 +66,18 @@ npm pkg set scripts.dev=vite "scripts.build=vite build" "scripts.typecheck=tsc -
   "name": "战斗计时器",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": []
 }
 ```
 
-与快速开始中的 manifest 相比，有两处需要注意：
+与快速开始中的 manifest 相比，有几处需要注意：
 
 - `entry.path` 需要写**构建后**的文件名 `entry.mjs`。我们会把 `dist` 目录登记到透镜草中，透镜草读取的是其中构建好的文件，而源码 `src/worker.ts` 不会出现在 `dist` 中。
 - `capabilities` 中声明了这个插件需要的全部权限：读取会话需要 `session.read`，读取玩家的战斗状态需要 `game.read`，注册页面和悬浮窗需要 `ui.register`。它们都是普通权限，用户安装插件时就会一并授予。保存设置使用的 `context.config` 不需要权限。
+- `category` 仍然写 `"feature"`。这个插件后面会添加悬浮窗，但用户安装它主要是为了侧栏中的计时功能。`category` 按主要用途选择，见[主要用途](../reference/manifest.md#category)。
 
 ### `tsconfig.json`
 

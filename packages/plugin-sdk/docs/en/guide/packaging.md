@@ -33,7 +33,7 @@ Whichever way you package, the thing you package is the plugin's **built directo
 
 If you build with a tool such as Vite, this is usually the `dist` directory the build writes to. For the structure of the directory, see [Plugin structure](./structure.md).
 
-Before packaging, make sure `version` in `plugin.json` has been updated. Every release of the same plugin should use a new version number.
+Before packaging, make sure `version` in `plugin.json` has been updated and that `category` is written. Every release of the same plugin should use a new version number. A directory whose `category` is missing, or is anything other than `"feature"` or `"overlay"`, can't be packaged.
 
 ## Packaging in the browser
 
@@ -131,21 +131,21 @@ Both `pack` and `verify` print one line of JSON. Formatted, its content looks li
 {
   "metadata": {
     "formatVersion": 1,
-    "manifest": { "id": "example.static-catalog", "version": "1.0.0", "…": "…" },
-    "archiveSha256": "012604a1…",
-    "archiveSize": 351
+    "manifest": { "id": "example.static-catalog", "version": "1.0.0", "category": "feature", "…": "…" },
+    "archiveSha256": "19377e84…",
+    "archiveSize": 363
   },
   "signer": {
-    "publicKey": "gYyh0sOj…",
-    "fingerprint": "b41bf8d761518122af79386884bf5e4b47b6d23a48aa14df17c2fb2c011232ac"
+    "publicKey": "1QtddVrm…",
+    "fingerprint": "dc26b548c925bcd40586d5376d57e94c53cc62e7d83d5476d55433992b617361"
   },
   "signatureValid": true,
   "files": [
     { "path": "entry.mjs", "size": 30 },
-    { "path": "plugin.json", "size": 243 }
+    { "path": "plugin.json", "size": 268 }
   ],
-  "size": 1070,
-  "sha256": "997e9d93…"
+  "size": 1110,
+  "sha256": "9981c2e9…"
 }
 ```
 
@@ -185,6 +185,7 @@ When a page or the background reads a file from the package, LookingGrass unpack
 | The private key file already exists | Keep using this private key to package. If you really need a new private key, choose a different location to save it. |
 | The private key's location is inside a git working tree | Use your user directory instead, or confirm by adding `--allow-git`. |
 | `plugin.json` or the entry file is missing from the plugin directory | Build the plugin first, then check that `entry.path` is correct. |
+| The message `Missing field` or `Invalid category` | Write `"category": "feature"` or `"category": "overlay"` in `plugin.json` by the plugin's main use; see [Category](../reference/manifest.md#category). |
 | The private key or the output file is inside the plugin directory | Move them outside the plugin directory. |
 | The private key file is incomplete, or the public key doesn't match the private key | Use a complete Ed25519 private key JWK backup. |
 | The build output contains symbolic links, file names that would conflict on Windows, or exceeds the size limits | Adjust the build output. |

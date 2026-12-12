@@ -10,6 +10,8 @@ An overlay page is the same kind of thing as the feature pages from the previous
 
 This chapter covers each of these in turn. Before reading it, please read [Pages](./pages.md) and [Page and background communication](./views.md).
 
+If people install your plugin mainly to add an overlay, template or skin, write `"category": "overlay"` in `plugin.json`, and the plugin repository lists it under overlays. The plugin may still have backend logic or a settings page. A plugin that is mainly a feature such as statistics, logs or speech and also provides an overlay still writes `"category": "feature"`. A plugin picks only one; see [Category](../reference/manifest.md#category).
+
 ## Registering an overlay
 
 The background registers an overlay with `context.ui.registerOverlay`. Like registering a feature page, it requires the `ui.register` permission and takes similar parameters, but it has no `placement` or `icon`, and you need to provide the overlay's default size, `defaultSize`:

@@ -53,6 +53,7 @@ my-meter/
   "name": "我的伤害统计",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["ui.register", "ui.overlayplugin", "services.consume"],
   "networkOrigins": [],
@@ -64,7 +65,7 @@ my-meter/
 }
 ```
 
-这里声明了三项权限：
+用户安装这个插件是为了添加悬浮窗，所以 `category` 写 `"overlay"`。这里声明了三项权限：
 
 - `ui.register` 和 `ui.overlayplugin`：注册兼容 OverlayPlugin 的悬浮窗需要这两项权限。
 - `services.consume`：使用战斗统计插件提供的服务。`services.consumes` 中把这项服务声明为必需的，所以用户需要先安装并启用战斗统计，才能启用这个插件，透镜草也会先启动战斗统计。服务的详细介绍见[插件之间的服务](./services.md)。

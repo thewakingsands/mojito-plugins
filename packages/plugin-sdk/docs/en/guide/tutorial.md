@@ -66,16 +66,18 @@ Create the manifest in the project's root directory:
   "name": "Combat timer",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": []
 }
 ```
 
-Compared with the manifest in the Quick start, two things deserve attention:
+Compared with the manifest in the Quick start, a few things deserve attention:
 
 - `entry.path` must be the **built** file name `entry.mjs`. We'll register the `dist` directory with LookingGrass, and LookingGrass reads the built files in it, while the source `src/worker.ts` doesn't appear in `dist`.
 - `capabilities` declares all the permissions this plugin needs: reading the session requires `session.read`, reading the player's combat state requires `game.read`, and registering pages and overlays requires `ui.register`. They are all ordinary permissions, which are granted together when the user installs the plugin. `context.config`, which is used to save settings, needs no permission.
+- `category` is still `"feature"`. The plugin adds an overlay later, but people install it mainly for the timer in the sidebar. `category` follows the main use; see [Category](../reference/manifest.md#category).
 
 ### `tsconfig.json`
 

@@ -4,8 +4,9 @@
   "name": "Glass",
   "description": "悬浮窗插件。半透明玻璃质感的伤害统计，提供默认、深色与浅色三种主题，可切换伤害、治疗与承伤视图。",
   "author": "PiousVenom",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

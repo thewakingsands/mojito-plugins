@@ -13,6 +13,7 @@ LookingGrass ignores unknown manifest fields during validation and preserves the
 | `name` | `string` | Yes | The plugin's name. It can't be empty. |
 | `version` | `string` | Yes | The plugin's version number, in canonical SemVer format, for example `1.2.0`. |
 | `apiVersion` | `string` | Yes | The range of Plugin API versions the plugin is compatible with, written as a SemVer range. Write `^1.0.0`. |
+| `category` | `string` | Yes | The plugin's main use, `"feature"` or `"overlay"`. See [Category](#category). |
 | `entry` | `object` | Yes | The plugin's backend entry. See [Entry](#entry). |
 | `requiresAdmin` | `boolean` | No | Only a native plugin may set this to `true`. See [Administrator privileges](#requiresadmin). |
 | `capabilities` | `string[]` | Yes | The permissions the plugin needs. It can be an empty array. See the [permission list](./capabilities.md). |
@@ -39,6 +40,21 @@ LookingGrass identifies plugins by ID, and a plugin whose ID has been changed is
 ## `apiVersion`
 
 A SemVer range; write `^1.0.0`. The plugin can start only if this range includes LookingGrass's current Plugin API version. Otherwise startup fails with the error code `incompatible_version`.
+
+## `category`
+
+The plugin's main use, which decides where the plugin repository lists it. Pick exactly one of these values:
+
+| Value | Repository category | When to choose it |
+| --- | --- | --- |
+| `"feature"` | Feature plugin | People install it mainly for a feature such as statistics, logs, speech or a data service. It may also provide overlays. |
+| `"overlay"` | Overlay | People install it mainly to add an overlay, template or skin. It may also have backend logic or a settings page. |
+
+A plugin with both uses still picks one, by its main use. For example, a statistics plugin that supplies data to skins chooses `"feature"`, and a skin that shows that data as a damage meter chooses `"overlay"`. LookingGrass does not infer the category from the entry, permissions, services or pages, and gives a plugin without the field no default.
+
+The value must match the table exactly. A missing field fails with `Missing field`; an empty string, a different case, surrounding spaces, `"all"`, an array, `null` and every other value fail with `Invalid category`. `all` is only the repository's "All" filter and can't be written in a manifest.
+
+This field is checked separately from `apiVersion`; keep writing `"apiVersion": "^1.0.0"`. An older package without the field no longer passes validation: add the field, raise `version`, sign the package again and update its catalog entry. See [Publishing](../guide/publishing.md).
 
 ## `entry`
 
@@ -128,6 +144,7 @@ Paths referenced in the manifest, and the paths of all files in the package, hav
   "name": "Duty Helper",
   "version": "1.0.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["game.read", "events.read", "ui.register", "tts.say", "services.consume"],
   "networkOrigins": ["https://api.example.com"],

@@ -6,11 +6,12 @@
       "version": "1.0.0",
       "apiVersion": "^1.0.0",
       "downloadUrl": "https://plugins.example.test/first.lgpkg",
-      "size": 1070,
-      "sha256": "997e9d934ba94177452e7bd28c31059f8f783344bfdc57a43d2fb2b6292d46c0",
+      "size": 1110,
+      "sha256": "9981c2e900406807b3542f367984634eaf6de7287c548dece50023bc76875fc2",
       "manifest": {
         "apiVersion": "^1.0.0",
         "capabilities": [],
+        "category": "feature",
         "entry": {
           "kind": "worker",
           "path": "entry.mjs"
@@ -21,7 +22,7 @@
         "schemaVersion": 1,
         "version": "1.0.0"
       },
-      "signer": "b41bf8d761518122af79386884bf5e4b47b6d23a48aa14df17c2fb2c011232ac"
+      "signer": "dc26b548c925bcd40586d5376d57e94c53cc62e7d83d5476d55433992b617361"
     }
   ]
 }

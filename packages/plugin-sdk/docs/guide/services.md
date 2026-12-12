@@ -30,6 +30,7 @@
   "name": "战斗计数",
   "version": "1.0.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "services.provide"],
   "networkOrigins": [],
@@ -42,6 +43,8 @@
 `name` 是服务在提供者内部的名称，只需要说明服务做什么，不需要包含插件 ID。它只能使用小写字母和数字，中间可以用点、短横线或下划线分隔。透镜草会在它前面加上提供者的插件 ID，所以其他插件看到的完整名称是 `example.combat-counter/combat-count`。
 
 `version` 是服务自己的版本号，使用 SemVer 格式。它与插件的版本号无关：插件更新了很多次，只要服务的用法没有变，服务的版本就可以保持不变。
+
+提供服务不会改变插件的 `category`。用户安装战斗计数是为了统计次数，所以它写 `"feature"`；即使它的服务主要供悬浮窗使用，也仍然按插件本身的主要用途选择。
 
 ### 提供服务
 
@@ -125,6 +128,7 @@ function stopSession() {
   "name": "战斗面板",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["services.consume", "ui.register"],
   "networkOrigins": [],

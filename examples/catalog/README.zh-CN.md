@@ -19,7 +19,9 @@ HTTPS 重定向不能降级到 HTTP。ETag 和 Last-Modified 是可选的。
 每个发布条目必须包含 `pluginId`、`version`、`apiVersion`、`downloadUrl`、`size`、`sha256`、
 `manifest`（插件包里签名的 `plugin.json`，透镜草在下载前用它显示插件的详情）和 `signer`（签名公钥的
 SHA-256 指纹）；`changelog` 可选。原生插件要同时指定 `os: win32` 和 `arch: x64`；Worker 插件两者都不写。
-签名内嵌在包中，仓库没有 `signatureUrl` 字段。
+签名内嵌在包中，仓库没有 `signatureUrl` 字段。插件的分类就是签名 manifest 中的 `category`（本示例为
+`feature`），发布条目不另设 `category` 字段；条目中的 manifest 与包中的不一致时，即使只有 `category`
+不同，也会被拒绝安装。
 
 构建 CLI 并在本地校验示例：
 

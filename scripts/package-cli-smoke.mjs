@@ -16,6 +16,8 @@ const inspection = JSON.parse(execFileSync(cli, ['verify', examplePackage], { en
 const manifest = JSON.parse(await readFile(path.join(example, 'plugin/plugin.json'), 'utf8'))
 assert.deepEqual(inspection.metadata.manifest, manifest)
 assert.equal(manifest.apiVersion, '^1.0.0')
+assert.equal(manifest.category, 'feature')
+assert.equal(inspection.metadata.manifest.category, 'feature')
 assert.deepEqual(manifest.capabilities, [])
 for (const file of ['plugin.json', manifest.entry.path]) {
   assert.deepEqual(
@@ -49,6 +51,7 @@ try {
     name: 'Package smoke',
     version: '1.0.0',
     apiVersion: '^1.0.0',
+    category: 'overlay',
     entry: { kind: 'worker', path: 'backend/index.mjs' },
     capabilities: { required: [], optional: [] },
     networkOrigins: [],
@@ -66,6 +69,10 @@ try {
     const verified = JSON.parse(execFileSync(cli, ['verify', output, packed.signer.fingerprint], { encoding: 'utf8' }))
     assert.equal(verified.signatureValid, true)
     assert.deepEqual(verified.metadata.manifest, manifest)
+    assert.equal(
+      JSON.parse(execFileSync(cli, ['read', output, 'plugin.json'], { encoding: 'utf8' })).category,
+      'overlay',
+    )
     assert.equal(execFileSync(cli, ['read', output, 'backend/依赖.mjs'], { encoding: 'utf8' }), 'export default 42')
     assert.throws(() => execFileSync(cli, ['verify', output, '0'.repeat(64)], { stdio: 'pipe' }))
     assert.throws(() => execFileSync(cli, ['pack', input, key, output, 'unsupported'], { stdio: 'pipe' }))

@@ -12,6 +12,7 @@ const plugins = readdirSync(directory)
 it.each(plugins)('$name declares a valid consumer of the statistics service', ({ source }) => {
   const plugin = manifest(source)
   expect(plugin.apiVersion).toBe('^1.0.0')
+  expect(plugin.category).toBe('overlay')
   expect(plugin.capabilities).toContain('identity.read')
   expect(plugin.capabilities.includes('tts.say')).toBe(
     ['ffcafe.overlay-ember', 'ffcafe.overlay-glass'].includes(plugin.id),

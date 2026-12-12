@@ -1,6 +1,6 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { generateKeyPairSync } from 'node:crypto'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -29,6 +29,7 @@ async function readPackage(bytes: Uint8Array) {
 afterEach(async () => {
   for (const path of directories.splice(0)) await rm(path, { recursive: true, force: true })
 })
+const cliScript = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
 const input = async (source: string) => {
   const root = await mkdtemp(join(tmpdir(), 'raidboss-tools-'))
   directories.push(root)
@@ -42,6 +43,7 @@ const input = async (source: string) => {
       id: 'community.synthetic',
       name: 'Synthetic collection',
       version: '1.0.0',
+      category: 'overlay' as 'feature' | 'overlay',
       entries: [entry],
     },
   }
@@ -232,4 +234,45 @@ it('loads generated registrations and closures into the runtime while keeping un
 it('rejects runtime module paths that cannot be resolved into the package', async () => {
   const f = await input('export default { id: "dynamic", initData: () => import(globalThis.modulePath) }')
   await expect(buildCommunity(f.options)).rejects.toThrow()
+})
+it.each(['feature', 'overlay'] as const)("keeps the author's %s category in the signed manifest", async (category) => {
+  const f = await input('export default { triggers: [] }')
+  const pkg = await readPackage(await buildCommunity({ ...f.options, category }))
+  expect(pkg.manifest.category).toBe(category)
+})
+it('refuses to build without a valid category', async () => {
+  const f = await input('export default { triggers: [] }')
+  const { category: _, ...missing } = f.options
+  await expect(buildCommunity(missing as typeof f.options)).rejects.toThrow('Invalid category')
+  for (const category of ['all', 'Feature', '', ['overlay']])
+    await expect(buildCommunity({ ...f.options, category } as unknown as typeof f.options)).rejects.toThrow(
+      'Invalid category',
+    )
+})
+it.each([
+  ['missing', []],
+  ['repeated with the same value', ['--category', 'overlay', '--category', 'overlay']],
+  ['repeated with different values', ['--category', 'feature', '--category', 'overlay']],
+  ['invalid', ['--category', 'all']],
+])('CLI exits with an error and writes nothing when the category is %s', async (_, category) => {
+  const f = await input('export default { triggers: [] }')
+  const key = join(f.root, 'private.jwk')
+  await writeFile(key, f.options.privateJwk)
+  const run = (out: string) =>
+    spawnSync(
+      process.execPath,
+      [cliScript, '--key', key, '--id', 'community.synthetic', '--name', 'Synthetic', '--version', '1.0.0']
+        .concat(category)
+        .concat(['--entry', f.entry, '--out', out]),
+      { encoding: 'utf8' },
+    )
+  const absent = join(f.root, 'absent.lgpkg')
+  const result = run(absent)
+  expect(result.status).not.toBe(0)
+  expect(result.stderr).toMatch(category.length === 2 ? /Invalid category/ : /--category feature\|overlay/)
+  await expect(access(absent)).rejects.toThrow()
+  const existing = join(f.root, 'existing.lgpkg')
+  await writeFile(existing, 'previous package')
+  expect(run(existing).status).not.toBe(0)
+  expect(await readFile(existing, 'utf8')).toBe('previous package')
 })

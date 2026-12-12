@@ -30,6 +30,7 @@ npm install --save-dev @ffcafe/mojito-plugin-sdk
 | `ordinaryCapabilities`、`sensitiveCapabilities` | 普通权限和敏感权限的名称，都是只读数组，见[权限列表](./capabilities.md)。 |
 | `iterateBatches(register)` | 把一个订阅转换为异步迭代器，见下文。 |
 | `Manifest` | manifest 的类型，见 [Manifest 字段](./manifest.md)。 |
+| `PluginCategory`、`pluginCategories` | manifest 中 `category` 的类型和全部取值 `['feature', 'overlay']`，见[主要用途](./manifest.md#category)。 |
 | `defaultStorageLimits` | 默认的存储预算：`{ totalBytes: 67108864, fileBytes: 3145728 }`。 |
 | `storageLimits(manifest)` | 返回某个 manifest 实际生效的存储预算。 |
 | `ttsChannels(manifest)` | 返回插件的全部语音频道，也就是 manifest 中声明的频道；没有列出 `default` 时，`default` 排在第一位。 |
@@ -55,9 +56,10 @@ npm install --save-dev @ffcafe/mojito-plugin-sdk
 
 | 导出 | 说明 |
 | --- | --- |
-| `pluginApiVersion` | 透镜草当前实现的 Plugin API 版本，目前为 `'1.0.0'`。 |
+| `pluginApiVersion` | 透镜草当前实现的 Plugin API 版本，目前为 `'1.0.1'`。 |
 | `supportsApiVersion(range)` | `range` 是否包含 `pluginApiVersion`。 |
-| `manifest(input)` | 按透镜草的规则检查一个 manifest，不符合时抛出错误，符合时返回 `Manifest`。 |
+| `manifest(input)` | 按透镜草的规则检查一个 manifest，不符合时抛出错误，符合时原样返回 `Manifest`，未知字段也会保留。 |
+| `category(value)` | 检查 `category` 是否为 `'feature'` 或 `'overlay'`，不符合时抛出 `Invalid category` 错误。 |
 | `id`、`version`、`range`、`resourcePath`、`networkOrigin`、`capability`、`localServiceName`、`serviceId`、`httpsUrl` | 分别检查插件 ID、版本号、版本范围、包内路径、`networkOrigins` 中的一项、权限名称、服务名称、完整的服务名称 `pluginId/name` 和 HTTPS 地址，不符合时抛出错误。 |
 | `check`、`object`、`fields`、`text` | 编写检查函数时使用的辅助函数。 |
 

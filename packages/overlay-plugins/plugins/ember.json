@@ -4,8 +4,9 @@
   "name": "Ember",
   "description": "悬浮窗插件。数据详尽的伤害统计，按标签页分别显示伤害、治疗、承伤与团队数据。",
   "author": "GoldenChrysus",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "apiVersion": "^1.0.0",
+  "category": "overlay",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"

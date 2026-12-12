@@ -4,6 +4,7 @@
   "name": "Static catalog example",
   "version": "1.0.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": [],
   "networkOrigins": []

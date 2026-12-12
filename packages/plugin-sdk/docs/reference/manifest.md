@@ -13,6 +13,7 @@
 | `name` | `string` | 是 | 插件的名称，不能为空。 |
 | `version` | `string` | 是 | 插件的版本号，使用规范的 SemVer 格式，例如 `1.2.0`。 |
 | `apiVersion` | `string` | 是 | 插件兼容的 Plugin API 版本范围，使用 SemVer 范围的写法。请写 `^1.0.0`。 |
+| `category` | `string` | 是 | 插件的主要用途，`"feature"` 或 `"overlay"`，见[主要用途](#category)。 |
 | `entry` | `object` | 是 | 插件的后台入口，见[入口](#entry)。 |
 | `requiresAdmin` | `boolean` | 否 | 只有原生插件可填 `true`。见[管理员权限](#requiresadmin)。 |
 | `capabilities` | `string[]` | 是 | 插件需要的权限，可以是空数组，见[权限列表](./capabilities.md)。 |
@@ -39,6 +40,21 @@
 ## `apiVersion`
 
 SemVer 范围，请写 `^1.0.0`。只有当这个范围包含透镜草当前的 Plugin API 版本时，插件才能启动，否则启动失败，错误码为 `incompatible_version`。
+
+## `category`
+
+插件的主要用途，决定插件仓库把它列在哪一类中。只能从下面两个值中选一个：
+
+| 值 | 仓库中的分类 | 什么时候选 |
+| --- | --- | --- |
+| `"feature"` | 功能插件 | 用户安装它主要是为了统计、日志、语音或数据服务等功能。插件可以同时提供悬浮窗。 |
+| `"overlay"` | 悬浮窗 | 用户安装它主要是为了添加悬浮窗、模板或皮肤。插件可以同时带有后台逻辑或设置页。 |
+
+两种用途都有的插件，也只按主要用途选一个。例如为皮肤提供数据的统计插件选 `"feature"`，使用这些数据显示伤害统计的皮肤选 `"overlay"`。透镜草不会根据入口、权限、服务或页面推断分类，也不会给缺少这个字段的插件设置默认值。
+
+值必须与上表完全一致：缺少字段时校验报 `Missing field`；空字符串、大小写不同、带空格、`"all"`、数组、`null` 等其他值都会报 `Invalid category`。`all` 只是插件仓库里“全部”这个筛选项，不能写进 manifest。
+
+这个字段与 `apiVersion` 分别检查，仍然写 `"apiVersion": "^1.0.0"`。没有这个字段的旧插件包无法通过校验，需要补上字段、提高 `version`、重新签名，再更新仓库条目，见[发布插件](../guide/publishing.md)。
 
 ## `entry`
 
@@ -128,6 +144,7 @@ manifest 中引用的路径，以及插件包中所有文件的路径，都需�
   "name": "副本助手",
   "version": "1.0.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["game.read", "events.read", "ui.register", "tts.say", "services.consume"],
   "networkOrigins": ["https://api.example.com"],

@@ -32,6 +32,7 @@ A plugin consists of three parts. The first is `plugin.json`, which tells Lookin
   "name": "Combat state",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": []
@@ -118,7 +119,7 @@ You have already seen the plugin's three parts in the example. Here is a short s
 
 | Part | What it is | What it does |
 | --- | --- | --- |
-| manifest | `plugin.json` in the root of the plugin package | Declares the plugin's ID, name, version, entry file and the permissions it needs. |
+| manifest | `plugin.json` in the root of the plugin package | Declares the plugin's ID, name, version, main use, entry file and the permissions it needs. |
 | Background | A JavaScript module that exports an `activate` function | Reads and subscribes to data, saves configuration, registers pages and handles commands sent by pages. |
 | Page | An HTML file in the plugin package | Displays the data prepared by the background and receives user actions. |
 

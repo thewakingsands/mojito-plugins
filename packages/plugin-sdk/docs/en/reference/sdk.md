@@ -30,6 +30,7 @@ The entry points `client`, `connection`, `messages`, `protocol` and `transport` 
 | `ordinaryCapabilities`, `sensitiveCapabilities` | The names of ordinary and sensitive permissions, both read-only arrays. See the [permission list](./capabilities.md). |
 | `iterateBatches(register)` | Turns a subscription into an async iterator. See below. |
 | `Manifest` | The type of the manifest. See [Manifest fields](./manifest.md). |
+| `PluginCategory`, `pluginCategories` | The type of the manifest's `category` and all its values, `['feature', 'overlay']`. See [Category](./manifest.md#category). |
 | `defaultStorageLimits` | The default storage budget: `{ totalBytes: 67108864, fileBytes: 3145728 }`. |
 | `storageLimits(manifest)` | Returns the storage budget that actually applies to a given manifest. |
 | `ttsChannels(manifest)` | Returns all of the plugin's voice channels, that is, the channels declared in the manifest. If `default` isn't listed, it comes first. |
@@ -55,9 +56,10 @@ For usage, see [Subscriptions and batches](../guide/subscriptions.md).
 
 | Export | Description |
 | --- | --- |
-| `pluginApiVersion` | The Plugin API version LookingGrass currently implements, which is `'1.0.0'` for now. |
+| `pluginApiVersion` | The Plugin API version LookingGrass currently implements, which is `'1.0.1'` for now. |
 | `supportsApiVersion(range)` | Whether `range` includes `pluginApiVersion`. |
-| `manifest(input)` | Checks a manifest by LookingGrass's rules. It throws an error if the manifest doesn't comply, and returns a `Manifest` if it does. |
+| `manifest(input)` | Checks a manifest by LookingGrass's rules. It throws an error if the manifest doesn't comply, and returns it unchanged as a `Manifest` if it does, unknown fields included. |
+| `category(value)` | Checks that `category` is `'feature'` or `'overlay'`, and throws an `Invalid category` error otherwise. |
 | `id`, `version`, `range`, `resourcePath`, `networkOrigin`, `capability`, `localServiceName`, `serviceId`, `httpsUrl` | Check, respectively, a plugin ID, a version number, a version range, a path inside the package, one item of `networkOrigins`, a permission name, a service name, a full service name `pluginId/name` and an HTTPS address. They throw an error if the value doesn't comply. |
 | `check`, `object`, `fields`, `text` | Helper functions for writing check functions. |
 

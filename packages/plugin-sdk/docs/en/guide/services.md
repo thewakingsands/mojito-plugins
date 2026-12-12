@@ -30,6 +30,7 @@ The provider lists the services it provides in `services.provides` in the manife
   "name": "Combat Counter",
   "version": "1.0.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "services.provide"],
   "networkOrigins": [],
@@ -42,6 +43,8 @@ The provider lists the services it provides in `services.provides` in the manife
 `name` is the name of the service inside the provider. It only needs to say what the service does, and doesn't need to include the plugin ID. It may only use lowercase letters and digits, optionally separated by dots, hyphens or underscores. LookingGrass prefixes it with the provider's plugin ID, so the full name other plugins see is `example.combat-counter/combat-count`.
 
 `version` is the service's own version number, in SemVer format. It is unrelated to the plugin's version: a plugin may be updated many times, and as long as the way to use the service hasn't changed, the service's version can stay the same.
+
+Providing a service doesn't change the plugin's `category`. People install the combat counter to count fights, so it writes `"feature"`. Even if overlays are the main users of its service, the plugin still picks by its own main use.
 
 ### Providing a service
 
@@ -125,6 +128,7 @@ Now let's write the consumer. A consumer must declare the `services.consume` per
   "name": "Combat Panel",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["services.consume", "ui.register"],
   "networkOrigins": [],

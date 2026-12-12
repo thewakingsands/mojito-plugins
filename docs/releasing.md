@@ -32,8 +32,10 @@ pnpm pack:official /path/to/official.jwk EXPECTED_FINGERPRINT
 ```
 
 先运行 `pnpm build:official`。构建会在插件 manifest 写入指向固定提交的 GitHub 源码链接。
-签名命令会清理 `dist/official`，为各官方插件写入已验证的 `.lgpkg` 包，并生成 `SHA256SUMS`。
-插件版本取自各自的 manifest。
+签名命令先用 SDK 的 `manifest()` 检查全部构建清单，并核对 ID、源码链接和许可证；任何一份不合格时直接退出，
+不清理也不创建 `dist/official`，不调用签名工具。全部通过后，它才清理 `dist/official`，为各官方插件写入已验证的
+`.lgpkg` 包，并生成 `SHA256SUMS`。插件版本取自各自的 manifest。官方清单见 `scripts/official-plugins.mjs` 和
+`scripts/overlay-templates/templates.mjs`；MopiMopi2 不在其中，只保留源码和显式的单模板构建。
 
 `official-v*` tag 工作流在没有 secret 的情况下构建，通过 artifact 传递运行时目录和 CLI，
 再在单独的 job 中签名。把共用私钥配置为 secret `OFFICIAL_SIGNING_JWK`，把它的公钥指纹配置为
@@ -51,6 +53,27 @@ pnpm pack:official /path/to/official.jwk EXPECTED_FINGERPRINT
 继续使用原来的签名产物。已发布过的版本若包内容相同则返回成功；内容变化时须提高对应插件的 manifest 版本号。
 发布 SDK 版本、推送 tag 和发布官方包都需要相应的发布授权。Cargo 使用的源码 tag `v0.1.0`
 与官方发布 tag 相互独立。
+
+## 插件主要用途与重新发布
+
+每个插件的 `plugin.json` 都必须声明 `category`：`feature`（功能插件）或 `overlay`（悬浮窗），由作者按主要用途单选。
+官方插件中，ACT 日志、战斗统计和 DeepSeek 语音是功能插件，其余插件和全部悬浮窗模板都是悬浮窗。
+`scripts/official-plugins.test.mjs` 单独列出了每个官方插件的用途，改动用途或官方清单时要同时修改它。
+
+缺少 `category` 的旧包无法通过新版宿主的校验，宿主默认显示的功能插件列表也会因此为空。
+所以官方插件加入这个字段后，要与支持分类的宿主配套发布：
+
+1. 发布前复核每个官方插件已经发布过的版本和签名者指纹，确认本批 manifest 的版本号都比已发布的版本高。
+2. 推送全量的 `official-v<version>` tag，由工作流用 `OFFICIAL_SIGNING_JWK` 正式签名全部官方插件，并上传后台草稿。
+   本地用临时测试密钥运行 `pnpm test:official` 只能验证打包流程，产物不能发布。
+3. 仓库条目从新签名的包生成（宿主的 `tools/catalog/entry.mjs`），不要手工修改条目中的 `manifest`：
+   它必须与包中经过签名的 manifest 完全一致，只有 `category` 不同也会被拒绝安装。
+4. 先发布到 TEST，用新宿主核对完整目录：3 个功能插件和全部悬浮窗都能列出，并能安装战斗统计和 Ember。
+5. 确认无误后把同一批包发布到 PROD，再按上一步复核一次。
+6. 正式目录中有条目缺少 `category`、默认的功能插件列表为空，或任一类插件无法安装时，暂停宿主上线。
+
+发布说明中提醒第三方作者：补上 `category`，提高版本号，重新签名并重新生成仓库条目。也提醒用户：已安装插件的当前版本
+或可以回退的版本缺少这个字段时，插件列表会显示“无法读取”；主动移除这样的插件可能会同时删除插件的数据。
 
 ## 插件包工作台与文档站点
 

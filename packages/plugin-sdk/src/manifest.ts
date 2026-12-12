@@ -1,9 +1,18 @@
+/**
+ * The main reason to install a plugin, chosen by its author. A plugin with both uses still picks one:
+ * `feature` for statistics, logs, speech or data services, `overlay` for overlays, templates or skins.
+ */
+export type PluginCategory = 'feature' | 'overlay'
+
+export const pluginCategories: readonly PluginCategory[] = Object.freeze(['feature', 'overlay'])
+
 export interface Manifest {
   schemaVersion: 1
   id: string
   name: string
   version: string
   apiVersion: string
+  category: PluginCategory
   entry: { kind: 'worker'; path: string } | { kind: 'native'; path: string; os: 'win32'; arch: 'x64'; abiVersion: 1 }
   /** Native plugins may request that LookingGrass start as administrator. */
   requiresAdmin?: boolean

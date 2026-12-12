@@ -32,6 +32,7 @@
   "name": "战斗状态",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read", "game.read", "ui.register"],
   "networkOrigins": []
@@ -118,7 +119,7 @@ view.subscribe('combat', (batch) => {
 
 | 组成部分 | 是什么 | 负责什么 |
 | --- | --- | --- |
-| manifest | 插件包根目录中的 `plugin.json` | 声明插件的 ID、名称、版本、入口文件，以及需要的权限。 |
+| manifest | 插件包根目录中的 `plugin.json` | 声明插件的 ID、名称、版本、主要用途、入口文件，以及需要的权限。 |
 | 后台 | 一个导出 `activate` 函数的 JavaScript 模块 | 读取和订阅数据，保存配置，注册页面，处理页面发来的命令。 |
 | 页面 | 插件包中的 HTML 文件 | 显示后台整理好的数据，接收用户的操作。 |
 

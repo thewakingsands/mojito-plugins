@@ -19,6 +19,7 @@
   "name": "Hello LookingGrass",
   "version": "0.1.0",
   "apiVersion": "^1.0.0",
+  "category": "feature",
   "entry": { "kind": "worker", "path": "entry.mjs" },
   "capabilities": ["session.read"],
   "networkOrigins": []
@@ -29,6 +30,7 @@
 
 - `id` 是插件的唯一标识，写作 `<命名空间>.<插件名>`。插件发布以后，就不能再修改它。
 - `apiVersion` 是插件兼容的 Plugin API 版本范围，写 `^1.0.0` 即可。
+- `category` 是插件的主要用途，必须填写，只能是 `"feature"`（功能插件）或 `"overlay"`（悬浮窗）。这个插件不显示悬浮窗，所以写 `"feature"`。
 - `entry` 指向插件的后台文件。`"kind": "worker"` 表示后台是一个 JavaScript 模块，透镜草会在一个独立的 Web Worker 中运行它。
 - `capabilities` 列出插件需要的权限。这个插件只读取会话的状态，所以只申请了 `session.read`。
 - `networkOrigins` 列出插件可以访问的网站。这个插件不访问网络，所以写一个空数组。

@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { check, manifest, resourcePath } from '@ffcafe/mojito-plugin-sdk/schema'
+import { check, type Manifest, manifest, resourcePath } from '@ffcafe/mojito-plugin-sdk/schema'
 import { build } from 'esbuild'
 
 const packageRoot = fileURLToPath(new URL('../../', import.meta.url))
@@ -19,6 +19,8 @@ export interface BuildInput {
   id: string
   name: string
   version: string
+  /** The collection's main use, chosen by its author; the official Raidboss's choice is not carried over */
+  category: Manifest['category']
   entries: string[]
   timelines?: string[]
   privateJwk: string
@@ -33,6 +35,7 @@ export async function buildCommunity(input: BuildInput): Promise<Buffer> {
     name: input.name,
     version: input.version,
     apiVersion: '^1.0.0',
+    category: input.category,
     entry: { kind: 'worker', path: 'entry.mjs' },
     capabilities: ['session.read', 'game.read', 'events.read', 'ui.register', 'audio.play', 'tts.say', 'identity.read'],
     networkOrigins: [],
