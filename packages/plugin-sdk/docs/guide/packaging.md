@@ -33,7 +33,7 @@
 
 如果你使用 Vite 等工具构建，通常就是构建输出的 `dist` 目录。目录的结构见[插件的结构](./structure.md)。
 
-打包前，请确认 `plugin.json` 中的 `version` 已经更新，并且写了 `category`。同一个插件的每次发布都应当使用新的版本号。缺少 `category` 或取值不是 `"feature"`、`"overlay"` 的目录无法打包。
+打包前，请确认 `plugin.json` 中的 `version` 已经更新，并且写了 `category`。同一个插件的每次发布都应当使用新的版本号。打包工具和工作台只检查包的结构和 `entry.path`，不检查 `category` 等 manifest 规则，所以缺少 `category` 或取值不对的目录也能打包成功，但透镜草加载、安装这个包或者校验仓库目录时会拒绝它。打包前，请先在开发者工具中登记并启动构建好的目录，或者用 `@ffcafe/mojito-plugin-sdk/schema` 的 `manifest()` 检查 `plugin.json`。
 
 ## 在浏览器中打包
 
@@ -185,7 +185,7 @@ npx @ffcafe/mojito-package verify ./MyPlugin-0.1.0.lgpkg
 | 私钥文件已经存在 | 继续使用这个私钥打包。如果确实需要新的私钥，请另选一个保存位置。 |
 | 私钥的保存位置在 git 工作区之内 | 请改用用户目录，或者确认后加上 `--allow-git`。 |
 | 插件目录中缺少 `plugin.json` 或入口文件 | 请先构建插件，再检查 `entry.path` 是否正确。 |
-| 提示 `Missing field` 或 `Invalid category` | 请在 `plugin.json` 中按主要用途写 `"category": "feature"` 或 `"category": "overlay"`，见[主要用途](../reference/manifest.md#category)。 |
+| 打包成功，但透镜草加载或安装时提示 `Missing field` 或 `Invalid category` | 请在 `plugin.json` 中按主要用途写 `"category": "feature"` 或 `"category": "overlay"`（见[主要用途](../reference/manifest.md#category)），提高 `version`，然后重新打包。 |
 | 私钥或输出文件位于插件目录之内 | 请将它们移到插件目录之外。 |
 | 私钥文件不完整，或者公钥与私钥不匹配 | 请使用完整的 Ed25519 私钥 JWK 备份。 |
 | 构建结果中包含符号链接或在 Windows 上会冲突的文件名，或者超出了大小限制 | 请调整构建结果。 |

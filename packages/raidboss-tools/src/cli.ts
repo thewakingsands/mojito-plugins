@@ -29,6 +29,8 @@ if (
     'Usage: --key private-key.json --id author.raidboss-pack --name Name --version 1.0.0 --category feature|overlay --entry rule.ts [--entry another.js] [--timeline file.txt] --out plugin.lgpkg',
   )
 }
+// Checked before the key is read, so an invalid category is reported as such.
+const pluginCategory = category(values.category[0])
 await writeFile(
   values.out,
   await buildCommunity({
@@ -36,7 +38,7 @@ await writeFile(
     id: values.id,
     name: values.name,
     version: values.version,
-    category: category(values.category[0]),
+    category: pluginCategory,
     entries: values.entry,
     timelines: values.timeline,
   }),

@@ -33,7 +33,7 @@ Whichever way you package, the thing you package is the plugin's **built directo
 
 If you build with a tool such as Vite, this is usually the `dist` directory the build writes to. For the structure of the directory, see [Plugin structure](./structure.md).
 
-Before packaging, make sure `version` in `plugin.json` has been updated and that `category` is written. Every release of the same plugin should use a new version number. A directory whose `category` is missing, or is anything other than `"feature"` or `"overlay"`, can't be packaged.
+Before packaging, make sure `version` in `plugin.json` has been updated and that `category` is written. Every release of the same plugin should use a new version number. The packaging tool and the workbench check only the package structure and `entry.path`, not manifest rules such as `category`. A directory with a missing or wrong `category` still packages successfully, but LookingGrass rejects the package when it loads or installs it, or validates the catalog. Before packaging, register and start the built directory in the developer tools, or check `plugin.json` with `manifest()` from `@ffcafe/mojito-plugin-sdk/schema`.
 
 ## Packaging in the browser
 
@@ -185,7 +185,7 @@ When a page or the background reads a file from the package, LookingGrass unpack
 | The private key file already exists | Keep using this private key to package. If you really need a new private key, choose a different location to save it. |
 | The private key's location is inside a git working tree | Use your user directory instead, or confirm by adding `--allow-git`. |
 | `plugin.json` or the entry file is missing from the plugin directory | Build the plugin first, then check that `entry.path` is correct. |
-| The message `Missing field` or `Invalid category` | Write `"category": "feature"` or `"category": "overlay"` in `plugin.json` by the plugin's main use; see [Category](../reference/manifest.md#category). |
+| Packaging succeeds, but LookingGrass reports `Missing field` or `Invalid category` when loading or installing the plugin | Write `"category": "feature"` or `"category": "overlay"` in `plugin.json` by the plugin's main use (see [Category](../reference/manifest.md#category)), raise `version`, and package again. |
 | The private key or the output file is inside the plugin directory | Move them outside the plugin directory. |
 | The private key file is incomplete, or the public key doesn't match the private key | Use a complete Ed25519 private key JWK backup. |
 | The build output contains symbolic links, file names that would conflict on Windows, or exceeds the size limits | Adjust the build output. |
