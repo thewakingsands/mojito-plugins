@@ -292,6 +292,17 @@ async function saveWithFeedback(button: HTMLButtonElement, save: () => Promise<v
 
 点击左侧的标签和说明不会操作控件，只有点击控件本身才会生效。标签仍然需要用 `for` 关联控件，用来提供控件的名称。
 
+只有一个开关的设置项可以改用 `<label class="mojito-field">` 包住整行，点击这一行的任何位置都会切换开关，悬停和按下时整行会有底色，与透镜草设置中的开关行一致。包住开关的 `label` 已经提供了开关的名称，不需要再写 `for`，标题要用 `span` 等元素，不要在里面再嵌套 `label`。开关被禁用时整行不会响应点击，也没有底色。
+
+```html
+<form class="mojito-panel">
+  <label class="mojito-field">
+    <div><span>战斗外隐藏悬浮窗</span><small>脱离战斗 10 秒后淡出。</small></div>
+    <input type="checkbox" role="switch">
+  </label>
+</form>
+```
+
 面板也可以有标题行。`.mojito-panel > header` 是面板的标题行，其中的最后一个元素会靠右显示，可以用来放操作按钮：
 
 ```html
