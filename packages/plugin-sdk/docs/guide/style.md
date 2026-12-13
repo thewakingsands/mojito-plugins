@@ -292,7 +292,7 @@ async function saveWithFeedback(button: HTMLButtonElement, save: () => Promise<v
 
 点击左侧的标签和说明不会操作控件，只有点击控件本身才会生效。标签仍然需要用 `for` 关联控件，用来提供控件的名称。
 
-只有一个开关的设置项可以改用 `<label class="mojito-field">` 包住整行，点击这一行的任何位置都会切换开关，悬停和按下时整行会有底色，与透镜草设置中的开关行一致。包住开关的 `label` 已经提供了开关的名称，不需要再写 `for`，标题要用 `span` 等元素，不要在里面再嵌套 `label`。开关被禁用时整行不会响应点击，也没有底色。
+只有一个开关的设置项可以改用 `<label class="mojito-field">` 包住整行，点击这一行的任何位置都会切换开关，悬停和按下时整行会有底色，与透镜草设置中的开关行一致。包住开关的 `label` 已经提供了开关的名称，所以不需要再写 `for`；标题用 `span` 等元素，不要在里面再嵌套 `label`。开关被禁用时整行不会响应点击，也没有底色。
 
 ```html
 <form class="mojito-panel">
