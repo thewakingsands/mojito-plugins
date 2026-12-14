@@ -292,6 +292,17 @@ The first child of `.mojito-field` is the label and description, in which `small
 
 Clicking the label or description on the left does not operate the control; only clicking the control itself does. The label still needs `for` to point at the control, which gives the control its name.
 
+A setting with a single switch can instead wrap the whole row in `<label class="mojito-field">`. Clicking anywhere on the row flips the switch, and the row is tinted on hover and press, the same as the switch rows in LookingGrass's own settings. The wrapping `label` already gives the switch its name, so no `for` is needed; write the title in a `span` or similar, and do not nest another `label` inside. When the switch is disabled, the row does not react to clicks and has no tint.
+
+```html
+<form class="mojito-panel">
+  <label class="mojito-field">
+    <div><span>Hide the overlay outside combat</span><small>Fades out 10 seconds after leaving combat.</small></div>
+    <input type="checkbox" role="switch">
+  </label>
+</form>
+```
+
 A panel can also have a title row. `.mojito-panel > header` is the panel's title row, and the last element in it is shown on the right, which you can use for action buttons:
 
 ```html
