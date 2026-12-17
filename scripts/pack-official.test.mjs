@@ -21,6 +21,7 @@ const templates = [
   'kagerou',
   'klondike',
   'mopimopi1',
+  'mopimopi2',
   'skyline',
 ]
 const native = [
@@ -132,12 +133,12 @@ test('official packages and checksums contain only the approved plugins', async 
       }),
     ])
     const expected = manifests.map((m) => `${m.id}-${m.version}.lgpkg`).sort()
-    assert.equal(expected.length, 18)
+    assert.equal(expected.length, 19)
     assert.deepEqual(
       manifests.filter((m) => m.category === 'feature').map((m) => m.id),
       ['ffcafe.act-log', 'ffcafe.combat-statistics', 'ffcafe.tts-deepseek'],
     )
-    assert.equal(manifests.filter((m) => m.category === 'overlay').length, 15)
+    assert.equal(manifests.filter((m) => m.category === 'overlay').length, 16)
     for (const scenario of ['clean', 'stale']) {
       if (scenario === 'stale') {
         await mkdir(output, { recursive: true })

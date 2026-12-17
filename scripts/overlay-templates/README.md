@@ -15,7 +15,7 @@ Package pages use the existing sandboxed compatibility preload and their owner's
 ResourceProvider. Navigation is restricted to the plugin's declared documents.
 See the [overlay plugin workspace README](../../packages/overlay-plugins/README.md) for packaging and service setup.
 
-The default build and official packaging share `templates.mjs`. MopiMopi2 is excluded pending a redistribution license. Explicit single-template builds remain available for research. The default build clears the template output. Official packaging writes only verified plugin packages and checksums.
+The default build and official packaging share `templates.mjs`. The default build clears the template output. Official packaging writes only verified plugin packages and checksums.
 
 Supplemental licenses for bundled Aldrich, Lato and Material Icons fonts are recorded in [font-licenses](font-licenses/README.md); existing Fontsource licenses remain included.
 

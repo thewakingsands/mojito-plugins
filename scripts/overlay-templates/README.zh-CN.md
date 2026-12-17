@@ -13,7 +13,7 @@
 包内页面使用现有的带沙箱兼容 preload 和所属插件的 ResourceProvider。页面只能跳转到插件声明的文档。
 打包和服务配置见 [悬浮窗插件工作区的 README](../../packages/overlay-plugins/README.zh-CN.md)。
 
-默认构建与官方打包共用 `templates.mjs` 清单。MopiMopi2 在取得再分发许可前不参与默认构建和官方打包；显式选择单个模板的构建入口保留供调查。默认构建先清理模板输出。官方打包只生成已验证的插件包和校验表。
+默认构建与官方打包共用 `templates.mjs` 清单。默认构建先清理模板输出。官方打包只生成已验证的插件包和校验表。
 
 随包 Aldrich、Lato 和 Material Icons 字体的补充许可记录见 [font-licenses](font-licenses/README.zh-CN.md)，已有 Fontsource 许可证继续随包提供。
 

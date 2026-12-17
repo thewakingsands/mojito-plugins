@@ -73,7 +73,7 @@ const sources = {
   },
   mopimopi2: {
     repository: 'https://github.com/ffcafe-overlays/mopimopi2.git',
-    revision: '72f50e4dd2075660e7d68be466ca074880e79889',
+    revision: '18602a8c803d144f3a3ac7683e5233334fea4d7c',
     output: '.',
   },
   faceroll: {

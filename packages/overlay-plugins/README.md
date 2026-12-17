@@ -3,8 +3,8 @@
 English | [简体中文](README.zh-CN.md)
 
 Build the SDK and this workspace to produce one runtime tree per OverlayPlugin template under `dist`:
-`kagerou`, `skyline`, `faceroll`, `horizoverlay`, `cmskin`, `mopimopi1`, `ikegami`, `ember`,
-`amethyst`, `klondike` and `glass`. The build fetches the fixed upstream commits into its own temporary directory.
+`kagerou`, `skyline`, `faceroll`, `horizoverlay`, `cmskin`, `mopimopi1`, `mopimopi2`, `ikegami`,
+`ember`, `amethyst`, `klondike` and `glass`. The build fetches the fixed upstream commits into its own temporary directory.
 
 All plugins require LookingGrass Plugin API 1.0 and the `ffcafe.combat-statistics/overlay` service v1. Install
 and enable combat statistics, then enable the overlay plugin. Restore a stopped provider and re-enable the
