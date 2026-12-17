@@ -43,7 +43,7 @@ export async function verifyTemplate(directory, name) {
   assert.match(metadata.revision, /^[a-f0-9]{40}$/, 'Missing pinned source revision')
   assert(metadata.version && metadata.source.endsWith(`/tree/${metadata.revision}`), 'Invalid source metadata')
   const files = await filesIn(directory)
-  const migrated = !['kagerou', 'skyline', 'mopimopi2'].includes(name)
+  const migrated = !['kagerou', 'skyline'].includes(name)
   if (migrated)
     assert(
       files.some((file) => /^(LICENSE(?:\.md)?|COPYING)$/.test(path.basename(file))),

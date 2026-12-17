@@ -72,8 +72,9 @@ const sources = {
     },
   },
   mopimopi2: {
+    client: true,
     repository: 'https://github.com/ffcafe-overlays/mopimopi2.git',
-    revision: '18602a8c803d144f3a3ac7683e5233334fea4d7c',
+    revision: '2e4ea38a59f41c6b116c69614b52fb05e1f86998',
     output: '.',
   },
   faceroll: {
@@ -209,7 +210,8 @@ for (const name of selected) if (!sources[name]) throw new Error(`Unknown templa
 const entries = (selected.length ? selected : officialTemplates).map((name) => [name, sources[name]])
 /**
  * The upstream version recorded in plugin source metadata. The templates keep it in different places: package.json (skyline), the
- * nearest tag (kagerou) or a "ver.20241209" string in the source (mopimopi2).
+ * nearest tag (kagerou), a "ver.20241209" string in the source, or the release date in the "?v=2026-12-16" query that
+ * index.html loads its own files with (mopimopi2).
  */
 async function upstreamVersion(name, original) {
   try {
@@ -222,8 +224,10 @@ async function upstreamVersion(name, original) {
   if (tag.status === 0 && tag.stdout.trim()) return tag.stdout.trim().replace(/^v/, '')
   const tracked = spawnSync('git', ['-C', original, 'ls-files', '*.js', '*.html'], { encoding: 'utf8' })
   for (const file of tracked.stdout.split('\n').filter(Boolean)) {
-    const found = /\bver\.\s*(\d[\w.]*)/i.exec(await readFile(path.join(original, file), 'utf8'))
-    if (found) return found[1]
+    const found = /\bver\.\s*(\d[\w.]*)|[?&]v=(\d{4}-\d{2}-\d{2})\b/i.exec(
+      await readFile(path.join(original, file), 'utf8'),
+    )
+    if (found) return found[1] ?? found[2]
   }
   return `commit-${sources[name].revision}`
 }
