@@ -37,8 +37,13 @@ pnpm pack:official /path/to/official.jwk EXPECTED_FINGERPRINT
 `.lgpkg` 包，并生成 `SHA256SUMS`。插件版本取自各自的 manifest。官方清单见 `scripts/official-plugins.mjs` 和
 `scripts/overlay-templates/templates.mjs`；MopiMopi2 不在其中，只保留源码和显式的单模板构建。
 
-`official-v*` tag 工作流在没有 secret 的情况下构建，通过 artifact 传递运行时目录和 CLI，
-再在单独的 job 中签名。把共用私钥配置为 secret `OFFICIAL_SIGNING_JWK`，把它的公钥指纹配置为
+推送任何 `official-v*` tag 前，先为仓库配置 Actions Secrets `MATCHA_UNIVERSALIS_API_KEY` 和
+`MATCHA_UNIVERSALIS_UPLOADER_ID`。即使只发布其他单个插件，工作流也会先构建全部插件，任一值缺失、
+为空或仅含空白都会在构建前报错。只有官方构建步骤接收这两项配置。它们会以明文编入 Matcha 的
+worker，必须使用可随客户端分发的值。普通 CI 和本地构建不要求配置；未配置时 Matcha 禁用物价查询和上传。
+
+工作流通过 artifact 传递运行时目录和 CLI，再在单独的 job 中签名。
+把共用私钥配置为 secret `OFFICIAL_SIGNING_JWK`，把它的公钥指纹配置为
 变量 `OFFICIAL_SIGNER_FINGERPRINT`。签名产物继续作为 GitHub Release 附件保存。
 
 上传 job 使用 GitHub Actions 签发的短期 OIDC 令牌，将签名后的 `.lgpkg` 包发送至

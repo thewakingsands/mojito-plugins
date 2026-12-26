@@ -28,7 +28,21 @@ jobs:
           path: ~/.cache/cargo-xwin
           key: cargo-xwin-${{ runner.os }}
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:official
+      - name: Build official packages
+        env:
+          MATCHA_UNIVERSALIS_API_KEY: ${{ secrets.MATCHA_UNIVERSALIS_API_KEY }}
+          MATCHA_UNIVERSALIS_UPLOADER_ID: ${{ secrets.MATCHA_UNIVERSALIS_UPLOADER_ID }}
+        shell: bash
+        run: |
+          node <<'NODE'
+          for (const name of ['MATCHA_UNIVERSALIS_API_KEY', 'MATCHA_UNIVERSALIS_UPLOADER_ID']) {
+            if (!process.env[name]?.trim()) {
+              console.error(`Missing ${name}`)
+              process.exit(1)
+            }
+          }
+          NODE
+          pnpm build:official
       - uses: actions/upload-artifact@v4
         with:
           name: official-build
