@@ -201,12 +201,20 @@ async function setup(
         open()
         return kind === 'action' ? '技能' : kind === 'status' ? '状态' : '海雾村'
       },
-      // Territory 1001 holds the duty 77. Status 49 is a buff.
-      rows: async (sheet: string, ids: number[], language: string) => {
+      // Territory 1001 holds the duty 77. Status 49 is a buff. Map 1 is drawn at half a meter a pixel.
+      rows: async (sheet: string, ids: number[], language: string, options?: { columns?: readonly string[] }) => {
         open()
         return ids.map((rowId) => {
-          if ((sheet === 'TerritoryType') !== (language === 'none'))
+          if ((sheet === 'TerritoryType' || sheet === 'Map') !== (language === 'none'))
             throw new Error(`${sheet} does not support ${language}`)
+          if (sheet === 'Map') {
+            expect(options?.columns).toEqual(['Id', 'SizeFactor', 'OffsetX', 'OffsetY'])
+            const values = [
+              { type: 'string', value: 's1d1/00' },
+              ...[200, 0, -10].map((value) => ({ type: 'number', value })),
+            ]
+            return { rowId, subrows: [{ subrowId: null, cells: values }] }
+          }
           const cells: unknown[] = [
             { type: 'string', value: sheet },
             { type: 'number', value: 0 },
@@ -1639,6 +1647,15 @@ it('builds the review again once game data that could not be read is open', asyn
     statuses: [{ statusId: 49, name: '状态', category: 'buff', raidBuff: false }],
   })
   expect(await replay()).toBe(opened)
+  await h.dispose()
+})
+
+it('gives the review the game map the fight was on', async () => {
+  const { files, request } = await recordedFight()
+  const h = await setup(false, false, [], 'unavailable', files)
+  const result = (await h.commands.get('statistics')!(request as unknown as Value)) as unknown as ReplayResult
+  if (!result.ok) throw new Error(result.reason)
+  expect(result.data.maps).toEqual([{ from: 0, id: 's1d1/00', sizeFactor: 200, offsetX: 0, offsetY: -10 }])
   await h.dispose()
 })
 

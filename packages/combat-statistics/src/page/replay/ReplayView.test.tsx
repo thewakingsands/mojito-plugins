@@ -10,6 +10,9 @@ import { enemy, member, replayData, track } from './data.test-helper.js'
 import { ReplayView } from './ReplayView.js'
 import { clockText } from './timeline.js'
 
+// The page smooths the image of the host on a canvas, which jsdom lacks
+vi.mock('./map-image.js', () => ({ useMapImage: (id: string | null) => (id === null ? null : `blob:${id}`) }))
+
 const hit = (t: number) => ({
   t,
   source: 3,
@@ -308,6 +311,43 @@ it('draws the members on the map at their positions as the time moves', async ()
   } finally {
     vi.restoreAllMocks()
   }
+})
+
+it('draws the game map under the actors, lined up with their positions, and follows the map of the time', async () => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600)
+  try {
+    const arena = { sizeFactor: 400, offsetX: -100, offsetY: -100 }
+    await open(
+      replayData({
+        fight: { visitId: 'v', fightId: 'f', durationMs: 60_000 },
+        actors: [member(0, 19, '骑士', track([[0, 100, 100]])), enemy(1, true, track([[0, 100, 90]]))],
+        maps: [
+          { from: 0, id: 'x6fe/01', ...arena },
+          { from: 5000, id: 'x6fe/02', ...arena },
+        ],
+      }),
+    )
+    const image = () => document.querySelector('svg.map image.map-image')!
+    expect(image().getAttribute('href')).toBe('blob:x6fe/01')
+    // Under the grid, and its middle is 100, 100, where the knight stands
+    expect(image().nextElementSibling?.classList.contains('grid')).toBe(true)
+    const knight = document.querySelector<HTMLElement>('.map-member')!
+    const middle = (name: string, size: string) =>
+      Number(image().getAttribute(name)) + Number(image().getAttribute(size)) / 2
+    expect(middle('x', 'width')).toBeCloseTo(Number.parseFloat(knight.style.left))
+    expect(middle('y', 'height')).toBeCloseTo(Number.parseFloat(knight.style.top))
+    fireEvent.keyDown(document, { key: 'ArrowRight' })
+    expect(image().getAttribute('href')).toBe('blob:x6fe/02')
+  } finally {
+    vi.restoreAllMocks()
+  }
+})
+
+it('draws only the grid without a map', async () => {
+  await open()
+  expect(document.querySelector('svg.map .grid')).not.toBeNull()
+  expect(document.querySelector('svg.map image')).toBeNull()
 })
 
 it('draws a pane for each place the members are at', async () => {

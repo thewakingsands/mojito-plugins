@@ -211,6 +211,17 @@ export interface PotencySample {
   /** source: index into actors, null when the source is not an actor */
   factors: { statusId: number; source: number | null; holder: 'caster' | 'target'; value: number }[]
 }
+/** The game's map of the place, from the row of the Map sheet the host reported, in effect from a review time on */
+export interface ReplayMapImage {
+  /** Review time */
+  from: number
+  /** Map ID, the address of the image under /client/map/ */
+  id: string
+  /** A game coordinate x lands on pixel (x + offsetX) * sizeFactor / 100 + 1024 of the 2048-pixel image */
+  sizeFactor: number
+  offsetX: number
+  offsetY: number
+}
 /** One fight as the review shows it; the page sums the entries over the filter and span it is given. */
 export interface ReplayData {
   fight: { visitId: string; fightId: string; durationMs: number }
@@ -229,6 +240,8 @@ export interface ReplayData {
   events: ReplayEvent[]
   /** In time order */
   potency: PotencySample[]
+  /** In time order; empty when the log has no map or the game data could not tell it */
+  maps: ReplayMapImage[]
 }
 export type ReplayResult = { ok: true; data: ReplayData } | { ok: false; reason: string }
 

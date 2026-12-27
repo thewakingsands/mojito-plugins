@@ -663,6 +663,18 @@ svg.map .grid {
   stroke: var(--mojito-border);
   stroke-width: 1;
 }
+/* The game's parchment map, washed into the page ground so the markers stay the strongest thing on it */
+svg.map .map-image {
+  opacity: 0.8;
+}
+svg.map .map-image ~ .grid {
+  stroke: oklch(0.3 0.04 75 / 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  svg.map .map-image {
+    opacity: 0.45;
+  }
+}
 .map-label {
   font: 500 var(--mojito-text-xs) var(--mojito-font-sans);
   fill: var(--mojito-fg);
