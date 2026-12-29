@@ -77,7 +77,7 @@ export const options = (language: Lang): RaidbossOptions => ({
 export class RaidbossEngine {
   readonly diagnostics: Diagnostic[] = []
   alerts: Alert[] = []
-  bars: { setId: string; id: string; text: string; endsAt: number; duration: boolean }[] = []
+  bars: { setId: string; id: string; text: string; endsAt: number; spanMs: number; duration: boolean }[] = []
   sharedDataWarning = false
   /** Changes whenever the active groups change, i.e. when definitions/configurations may differ. */
   catalogRevision = 0
@@ -425,13 +425,15 @@ export class RaidbossEngine {
       )
       const engine = this
       class View extends TimelineUI {
-        override OnAddTimer(fightNow: number, event: Event): void {
+        override OnAddTimer(fightNow: number, event: Event, channeling: boolean): void {
+          const remainingAtCreationMs = (event.time - fightNow) * 1000
           engine.bars.push({
             setId: group.id,
             id: event.id,
             text: event.text,
-            endsAt: group.clock.now() + (event.time - fightNow) * 1000,
-            duration: !!event.isDur,
+            endsAt: group.clock.now() + remainingAtCreationMs,
+            spanMs: channeling ? remainingAtCreationMs : opts.ShowTimerBarsAtSeconds * 1000,
+            duration: channeling,
           })
           engine.output.changed()
         }

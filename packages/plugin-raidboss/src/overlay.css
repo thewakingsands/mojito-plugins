@@ -1,0 +1,132 @@
+html,
+body,
+main {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+body[data-page="overlay"] main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: min(112px, 100% / 3) minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+  color: #fff;
+  font: 15px / 1.5 var(--mojito-font-sans, system-ui, sans-serif);
+  text-shadow: 0 1px 2px #000;
+}
+.notices,
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+.notices {
+  align-items: center;
+  height: calc(round(down, 100% + 4px, 38px) - 4px);
+  container-type: size;
+}
+.notices p {
+  flex: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  /* Wrapped lines use the same 34px + 4px pitch as separate notices. */
+  margin: -2px 0;
+  padding: 0 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  background: rgb(9 15 26 / 78%);
+  clip-path: inset(2px 0 round 4px);
+  font-size: 16px;
+  line-height: 38px;
+  font-weight: 500;
+}
+@container (height < 110px) {
+  .notices p {
+    -webkit-line-clamp: 2;
+  }
+}
+@container (height < 72px) {
+  .notices p {
+    -webkit-line-clamp: 1;
+  }
+}
+.notices .alarm {
+  color: #ffaca7;
+  font-size: 22px;
+  font-weight: 800;
+}
+.notices .alert {
+  color: #ffda88;
+  font-size: 19px;
+  font-weight: 700;
+}
+.alarm::before {
+  content: "!!" / "";
+  padding-right: 9px;
+}
+.alert::before {
+  content: "!" / "";
+  padding-right: 9px;
+}
+.timeline {
+  /* Clip at a full row, including only the gaps between visible rows. */
+  height: calc(round(down, 100% + 4px, 36px) - 4px);
+}
+.timeline-bar {
+  --ink: #92caff;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  flex: 0 0 32px;
+  padding: 0 10px 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(9 15 26 / 72%);
+  white-space: nowrap;
+}
+.timeline-bar span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timeline-bar strong {
+  flex: none;
+  font: 600 16px / 1.1 var(--mojito-font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #ffffff33;
+}
+.track > div {
+  height: 100%;
+  transform-origin: left;
+  background: var(--ink);
+}
+.soon {
+  --ink: #ffd175;
+}
+.soon strong {
+  color: #ffda88;
+}
+.active {
+  --ink: #64f1cd;
+  font-weight: 700;
+  color: #acffea;
+}
+.active .track {
+  height: 5px;
+}

@@ -68,54 +68,6 @@ textarea {
 [aria-invalid="true"] {
   border-color: var(--mojito-danger);
 }
-html:has(body.overlay) {
-  background: transparent;
-}
-body.overlay {
-  background: transparent;
-  padding: 8px;
-}
-.overlay main {
-  max-width: none;
-}
-.overlay p {
-  margin: 4px 0;
-}
-.overlay .info,
-.overlay .alert,
-.overlay .alarm,
-.overlay .timeline-bar,
-.overlay .overlay-status {
-  background: var(--mojito-bg-subtle);
-  border-radius: var(--mojito-radius-small);
-  padding: 7px 10px;
-}
-.overlay .info {
-  font-size: var(--mojito-text-xl);
-  color: var(--mojito-fg);
-}
-.overlay .alert {
-  font-size: var(--mojito-text-xl);
-  color: var(--mojito-warn-fg);
-  font-weight: 600;
-}
-.overlay .alarm {
-  font-size: var(--mojito-text-xl);
-  color: var(--mojito-danger-fg);
-  font-weight: 700;
-}
-.overlay .timeline-bar {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--mojito-space-group);
-  margin-top: 4px;
-  font-variant-numeric: tabular-nums;
-}
-.overlay .overlay-status {
-  display: inline-block;
-  font-size: var(--mojito-text-xs);
-  color: var(--mojito-fg-secondary);
-}
 @media (max-width: 480px) {
   details > select {
     max-width: 100%;

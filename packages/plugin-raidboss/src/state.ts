@@ -1,5 +1,5 @@
 import type { ClockState } from '@ffcafe/mojito-plugin-sdk'
-import type { Alert, Diagnostic, Settings } from '@ffcafe/mojito-raidboss'
+import type { Alert, Diagnostic, RaidbossEngine, Settings } from '@ffcafe/mojito-raidboss'
 export interface State {
   generation: number
   revision: number
@@ -9,7 +9,7 @@ export interface State {
   zone: number | null
   diagnostics: Diagnostic[]
   alerts: Alert[]
-  bars: { setId: string; id: string; text: string; endsAt: number; duration: boolean }[]
+  bars: RaidbossEngine['bars']
   catalogRevision: number
   sharedDataWarning: boolean
   sourceError: string | null
