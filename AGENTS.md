@@ -45,7 +45,15 @@ SDK 开发文档在 `packages/plugin-sdk/docs/`，中文位于根目录，英文
 - `pnpm test:official`：`scripts/pack-official.test.mjs`。
 - `pnpm pack:official <private.jwk> <expected-fingerprint>`：为官方插件签名打包。
 
-CI（`.github/workflows/checks.yml`）的 plugins job 依次运行 `pnpm install --frozen-lockfile`、`pnpm docs:build`、`pnpm build:official`、`pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm test:official`，并构建 `examples/overlayplugin-fixture`。改动 Rust 代码、协议、头文件或 `examples/catalog` 时，codec job 还会在 Linux 和 Windows 上运行 `cargo fmt --all --check`、`mojito-package` 和 `ping` 的 `cargo clippy`、Cargo 测试和冒烟测试；`ping` 的集成测试只在 Windows 上运行。web job 在 PR 中构建受影响的工作台。提交前在本地跑过对应的检查。
+CI（`.github/workflows/checks.yml`）的 `plugins` job 等待 `changes` 判定变更范围。所有路径都运行 `pnpm install --frozen-lockfile`、`pnpm docs:build` 和 `pnpm lint`。只有确定变更全部是 `packages/plugin-sdk/docs/` 下的普通 Markdown 文件（不含 `.vitepress`）时，才跳过 Rust 工具链和插件检查。新分支、tag、空差异或无法确定范围时走完整检查。
+
+完整检查在文档构建后按以下顺序执行：
+
+1. 模板缓存未命中时运行 `pnpm build:official`。精确命中时复用 `packages/overlay-plugins/dist`，构建 Rust CLI 和其余 workspace 包，单独运行模板包的 `typecheck`，再用 `scripts/link-official-sources.mjs` 更新当前提交的来源链接。
+2. 递归类型检查跳过已执行相同 `tsc --noEmit` 的八个包：`act-log`、`combat-statistics`、`deepseek-tts`、`matcha`、`overlay-plugins`、`ping`、`plugin-raidboss` 和 `plugin-skill-display`。保留 `raidboss` 的 `typecheck:tests` 和 `examples/tsconfig.json` 检查。CI 不再直接调用根目录的 `pnpm typecheck`；改动根 `typecheck` 脚本或这八个包的检查方式时，须同步更新 `checks.yml` 的类型检查步骤。
+3. 运行 `pnpm lint`、`pnpm test`、`pnpm test:official`、`pnpm test:package:npm`，再构建 `examples/overlayplugin-fixture`。仅在 `plugins` 成功后保存新模板缓存。
+
+改动 Rust 代码、协议、头文件或 `examples/catalog` 时，codec job 还会在 Linux 和 Windows 上运行 `cargo fmt --all --check`、`mojito-package` 和 `ping` 的 `cargo clippy`、Cargo 测试和冒烟测试；`ping` 的集成测试只在 Windows 上运行。web job 在 PR 中构建受影响的工作台。提交前在本地跑过对应的检查。
 
 启用 `PAGES_DEPLOY_ENABLED` 后，推送到 `main` 会通过 `.github/workflows/pages.yml` 发布工作台和文档。`build` job 将两者打包为同一个 Pages 产物并上传，`deploy` job 等待上传完成后再部署。
 
