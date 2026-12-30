@@ -111,8 +111,29 @@ jobs:
           key: cargo-xwin-${{ runner.os }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm docs:build
-      - run: pnpm build:official
+      # Only save in the post-job step after all checks pass. Never restore a partial key.
+      - name: Cache verified overlay templates
         if: env.DOCS_ONLY != 'true'
+        id: templates
+        uses: actions/cache@v4
+        with:
+          path: packages/overlay-plugins/dist
+          key: >-
+            templates-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(
+            '.nvmrc', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json',
+            'packages/plugin-sdk/package.json', 'packages/plugin-sdk/tsconfig.json', 'packages/plugin-sdk/src/**',
+            'packages/overlay-plugins/package.json', 'packages/overlay-plugins/tsconfig.json',
+            'packages/overlay-plugins/plugins/**', 'packages/overlay-plugins/src/**', 'packages/overlay-plugins/scripts/**',
+            'scripts/overlay-templates/**', 'scripts/source-links.mjs', 'scripts/link-official-sources.mjs') }}
+      - run: pnpm build:official
+        if: env.DOCS_ONLY != 'true' && steps.templates.outputs.cache-hit != 'true'
+      - name: Build with cached overlay templates
+        if: steps.templates.outputs.cache-hit == 'true'
+        run: |
+          pnpm build:package
+          pnpm --filter '!mojito-plugins' --filter '!@ffcafe/mojito-overlay-plugins' -r build
+          pnpm --filter @ffcafe/mojito-overlay-plugins typecheck
+          node scripts/link-official-sources.mjs
       - name: Check types not already checked by the build
         if: env.DOCS_ONLY != 'true'
         run: |
