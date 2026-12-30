@@ -59,7 +59,7 @@ impl Stats {
   ) -> Option<Self> {
     (state == INFO_ESTABLISHED).then(|| Self {
       // Checked before conversion: `u32::MAX` microseconds would otherwise pass as a long round trip.
-      rtt_ms: valid(rtt_us).then(|| rtt_us as f64 / 1000.0),
+      rtt_ms: valid(rtt_us).then_some(rtt_us as f64 / 1000.0),
       bytes_out,
       bytes_retrans: bytes_retrans as u64,
     })
