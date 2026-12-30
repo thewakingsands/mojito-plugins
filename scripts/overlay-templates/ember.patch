@@ -1,5 +1,3 @@
-Ember overlay: measure a patch-only cache miss without changing the generated files.
-
 diff --git a/.env-cmdrc b/.env-cmdrc
 index 66c4b0f4..90b004b2 100644
 --- a/.env-cmdrc
