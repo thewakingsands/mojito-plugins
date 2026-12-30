@@ -78,7 +78,67 @@ jobs:
           key: cargo-xwin-${{ runner.os }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm docs:build
-      - run: pnpm build:official
+      - name: Rust CLI
+        run: |
+          cargo build --locked --release --package mojito-package --timings
+          cp target/cargo-timings/cargo-timing.html "$RUNNER_TEMP/host.html"
+      - run: pnpm --filter @ffcafe/mojito-plugin-sdk build
+      - name: WASM
+        run: |
+          cargo build --locked --release --package mojito-package --lib --target wasm32-unknown-unknown --no-default-features --features codec --timings
+          cp target/cargo-timings/cargo-timing.html "$RUNNER_TEMP/wasm.html"
+      - name: wasm-bindgen
+        run: wasm-bindgen --target web --out-dir packages/package/wasm --out-name package target/wasm32-unknown-unknown/release/mojito_package.wasm
+      - run: pnpm --dir packages/package exec tsc
+      - name: Ping frontend
+        working-directory: packages/ping
+        run: pnpm exec tsc --noEmit && pnpm exec vite build
+      - name: Ping DLL
+        run: |
+          cargo xwin build --locked --release --package ping --lib --target x86_64-pc-windows-msvc --timings
+          cp target/x86_64-pc-windows-msvc/release/mojito_ping.dll packages/ping/dist/
+          cp target/cargo-timings/cargo-timing.html "$RUNNER_TEMP/msvc.html"
+      - name: Cargo dependency and workspace compilation spans
+        id: spans
+        shell: python
+        run: |
+          import json, os, pathlib
+          for target in ('host', 'wasm', 'msvc'):
+              report = (pathlib.Path(os.environ['RUNNER_TEMP']) / (target + '.html')).read_text()
+              units, _ = json.JSONDecoder().raw_decode(report.split('const UNIT_DATA = ')[1])
+              spans = []
+              for local in (False, True):
+                  group = [u for u in units if (u['name'] in ('mojito-package', 'plugin-protocol', 'ping')) == local]
+                  start = min((u['start'] for u in group), default=0)
+                  end = max((u['start'] + u['duration'] for u in group), default=0)
+                  spans.append(f'{start:.2f}-{end:.2f}')
+              print(target, spans)
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+                  print(f'{target}={spans[0]}_{spans[1]}', file=out)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cargo-host-${{ steps.spans.outputs.host }}-wasm-${{ steps.spans.outputs.wasm }}-msvc-${{ steps.spans.outputs.msvc }}
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/host.html
+            ${{ runner.temp }}/wasm.html
+            ${{ runner.temp }}/msvc.html
+      - run: pnpm --filter @ffcafe/mojito-overlay-plugins typecheck
+      - run: node packages/overlay-plugins/scripts/build.mjs kagerou
+      - run: node packages/overlay-plugins/scripts/build.mjs skyline
+      - run: node packages/overlay-plugins/scripts/build.mjs faceroll
+      - run: node packages/overlay-plugins/scripts/build.mjs horizoverlay
+      - run: node packages/overlay-plugins/scripts/build.mjs cmskin
+      - run: node packages/overlay-plugins/scripts/build.mjs mopimopi1
+      - run: node packages/overlay-plugins/scripts/build.mjs mopimopi2
+      - run: node packages/overlay-plugins/scripts/build.mjs ikegami
+      - run: node packages/overlay-plugins/scripts/build.mjs ember
+      - run: node packages/overlay-plugins/scripts/build.mjs amethyst
+      - run: node packages/overlay-plugins/scripts/build.mjs klondike
+      - run: node packages/overlay-plugins/scripts/build.mjs glass
+      - name: Remaining workspace packages
+        run: pnpm --filter '!mojito-plugins' --filter '!@ffcafe/mojito-plugin-sdk' --filter '!@ffcafe/mojito-package' --filter '!@ffcafe/mojito-plugin-ping' --filter '!@ffcafe/mojito-overlay-plugins' -r build
+      - run: node scripts/link-official-sources.mjs
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
