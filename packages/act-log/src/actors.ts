@@ -1,6 +1,7 @@
 import type { CombatantState, DataService, Field } from '@ffcafe/mojito-plugin-sdk'
 import { hex } from './format.js'
 
+// A field without an observation is not a value.
 export function value<T>(field?: Field<T>): T | undefined {
   return field?.state === 'ok' ? field.value : undefined
 }
