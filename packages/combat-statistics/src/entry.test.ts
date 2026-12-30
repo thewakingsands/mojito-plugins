@@ -1205,7 +1205,7 @@ it('refuses a visits command with an invalid query and keeps the published list'
  * A log written before the activation: one visit on October 19 with a member named Alice, one on the 20th and 100 on
  * the 21st, each with a fight. Opening it reads the 21st only.
  */
-async function storedLog() {
+async function recordLog() {
   const memory = memoryStorage()
   const at = (day: number, minute: number) => new Date(2026, 9, day, 10, minute).getTime()
   const field = <T>(value: T) => ({ state: 'ok', value, observedAt: 0, from: 'packet', timeBase: 'packet-unix' })
@@ -1258,9 +1258,16 @@ async function storedLog() {
   name = '同名'
   await visit(20, 0, 901)
   for (let index = 0; index < 100; index++) await visit(21, index, 500 + index)
-  vi.setSystemTime(new Date(2026, 9, 22, 9).getTime())
   return memory.files
 }
+
+let recordedLog: Map<string, Uint8Array> | undefined
+async function storedLog() {
+  recordedLog ??= await recordLog()
+  vi.setSystemTime(new Date(2026, 9, 22, 9).getTime())
+  return structuredClone(recordedLog)
+}
+
 it('filters self only by the member the log recorded rather than the logged-in character', async () => {
   const memory = memoryStorage()
   const t = new Date(2026, 9, 21, 10).getTime()

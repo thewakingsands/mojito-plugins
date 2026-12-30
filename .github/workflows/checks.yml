@@ -10,30 +10,51 @@ jobs:
     outputs:
       codec: ${{ steps.filter.outputs.codec }}
       web: ${{ steps.filter.outputs.web }}
+      sdk_docs_only: ${{ steps.filter.outputs.sdk_docs_only }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Find codec and web changes
+      - name: Classify changed files
         id: filter
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          docs_only=false
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+            if base=$(git merge-base "$BASE_SHA" "$HEAD_SHA"); then
+              docs_only=true
+            fi
           elif [[ -n "$BASE_SHA" && ! "$BASE_SHA" =~ ^0+$ ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             base="$BASE_SHA"
+            if [[ "$GITHUB_REF" == refs/heads/* ]]; then
+              docs_only=true
+            fi
           elif [[ "$GITHUB_REF" != "refs/heads/main" ]] && git show-ref --verify --quiet refs/remotes/origin/main; then
-            base=$(git merge-base origin/main "$HEAD_SHA")
+            base=$(git merge-base origin/main "$HEAD_SHA") || base=''
           else
             base=$(git hash-object -w -t tree /dev/null)
           fi
-          files=$(git diff --name-only --no-renames "$base" "$HEAD_SHA")
+          # Keep deletions and both sides of a move, including paths containing newlines.
+          files="$RUNNER_TEMP/changed-files"
+          if [[ -z "$base" ]] || ! git diff --raw -z --no-renames "$base" "$HEAD_SHA" > "$files"; then
+            echo "codec=true" >> "$GITHUB_OUTPUT"
+            echo "web=true" >> "$GITHUB_OUTPUT"
+            echo "sdk_docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ ! -s "$files" ]]; then
+            docs_only=false
+          fi
           codec=false
           web=false
-          while IFS= read -r file; do
+          while IFS= read -r -d '' metadata && IFS= read -r -d '' file; do
+            if [[ "$file" != packages/plugin-sdk/docs/*.md || "$file" == */.vitepress/* ||
+                  ! "$metadata" =~ ^:(100644|100755|000000)' '(100644|100755|000000)' ' ]]; then
+              docs_only=false
+            fi
             case "$file" in
               Cargo.toml|Cargo.lock|.cargo/*|rust-toolchain|rust-toolchain.toml|.nvmrc|\
               .github/workflows/checks.yml|crates/package/Cargo.toml|crates/package/src/*)
@@ -51,12 +72,20 @@ jobs:
                 web=true
                 ;;
             esac
-          done <<< "$files"
+          done < "$files"
+          echo "sdk_docs_only=$docs_only" >> "$GITHUB_OUTPUT"
           echo "codec=$codec" >> "$GITHUB_OUTPUT"
           echo "web=$web" >> "$GITHUB_OUTPUT"
   plugins:
+    needs: changes
+    if: ${{ !cancelled() }}
+    env:
+      DOCS_ONLY: ${{ needs.changes.outputs.sdk_docs_only }}
     runs-on: ubuntu-24.04
     steps:
+      - name: Require successful change detection
+        if: needs.changes.result != 'success'
+        run: exit 1
       - uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -65,26 +94,49 @@ jobs:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
       - uses: dtolnay/rust-toolchain@stable
+        if: env.DOCS_ONLY != 'true'
         with:
           targets: wasm32-unknown-unknown, x86_64-pc-windows-msvc
       - uses: taiki-e/install-action@v2
+        if: env.DOCS_ONLY != 'true'
         with:
           tool: wasm-bindgen@0.2.129,cargo-xwin
       # cargo-xwin links the ping DLL with lld-link, which the runner image does not have.
       - run: sudo apt-get update && sudo apt-get install -y lld
+        if: env.DOCS_ONLY != 'true'
       - uses: actions/cache@v4
+        if: env.DOCS_ONLY != 'true'
         with:
           path: ~/.cache/cargo-xwin
           key: cargo-xwin-${{ runner.os }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm docs:build
       - run: pnpm build:official
-      - run: pnpm typecheck
+        if: env.DOCS_ONLY != 'true'
+      - name: Check types not already checked by the build
+        if: env.DOCS_ONLY != 'true'
+        run: |
+          # These eight packages already ran the same tsc --noEmit in their build.
+          pnpm --filter '!mojito-plugins' \
+            --filter '!@ffcafe/mojito-act-log' \
+            --filter '!@ffcafe/mojito-combat-statistics' \
+            --filter '!@ffcafe/mojito-deepseek-tts' \
+            --filter '!@ffcafe/mojito-matcha' \
+            --filter '!@ffcafe/mojito-overlay-plugins' \
+            --filter '!@ffcafe/mojito-plugin-ping' \
+            --filter '!@ffcafe/mojito-plugin-raidboss' \
+            --filter '!@ffcafe/mojito-plugin-skill-display' -r --if-present typecheck
+          pnpm --filter @ffcafe/mojito-raidboss typecheck:tests
+          pnpm exec tsc -p examples/tsconfig.json
       - run: pnpm lint
       - run: pnpm test
+        if: env.DOCS_ONLY != 'true'
       - run: pnpm test:official
+        if: env.DOCS_ONLY != 'true'
       - run: pnpm test:package:npm
+        if: env.DOCS_ONLY != 'true'
       - run: pnpm exec vite build --config examples/overlayplugin-fixture/vite.config.ts
+        if: env.DOCS_ONLY != 'true'
   codec:
     needs: changes
     if: needs.changes.outputs.codec == 'true'
