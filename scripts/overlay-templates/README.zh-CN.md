@@ -5,6 +5,7 @@
 `node scripts/overlay-templates/build.mjs` 把拉取到 `.tmp/overlay-templates/sources` 的固定版本上游源码
 构建到 `packages/overlay-plugins/dist/<template>`，脚本中列出的每个模板一个目录。再构建
 该工作区，补上各自的 manifest 和 worker。启动器独立构建。
+构建会复用本地已有的提交。更新固定提交时，若上游 `package.json` 不提供版本号，请同时核对脚本中固定的上游版本。
 
 脚本使用仓库中的 npm lock、各模板固定的构建工具（例如 Parcel 2.16.4）、Bun 1.3.11 和源码补丁。
 依赖和生成的源码放在 `.tmp/overlay-templates`；固定版本的源码检出保持不变。运行时输出包含

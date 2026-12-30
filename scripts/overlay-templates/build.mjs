@@ -20,6 +20,7 @@ const sources = {
     jobIconPages: ['overlay/index.html', 'config/index.html'],
     repository: 'https://github.com/ffcafe-overlays/kagerou.git',
     revision: 'cc6bda1264c378f89de2847142392b44f584da69',
+    version: '0.8.15',
     lock: 'kagerou-package-lock.json',
     output: 'dist',
     async build(work) {
@@ -75,6 +76,7 @@ const sources = {
     client: true,
     repository: 'https://github.com/ffcafe-overlays/mopimopi2.git',
     revision: '2e4ea38a59f41c6b116c69614b52fb05e1f86998',
+    version: '2026-12-16',
     output: '.',
   },
   faceroll: {
@@ -85,6 +87,7 @@ const sources = {
     client: true,
     repository: 'https://github.com/ffcafe-overlays/facerolloverlay.git',
     revision: '7487b1837dfc5313ef2fedda4629bf5d8d272bee',
+    version: '1.98',
     output: '.',
   },
   horizoverlay: {
@@ -123,6 +126,7 @@ const sources = {
     client: true,
     repository: 'https://github.com/ffcafe-overlays/mopimopi.git',
     revision: '4ef3a6f10848aa9042f462258d25a16dc4f2c7ee',
+    version: 'commit-4ef3a6f10848aa9042f462258d25a16dc4f2c7ee',
     output: '.',
     lock: 'mopimopi1-package-lock.json',
     files: ['index.html', 'js', 'css', 'images', 'fonts'],
@@ -172,6 +176,7 @@ const sources = {
     client: true,
     repository: 'https://github.com/ffcafe-overlays/FancyDetail.git',
     revision: 'a31e346ccdd2bea9909edf5578daf78777a54b10',
+    version: 'commit-a31e346ccdd2bea9909edf5578daf78777a54b10',
     licenses: ['aldrich', 'material-icons'],
     output: '.',
   },
@@ -208,28 +213,17 @@ const sources = {
 const selected = process.argv.slice(2)
 for (const name of selected) if (!sources[name]) throw new Error(`Unknown template: ${name}`)
 const entries = (selected.length ? selected : officialTemplates).map((name) => [name, sources[name]])
-/**
- * The upstream version recorded in plugin source metadata. The templates keep it in different places: package.json (skyline), the
- * nearest tag (kagerou), a "ver.20241209" string in the source, or the release date in the "?v=2026-12-16" query that
- * index.html loads its own files with (mopimopi2).
- */
+// Versions not published in package.json are pinned alongside the revision, independent of moving Git tags.
 async function upstreamVersion(name, original) {
+  const source = sources[name]
+  if (source.version) return source.version
   try {
     const { version } = JSON.parse(await readFile(path.join(original, 'package.json'), 'utf8'))
     if (version) return version
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
   }
-  const tag = spawnSync('git', ['-C', original, 'describe', '--tags', '--abbrev=0'], { encoding: 'utf8' })
-  if (tag.status === 0 && tag.stdout.trim()) return tag.stdout.trim().replace(/^v/, '')
-  const tracked = spawnSync('git', ['-C', original, 'ls-files', '*.js', '*.html'], { encoding: 'utf8' })
-  for (const file of tracked.stdout.split('\n').filter(Boolean)) {
-    const found = /\bver\.\s*(\d[\w.]*)|[?&]v=(\d{4}-\d{2}-\d{2})\b/i.exec(
-      await readFile(path.join(original, file), 'utf8'),
-    )
-    if (found) return found[1] ?? found[2]
-  }
-  return `commit-${sources[name].revision}`
+  throw new Error(`Missing upstream version for ${name} at ${source.revision}; pin it alongside the revision`)
 }
 function run(command, args, cwd, env = {}) {
   const result = spawnSync(command, args, {
@@ -254,7 +248,8 @@ for (const [name, source] of entries) {
   }
   if (spawnSync('git', ['-C', original, 'diff', '--quiet', 'HEAD']).status !== 0)
     throw new Error(`Template source has local edits: ${name}`)
-  run('git', ['fetch', '--tags', 'origin', revision], original)
+  if (spawnSync('git', ['cat-file', '-e', `${revision}^{commit}`], { cwd: original }).status !== 0)
+    run('git', ['fetch', 'origin', revision], original)
   run('git', ['checkout', '--detach', revision], original)
   const actual = spawnSync('git', ['-C', original, 'rev-parse', 'HEAD'], { encoding: 'utf8' })
   if (spawnSync('git', ['-C', original, 'diff', '--quiet', 'HEAD']).status !== 0)

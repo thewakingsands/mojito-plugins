@@ -5,6 +5,8 @@ English | [简体中文](README.zh-CN.md)
 `node scripts/overlay-templates/build.mjs` builds the pinned upstream sources fetched into `.tmp/overlay-templates/sources`
 into `packages/overlay-plugins/dist/<template>`, one directory per template listed in the script. Build
 that workspace to add its manifests and workers. The launcher builds independently.
+The build reuses locally available commits. When updating a revision, also check the pinned upstream version
+for templates without a version in their upstream `package.json`.
 
 The script uses checked-in npm locks, the build tool each template pins (for example Parcel 2.16.4), Bun 1.3.11 and source patches.
 Dependencies and generated sources stay in `.tmp/overlay-templates`; fixed source checkouts stay
