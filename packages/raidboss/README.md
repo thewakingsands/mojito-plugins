@@ -22,6 +22,14 @@ Collection strategy defaults and saved overrides are available in the management
 while the collection is active. Collections with `resetWhenOutOfCombat: false` retain
 their state until an explicit reset or source/zone change.
 
+With transparency enabled and editing off, the overlay leaves the game visible and
+clickable, even under alerts and timers. When idle it draws nothing. Check the
+management page for source, rule and audio diagnostics. Alerts appear above the
+timeline without moving it. Upcoming bars fill as the countdown runs and turn gold
+with less than six seconds left. Active bars have a localized prefix and a thicker
+teal track that drains. Opening the overlay mid-mechanic preserves progress.
+Countdowns follow the source clock and freeze when replay pauses.
+
 Synthetic tests cover the complete P1N trigger corpus, pinned upstream network-regex
 matching and callback order, translated conditions, party class/job roles, coordinate
 axes, multi-target ordering, timeline windows and loop/reset, cancellation, isolated
