@@ -1,5 +1,7 @@
 # Activation and cleanup
 
+<!-- Temporary SDK documentation-only CI sample. -->
+
 A plugin's background starts running at the `activate` function. This chapter covers when LookingGrass starts and stops plugins, what `activate` should do, and how to save data when the plugin stops.
 
 ## When a plugin runs
