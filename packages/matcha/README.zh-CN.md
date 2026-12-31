@@ -56,7 +56,9 @@ mojito-package verify Matcha-4.0.0-mojito.10.lgpkg
 
 会话、游戏信息、本地数据、UI 和音频随安装启用。数据包、内存、HTTP 和真实角色身份为敏感权限，可在安装时拒绝或之后撤回。未授权的功能显示不可用或不执行；未授予真实角色身份时使用宿主提供的匿名身份。导入使用浏览器文件选择，导出使用下载保存。
 
-鱼漂与 Universalis 各使用一个开关，同时控制查询和上传，默认关闭。回放不会触发通知、Webhook 或上报。Universalis 的 API key 和 uploader ID 在打包时由环境变量 `MATCHA_UNIVERSALIS_API_KEY`、`MATCHA_UNIVERSALIS_UPLOADER_ID` 注入，用户不能自行填写；打包时没有这两个值，Universalis 的查询和上传都不可用，设置页里的开关也不可用。
+鱼漂与 Universalis 各使用一个开关，同时控制查询和上传，默认关闭。回放不会触发通知、Webhook 或上报。构建时从环境变量 `MATCHA_UNIVERSALIS_API_KEY` 读取 Universalis 应用密钥。未配置密钥时，设置页禁用 Universalis 开关，无法查询或上传物价。
+
+Matcha 首次激活时为本次安装随机生成上传者 ID，保存在本地。只有向 Universalis 写入数据时才发送该 ID，因此同一安装中不同角色的上传可以被关联。查询不携带密钥或 ID。升级或保留插件数据重装时沿用原 ID，清除插件数据后重新生成。设置备份不包含该 ID。
 
 默认允许访问 `https://universalis.app` 和 `https://api.ffxiv.cyou`，用于 Universalis 和鱼漂的查询与上报。使用自建 Webhook 服务时，在打包命令中用 `--origin` 加入对应的 HTTPS 源，再重新安装并授权。
 

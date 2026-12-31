@@ -23,6 +23,7 @@ import { activate } from './runtime.js'
 import { defaultSettings } from './settings.js'
 
 const { loadClientData } = vi.hoisted(() => ({ loadClientData: vi.fn() }))
+vi.mock('./build-config.js', () => ({ universalisApiKey: 'test-key' }))
 vi.mock('./client-data.js', async (original) => {
   const actual = await original<typeof import('./client-data.js')>()
   return {
@@ -404,6 +405,30 @@ function latest(f: ReturnType<typeof fixture>): {
 }
 
 describe('Matcha runtime lifecycle', () => {
+  it('persists one Universalis uploader ID and uses it again after reactivation', async () => {
+    const first = fixture()
+    const { config } = first.context
+    const dispose = await activate(first.context)
+    await dispose()
+    const id = await config.get('universalis.uploaderId')
+    expect(id).toMatch(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/)
+
+    await config.set('settings', { universalis: { enabled: true } })
+    const next = fixture()
+    await start({ ...next, context: { ...next.context, config } })
+    const spawn = new Uint8Array(24)
+    new DataView(spawn.buffer).setUint16(0x14, 1060, true)
+    await next.packet('PlayerSpawn', spawn)
+    const tax = new Uint8Array(40)
+    new DataView(tax.buffer).setUint32(0, 0xb0009, true)
+    await next.packet('ResultDialog', tax)
+
+    expect(vi.mocked(config.set).mock.calls.filter(([key]) => key === 'universalis.uploaderId')).toHaveLength(1)
+    const [[url, options]] = vi.mocked(next.context.http.request).mock.calls
+    expect(url).toBe('https://universalis.app/upload/test-key')
+    expect(JSON.parse(options?.body as string)).toMatchObject({ worldID: 1060, uploaderID: id })
+  })
+
   it('shares the plugin HTTP resource budget across simultaneous plugin views', async () => {
     const f = fixture(),
       gate = deferred<void>()

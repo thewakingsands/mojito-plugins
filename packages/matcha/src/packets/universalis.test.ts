@@ -43,7 +43,7 @@ function setup(initial: Partial<UniversalisSettings> = {}) {
 }
 
 describe('Universalis SDK adapter', () => {
-  it('does not contact external services by default, or upload without all explicit credentials', async () => {
+  it('does not contact external services by default or upload without both the key and uploader ID', async () => {
     const { settings, request, client } = setup()
     expect(await client.query(1060, 42)).toEqual([])
     await client.upload(batch)
@@ -57,7 +57,7 @@ describe('Universalis SDK adapter', () => {
   })
 
   it('queries an escaped data center and only emits validated rows with numeric world IDs', async () => {
-    const { request, client } = setup({ enabled: true })
+    const { request, client } = setup({ enabled: true, apiKey: 'test-key', uploaderId: 'installation-id' })
     request.mockResolvedValue(
       reply({
         itemID: 42,

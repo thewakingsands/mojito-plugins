@@ -10,7 +10,7 @@ import type {
   Value,
   ViewIdentity,
 } from '@ffcafe/mojito-plugin-sdk'
-import { universalisCredentials } from './build-config.js'
+import { universalisApiKey } from './build-config.js'
 import { ClientGameData, emptyCatalog } from './client-data.js'
 import { loadExplorationCatalog } from './exploration/catalog.js'
 import { ExplorationService } from './exploration/service.js'
@@ -38,6 +38,11 @@ const identity = (s: SessionSnapshot) =>
 export async function activate(context: PluginContext): Promise<Disposer> {
   const version = context.identity.version
   let settings = settingsFrom(await context.config.get('settings'))
+  let uploaderId = await context.config.get('universalis.uploaderId')
+  if (typeof uploaderId !== 'string' || !uploaderId) {
+    uploaderId = crypto.randomUUID()
+    await context.config.set('universalis.uploaderId', uploaderId)
+  }
   let session = await context.session.get()
   let stopped = false
   let sequence = 0
@@ -263,9 +268,9 @@ export async function activate(context: PluginContext): Promise<Disposer> {
   const market = createUniversalisClient({
     http,
     getSettings: () => ({
-      enabled: settings.universalis.enabled && universalisCredentials !== null && live(),
-      apiKey: universalisCredentials?.apiKey,
-      uploaderId: universalisCredentials?.uploaderId,
+      enabled: settings.universalis.enabled && !!universalisApiKey && live(),
+      apiKey: universalisApiKey,
+      uploaderId,
     }),
     get dataCenters() {
       return Object.fromEntries(Object.entries(catalog.worlds).map(([id, world]) => [id, world.dcName]))
@@ -635,7 +640,7 @@ export async function activate(context: PluginContext): Promise<Disposer> {
           templates: available ? catalog.templates : [],
           patches: available ? catalog.patches : {},
           territories: available ? catalog.territories : {},
-          universalis: universalisCredentials !== null,
+          universalis: !!universalisApiKey,
           dataError: available ? null : '客户端游戏资料暂不可用',
         })
       }

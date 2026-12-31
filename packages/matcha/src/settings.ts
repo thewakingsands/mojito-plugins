@@ -23,7 +23,6 @@ export interface MatchaSettings {
     treasure: { result: boolean }
   }
   fishing: { enabled: boolean }
-  /** The API key and uploader ID come with the build (see build-config.ts), not from the user */
   universalis: { enabled: boolean }
   webhooks: Webhook[]
   logging: boolean

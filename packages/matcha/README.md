@@ -56,7 +56,9 @@ The exploration unlock prerequisites of submersibles are hand-written rules and 
 
 Session, game info, local data, UI and audio are enabled on install. Packets, memory, HTTP and real character identity are sensitive capabilities that can be refused at install or revoked later. Features without their capability show as unavailable or do nothing; without real character identity the host-provided anonymous identity is used. Import uses the browser file picker, and export saves through a download.
 
-鱼漂 and Universalis each have one switch that controls both queries and uploads, off by default. Replays never trigger notifications, webhooks or uploads. The Universalis API key and uploader ID are injected at build time from the environment variables `MATCHA_UNIVERSALIS_API_KEY` and `MATCHA_UNIVERSALIS_UPLOADER_ID`; users cannot enter them. Without both values at build time, Universalis queries and uploads are unavailable and the switch on the settings page is disabled.
+鱼漂 and Universalis each have one switch that controls both queries and uploads, off by default. Replays never trigger notifications, webhooks or uploads. The build reads the Universalis API key from `MATCHA_UNIVERSALIS_API_KEY`. Without a key, the Universalis switch is disabled and neither queries nor uploads are available.
+
+On first activation, Matcha generates a random uploader ID for this installation and saves it locally. Only writes to Universalis include this ID, so uploads from different characters on the same installation can be linked. Queries include neither the key nor the ID. Updates and reinstalls that retain plugin data keep the ID. Clearing plugin data resets it. Settings backups do not include it.
 
 The default network origins are `https://universalis.app` and `https://api.ffxiv.cyou` for Universalis and 鱼漂 queries and uploads. To use your own webhook service, add its HTTPS origin with `--origin` when packaging, then reinstall and grant access.
 
