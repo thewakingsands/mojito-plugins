@@ -72,8 +72,8 @@ try {
     env,
   })
   const cli = path.join(app, 'node_modules/@ffcafe/mojito-package/dist/cli.js')
-  const output = path.join(root, 'installed.lgpkg')
-  run(process.execPath, [cli, 'pack', input, '--key', key, '--output', output], { cwd: app, env })
+  const output = `${input}.lgpkg`
+  run(process.execPath, [cli, 'pack', input, '--key', key], { cwd: app, env })
   const result = JSON.parse(run(process.execPath, [cli, 'verify', output], { cwd: app, env }))
   assert.deepEqual(
     JSON.parse(runNpm(['exec', '--offline', '--', 'mojito-package', 'verify', output], { cwd: app, env })),
