@@ -12,7 +12,12 @@ npm install --save-dev @ffcafe/mojito-plugin-sdk
 npm run build
 ```
 
-在透镜草的开发者工具中登记 `dist/plugin.json`，启用插件后打开 **Counter**。点击 **Add one**，确认数字从 0 变为 1。要从插件仓库安装同一个示例，请[打包并签名](https://thewakingsands.github.io/mojito-plugins/docs/guide/packaging.html)整个 `dist` 目录，再按[发布指南](https://thewakingsands.github.io/mojito-plugins/docs/guide/publishing.html)创建目录。
+首次使用测试版时，先用受邀账号登录。可以跳过连接游戏的引导。根据加载方式选择入口。
+
+- **开发目录**　打开[开发者工具](https://thewakingsands.github.io/mojito-plugins/docs/guide/debugging.html)的「插件」页，登记 `dist/plugin.json`，确认来源并启动开发实例。在「视图」中点击 **Counter** 旁的「预览」。
+- **插件仓库**　[打包并签名](https://thewakingsands.github.io/mojito-plugins/docs/guide/packaging.html)整个 `dist` 目录，再按[发布指南](https://thewakingsands.github.io/mojito-plugins/docs/guide/publishing.html)创建目录。添加仓库，安装并启用 **Shared counter example**，然后从侧栏打开 **Counter**。
+
+点击 **Add one**，数字应从 0 变为 1。示例仅使用「其他权限」下的「注册功能页面与悬浮窗」（`ui.register`），无需单独开启。
 
 ## 在源码仓库中使用热更新
 
@@ -30,7 +35,7 @@ await host.registerDevelopment('author', {
 })
 ```
 
-确认框会显示确切的 WebSocket 目标地址。注册不会启用插件，也不会授予 capability：先授予 `ui.register`，再通过宿主启用这个开发实例。`hmr: true` 从服务器地址推出 `ws://127.0.0.1:5173`，并使用挂载路径；HTTPS 服务器则推出 WSS。`hmrOrigin` 和 `hmrPath` 可以覆盖这两个默认值，提供其中任何一个也会开启 HMR。不含这些字段的已有注册保持 HMR 关闭。修改注册会停止旧实例；确认后需重新启用。
+确认框会显示确切的 WebSocket 目标地址。登记后，按上文的步骤启动开发实例并预览 **Counter**。`hmr: true` 从服务器地址推出 `ws://127.0.0.1:5173`，并使用挂载路径；HTTPS 服务器则推出 WSS。`hmrOrigin` 和 `hmrPath` 可以覆盖这两个默认值，提供其中任何一个也会开启 HMR。不含这些字段的已有注册保持 HMR 关闭。修改注册会停止旧实例；确认后需重新启用。
 
 本示例使用以下 Vite 8 设置：
 

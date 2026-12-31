@@ -12,7 +12,12 @@ npm install --save-dev @ffcafe/mojito-plugin-sdk
 npm run build
 ```
 
-Register `dist/plugin.json` in the LookingGrass developer tools and enable the plugin. Open **Counter** and click **Add one**. The count should change from 0 to 1. To install the same example from a plugin repository, [package and sign](https://thewakingsands.github.io/mojito-plugins/docs/en/guide/packaging.html) the entire `dist` directory and [create a catalog](https://thewakingsands.github.io/mojito-plugins/docs/en/guide/publishing.html).
+On a fresh staging installation, sign in with an invited account first. You can skip the game connection guide. Choose how to open the counter:
+
+- **Development directory** — In [Developer tools](https://thewakingsands.github.io/mojito-plugins/docs/en/guide/debugging.html), register `dist/plugin.json` under **插件** (Plugins), confirm the source, and start the instance. In **视图** (Views), click **预览** (Preview) next to **Counter**.
+- **Plugin repository** — [Package and sign](https://thewakingsands.github.io/mojito-plugins/docs/en/guide/packaging.html) the entire `dist` directory and [create a catalog](https://thewakingsands.github.io/mojito-plugins/docs/en/guide/publishing.html). Add the repository, install and enable **Shared counter example**, then open **Counter** from the sidebar.
+
+Click **Add one**. The count should change from 0 to 1. The only capability, `ui.register`, appears under **其他权限** (Other permissions) and requires no separate toggle.
 
 ## Hot updates in the source repository
 
@@ -30,7 +35,7 @@ await host.registerDevelopment('author', {
 })
 ```
 
-The existing confirmation displays the exact WebSocket destination. Registration does not enable the plugin or grant capabilities: grant `ui.register`, then enable the development instance through the host. `hmr: true` derives `ws://127.0.0.1:5173` from the server origin and uses the mount path. An HTTPS server derives WSS. `hmrOrigin` and `hmrPath` may override these defaults; they also opt into HMR when supplied. Existing registrations without these fields keep HMR disabled. Changing a registration stops its old instance; enable it again after confirming.
+The confirmation shows the exact WebSocket destination. After registration, start the development instance and preview **Counter** as described above. `hmr: true` derives `ws://127.0.0.1:5173` from the server origin and uses the mount path. An HTTPS server derives WSS. `hmrOrigin` and `hmrPath` may override these defaults; they also opt into HMR when supplied. Existing registrations without these fields keep HMR disabled. Changing a registration stops its old instance; enable it again after confirming.
 
 This example uses these Vite 8 settings:
 
