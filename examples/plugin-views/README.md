@@ -1,6 +1,20 @@
-# Development page hot updates
+# Shared counter
 
 English | [简体中文](README.zh-CN.md)
+
+## Build outside the repository
+
+Copy the source files in this directory to an empty folder, leaving out `node_modules` and `dist`. With Node.js 24 or later, run these commands in the copy to replace the workspace dependency with the public SDK and build the counter.
+
+```sh
+npm pkg delete "devDependencies.@ffcafe/mojito-plugin-sdk"
+npm install --save-dev @ffcafe/mojito-plugin-sdk
+npm run build
+```
+
+Register `dist/plugin.json` in the LookingGrass developer tools and enable the plugin. Open **Counter** and click **Add one**. The count should change from 0 to 1. To install the same example from a plugin repository, [package and sign](https://thewakingsands.github.io/mojito-plugins/docs/en/guide/packaging.html) the entire `dist` directory and [create a catalog](https://thewakingsands.github.io/mojito-plugins/docs/en/guide/publishing.html).
+
+## Hot updates in the source repository
 
 Build the SDK before starting this example; load it in an installed LookingGrass host. The development server runs on port 5173 with Vite 8.3.4. Enable its existing configuration with `MOJITO_DEV_HMR=1 pnpm exec vite --config examples/plugin-views/vite.config.ts` (PowerShell: set `$env:MOJITO_DEV_HMR = '1'` first).
 

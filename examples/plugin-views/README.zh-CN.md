@@ -1,6 +1,20 @@
-# 开发时页面热更新
+# 共享计数器
 
 [English](README.md) | 简体中文
+
+## 在仓库外构建
+
+将本目录的源文件复制到一个空目录，跳过 `node_modules` 和 `dist`。使用 Node.js 24 或更新版本，在副本中把工作区依赖换成公开的 SDK，然后构建计数器。
+
+```sh
+npm pkg delete "devDependencies.@ffcafe/mojito-plugin-sdk"
+npm install --save-dev @ffcafe/mojito-plugin-sdk
+npm run build
+```
+
+在透镜草的开发者工具中登记 `dist/plugin.json`，启用插件后打开 **Counter**。点击 **Add one**，确认数字从 0 变为 1。要从插件仓库安装同一个示例，请[打包并签名](https://thewakingsands.github.io/mojito-plugins/docs/guide/packaging.html)整个 `dist` 目录，再按[发布指南](https://thewakingsands.github.io/mojito-plugins/docs/guide/publishing.html)创建目录。
+
+## 在源码仓库中使用热更新
 
 先构建 SDK，再启动本示例；示例在已安装的透镜草宿主中加载。开发服务器使用 Vite 8.3.4，端口 5173。用 `MOJITO_DEV_HMR=1 pnpm exec vite --config examples/plugin-views/vite.config.ts` 启用现成的配置（PowerShell 中先执行 `$env:MOJITO_DEV_HMR = '1'`）。
 

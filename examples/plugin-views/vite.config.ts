@@ -5,16 +5,9 @@ import { defineConfig } from 'vite'
 
 const hmr = process.env.MOJITO_DEV_HMR === '1'
 const root = fileURLToPath(new URL('.', import.meta.url))
-const sdk = fileURLToPath(new URL('../../packages/plugin-sdk/src', import.meta.url))
 export default defineConfig(({ command }) => ({
   root,
   base: command === 'serve' ? '/dev/example-views/' : './',
-  resolve: {
-    alias: [
-      { find: '@ffcafe/mojito-plugin-sdk/view', replacement: path.join(sdk, 'view.ts') },
-      { find: '@ffcafe/mojito-plugin-sdk', replacement: path.join(sdk, 'index.ts') },
-    ],
-  },
   html: { cspNonce: '__MOJITO_DEV_NONCE__' },
   server: {
     host: '127.0.0.1',
@@ -55,7 +48,7 @@ export default defineConfig(({ command }) => ({
     {
       name: 'plugin-manifest',
       apply: 'build',
-      async closeBundle() {
+      async writeBundle() {
         await copyFile(path.join(root, 'plugin.json'), path.join(root, 'dist/plugin.json'))
       },
     },
