@@ -1,6 +1,7 @@
 // Copyright (c) FFCafe. Licensed under AGPL-3.0-only.
 import type {
   CombatantState,
+  Field,
   GameTopics,
   Json,
   PlayerState,
@@ -38,7 +39,7 @@ export class ExplorationService {
   private readonly eureka = new EurekaTracker()
   private recentFates: { observation: FateObservation; requiredZoneSeq: number }[] = []
   private target: { itemId: number; spotIndex: number; since: number } | null = null
-  private player: PlayerState | null = null
+  private player: (PlayerState & { positionTime: number }) | null = null
   private playerSampleTime: number | null = null
   private entities: CombatantState[] | null = null
   private territoryId: number | null = null
@@ -133,15 +134,28 @@ export class ExplorationService {
     const sameActor = actorId !== null && actorId === fieldValue(previous?.actorId)
     if (actorId !== null && !sameActor) this.player = null
     context.clock = { ...context.clock, now: Math.max(context.clock.now, sample.meta.observedAt) }
-    const position = observedPlayerPosition(sample.value, context, this.boundaryAt)
-    const previousPosition = sameActor ? previous?.position : undefined
-    // A missed read does not replace the last observation or extend its expiry.
-    if (!position || (previousPosition?.state === 'ok' && position.observedAt < previousPosition.observedAt)) return
+    // Recordings store memory changes only. A successful replay read confirms the current
+    // coordinates, but the original timestamp still determines zone membership and ordering.
+    const confirmed = <T>(field: Field<T> | undefined) =>
+      context.clock.source === 'replay' &&
+      field?.state === 'ok' &&
+      field.from === 'memory' &&
+      Number.isFinite(field.observedAt) &&
+      (this.boundaryAt === null || field.observedAt >= this.boundaryAt)
+        ? { ...field, observedAt: sample.meta.observedAt }
+        : field
+    const raw = sample.value.position
+    if (raw?.state !== 'ok' || (sameActor && previous && raw.observedAt < previous.positionTime)) return
+    const position = observedPlayerPosition({ ...sample.value, position: confirmed(raw) }, context, this.boundaryAt)
+    if (!position) return
     this.playerSampleTime = sample.meta.observedAt
     this.player = {
       ...sample.value,
+      position,
+      positionTime: raw.observedAt,
       rotation:
-        freshField(sample.value.rotation, context, this.boundaryAt) ?? (sameActor ? previous?.rotation : undefined),
+        freshField(confirmed(sample.value.rotation), context, this.boundaryAt) ??
+        (sameActor ? previous?.rotation : undefined),
     }
   }
 

@@ -1,8 +1,20 @@
 import type { ClockState } from '@ffcafe/mojito-plugin-sdk'
 import { element, type State } from './state'
 
-// Same source clock interpolation as plugin-skill-display/src/page.ts.
-export type Anchor = { clock: ClockState; received: number; rate: number }
+export type Anchor = {
+  clock: ClockState
+  received: number
+  rate: number
+  baseline: { now: number | null; received: number }
+  floor: number
+}
+
+export function displayTime(anchor: Anchor, local: number): number | null {
+  const { clock, received, rate, floor } = anchor
+  if (clock.now === null || clock.paused) return clock.now
+  return Math.max(floor, clock.now + Math.max(0, local - received) * rate)
+}
+
 export function anchor(previous: Anchor | null, clock: ClockState, received: number): Anchor {
   const same =
     previous &&
@@ -11,18 +23,31 @@ export function anchor(previous: Anchor | null, clock: ClockState, received: num
     previous.clock.generation === clock.generation &&
     previous.clock.now !== null &&
     clock.now !== null
+  let baseline = { now: clock.now, received }
+  let floor = -Infinity
   let rate = same ? previous.rate : 0
   if (clock.now === null || !clock.source) rate = 0
   else if (clock.source === 'live') rate = 1
-  else if (same && !previous.clock.paused && !clock.paused && received > previous.received) {
-    const delta = clock.now - previous.clock.now!
-    if (delta >= 0) rate = delta / (received - previous.received)
+  else if (same && !previous.clock.paused && !clock.paused) {
+    // View updates can arrive in bursts. Measure across multiple frames and keep
+    // the display floor separate so a late sample cannot compound extrapolation.
+    floor = displayTime(previous, received)!
+    const elapsed = received - previous.baseline.received
+    if (elapsed < 200) baseline = previous.baseline
+    else {
+      const delta = clock.now - previous.baseline.now!
+      if (delta >= 0) {
+        const measured = delta / elapsed
+        const speeds = [1, 2, 5, 10]
+        rate = speeds.find((speed) => Math.abs(measured - speed) <= speed * 0.2) ?? Math.min(measured, 10)
+      }
+    }
   }
   if (same && clock.source === 'live' && !clock.paused && !previous.clock.paused) {
     // Both live clocks advance at rate one; delivery latency must not move the existing timeline.
     clock = { ...clock, now: previous.clock.now! + Math.max(0, received - previous.received) }
   }
-  return { clock, received, rate }
+  return { clock, received, rate, baseline, floor }
 }
 
 type Bar = State['bars'][number]

@@ -41,10 +41,11 @@ const deferred = <T>() => {
 const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve()
 }
-function fixture() {
+function fixture(source: 'live' | 'replay' = 'live') {
+  const timeBase: 'host-monotonic-unix' | 'packet-unix' = source === 'live' ? 'host-monotonic-unix' : 'packet-unix'
   let now = 10000
   const session: SessionSnapshot = {
-    state: 'live',
+    state: source,
     sessionId: 'test-source',
     characterGeneration: 1,
     process: null,
@@ -56,7 +57,7 @@ function fixture() {
     uiLanguage: 'en',
     dataLanguage: 'en',
     capabilities: {},
-    clock: { now, base: 'host-monotonic-unix', generation: 1, source: 'live', paused: false },
+    clock: { now, base: timeBase, generation: 1, source, paused: false },
   }
   const clock = () => ({ ...session.clock, now })
   const sample = <T>(value: T): Sample<T> => ({
@@ -65,9 +66,9 @@ function fixture() {
       sessionId: session.sessionId!,
       characterGeneration: session.characterGeneration,
       clockGeneration: session.clock.generation,
-      source: 'live',
+      source,
       observedAt: now,
-      timeBase: 'host-monotonic-unix',
+      timeBase,
       sampleStartedAt: now,
       sampleEndedAt: now,
     },
@@ -76,7 +77,7 @@ function fixture() {
     state: 'ok' as const,
     value,
     observedAt,
-    timeBase: 'host-monotonic-unix' as const,
+    timeBase,
     from: 'memory' as const,
   })
   const actor = (observedAt = now, hp = 100): CombatantState => ({
@@ -199,6 +200,7 @@ function fixture() {
     publish,
     values,
     sample,
+    field,
     actor,
     zone,
     changed,
@@ -571,6 +573,29 @@ describe('current location', () => {
     expect(location(f)).toMatchObject({ territoryId: 101, mapId: 2, kind: 'town', player: null })
     await f.advance(250)
     expect(location(f)).toMatchObject({ status: 'ready', mapId: 2, player: { x: 23.501953125, y: 21.5 } })
+  })
+
+  it('keeps unchanged replay coordinates while reads succeed but respects zone changes and missed reads', async () => {
+    const f = fixture('replay')
+    const player = { actorId: f.field(1), position: f.field({ x: 0, y: 0, z: 0 }), rotation: f.field(0) }
+    const read = vi.mocked(f.context.game.getPlayer)
+    read.mockImplementation(async () => f.sample(player))
+    await f.zone()
+    await f.advance(250)
+    const count = locations(f)
+    for (let i = 0; i < 53; i++) await f.advance(250)
+    expect(locations(f)).toBe(count)
+    expect(location(f).player?.headingDegrees).toBe(180)
+    read.mockRejectedValue(new Error('sampling stopped'))
+    await f.advance(2250)
+    expect(location(f).player).toBeNull()
+    read.mockImplementation(async () => f.sample(player))
+    await f.advance(250)
+    expect(location(f).player).not.toBeNull()
+    await f.changed(100)
+    await f.zone()
+    await f.advance(250)
+    expect(location(f).player).toBeNull()
   })
 
   it('is not republished for unchanged samples and expires once when sampling stops', async () => {

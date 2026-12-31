@@ -1,7 +1,7 @@
 import type { Value } from '@ffcafe/mojito-plugin-sdk'
 import { connectView } from '@ffcafe/mojito-plugin-sdk/view'
 import { element, type State } from './state'
-import { type Anchor, anchor, createBar, type TimelineRow } from './timeline'
+import { type Anchor, anchor, createBar, displayTime, type TimelineRow } from './timeline'
 
 const notices = document.querySelector('.notices')!
 const timeline = document.querySelector('.timeline')!
@@ -14,9 +14,8 @@ let stopped = false
 
 function draw(local: number) {
   if (!current) return
-  const { clock, received, rate } = current
-  const now = clock.now === null ? null : clock.now + (clock.paused ? 0 : Math.max(0, local - received) * rate)
-  for (const row of rows) row.draw(now, clock.paused)
+  const now = displayTime(current, local)
+  for (const row of rows) row.draw(now, current.clock.paused)
 }
 
 function animate(local: number) {

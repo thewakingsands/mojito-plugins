@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { ClockState } from '@ffcafe/mojito-plugin-sdk'
 import { describe, expect, it } from 'vitest'
-import { anchor, createBar } from './timeline'
+import { anchor, createBar, displayTime } from './timeline'
 
 const clock = (now: number | null, patch: Partial<ClockState> = {}): ClockState => ({
   now,
@@ -12,6 +12,18 @@ const clock = (now: number | null, patch: Partial<ClockState> = {}): ClockState 
   ...patch,
 })
 describe('adjacent clock samples', () => {
+  it('does not infer a speed spike from batched updates or rewind on delayed delivery', () => {
+    const first = anchor(null, clock(1000), 0)
+    const running = anchor(first, clock(1250), 250)
+    const burst = anchor(running, clock(1260), 251)
+    expect(burst.rate).toBe(1)
+    const delayed = anchor(burst, clock(1500), 540)
+    expect(displayTime(delayed, 540)).toBe(displayTime(burst, 540))
+    const caughtUp = anchor(delayed, clock(1750), 750)
+    expect(displayTime(caughtUp, 750)).toBe(1750)
+    expect(displayTime(anchor(caughtUp, clock(100, { generation: 2 }), 800), 800)).toBe(100)
+  })
+
   it('uses source deltas and fixes live rate at one', () => {
     const first = anchor(null, clock(1000), 0)
     expect(first.rate).toBe(0)
