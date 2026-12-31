@@ -10,7 +10,7 @@ An overlay page is the same kind of thing as the feature pages from the previous
 
 This chapter covers each of these in turn. Before reading it, please read [Pages](./pages.md) and [Page and background communication](./views.md).
 
-If people install your plugin mainly to add an overlay, template or skin, write `"category": "overlay"` in `plugin.json`, and the plugin repository lists it under overlays. The plugin may still have backend logic or a settings page. A plugin that is mainly a feature such as statistics, logs or speech and also provides an overlay still writes `"category": "feature"`. A plugin picks only one; see [Category](../reference/manifest.md#category).
+Registering an overlay does not determine your plugin's repository category. Use `overlay` only for overlay templates and skins that display combat statistics. Use `feature` for all other plugins, even if they only provide an overlay. For example, Latency and SkillDisplay both set `"category": "feature"` in `plugin.json`. See [Category](../reference/manifest.md#category).
 
 ## Registering an overlay
 

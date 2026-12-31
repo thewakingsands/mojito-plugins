@@ -62,21 +62,24 @@ pnpm pack:official /path/to/official.jwk EXPECTED_FINGERPRINT
 
 ## 插件主要用途与重新发布
 
-每个插件的 `plugin.json` 都必须声明 `category`：`feature`（功能插件）或 `overlay`（悬浮窗），由作者按主要用途单选。
-官方插件中，ACT 日志、战斗统计和 DeepSeek 语音是功能插件，其余插件和全部悬浮窗模板都是悬浮窗。
+每个插件的 `plugin.json` 都必须声明一个 `category`。只有展示战斗统计数据的悬浮窗模板和皮肤写 `overlay`，其余插件即使只提供悬浮窗也写 `feature`。
+官方的 7 个功能插件是 ACT 日志、战斗统计、DeepSeek 语音、Matcha、Raidboss、延迟显示和 SkillDisplay。
+12 个战斗统计模板（包括 MopiMopi v1 和 MopiMopi2）归入“悬浮窗”。
 `scripts/official-plugins.test.mjs` 单独列出了每个官方插件的用途，改动用途或官方清单时要同时修改它。
 
-缺少 `category` 的旧包无法通过新版宿主的校验，宿主默认显示的功能插件列表也会因此为空。
-所以官方插件加入这个字段后，要与支持分类的宿主配套发布：
+首次引入 `category` 时，缺少该字段的旧包无法通过新版宿主校验，需要配套发布全部官方插件。
+后续调整分类只重发变更的插件。例如将 Matcha、Raidboss、延迟显示和 SkillDisplay 调整为功能插件时，
+分别使用后缀为 `matcha`、`raidboss`、`ping` 和 `skill-display` 的单插件 tag，不重发其他同版包。
 
-1. 发布前复核每个官方插件已经发布过的版本和签名者指纹，确认本批 manifest 的版本号都比已发布的版本高。
-2. 推送全量的 `official-v<version>` tag，由工作流用 `OFFICIAL_SIGNING_JWK` 正式签名全部官方插件，并上传后台草稿。
+1. 核对后台草稿、TEST 和 PROD 中待更新插件的版本和签名者指纹，确认本批 manifest 的版本号都比已有版本高。
+2. 按发布范围推送单插件 tag 或全量 `official-v<version>` tag，由工作流用 `OFFICIAL_SIGNING_JWK` 正式签名并上传后台草稿。
    本地用临时测试密钥运行 `pnpm test:official` 只能验证打包流程，产物不能发布。
 3. 仓库条目从新签名的包生成（宿主的 `tools/catalog/entry.mjs`），不要手工修改条目中的 `manifest`：
    它必须与包中经过签名的 manifest 完全一致，只有 `category` 不同也会被拒绝安装。
-4. 先发布到 TEST，用新宿主核对完整目录：3 个功能插件和全部悬浮窗都能列出，并能安装战斗统计和 Ember。
+4. 先发布到 TEST，核对官方目录中 7 个功能插件和 12 个悬浮窗的成员。确认四个调整分类的插件只在功能分类中，
+   战斗统计模板只在悬浮窗分类中。验证安装战斗统计和 Ember，并检查四个插件全新安装和从旧版更新后设置与悬浮窗均可用。
 5. 确认无误后把同一批包发布到 PROD，再按上一步复核一次。
-6. 正式目录中有条目缺少 `category`、默认的功能插件列表为空，或任一类插件无法安装时，暂停宿主上线。
+6. 条目与签名清单不一致、分组错误或安装更新失败时，暂停推广。
 
 发布说明中提醒第三方作者：补上 `category`，提高版本号，重新签名并重新生成仓库条目。也提醒用户：已安装插件的当前版本
 或可以回退的版本缺少这个字段时，插件列表会显示“无法读取”；主动移除这样的插件可能会同时删除插件的数据。

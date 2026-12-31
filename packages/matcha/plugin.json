@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "ffcafe.matcha",
   "name": "Matcha",
-  "version": "4.0.0-mojito.15",
+  "version": "4.0.0-mojito.16",
   "apiVersion": "^1.0.0",
-  "category": "overlay",
+  "category": "feature",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"
@@ -23,6 +23,6 @@
   ],
   "networkOrigins": ["https://universalis.app", "https://api.ffxiv.cyou"],
   "author": "FFCafe",
-  "description": "悬浮窗插件。提供 FATE、副本匹配与寻宝结果通知，以及市场板比价、潜水艇航行与钓鱼记录等功能。",
+  "description": "提供 FATE、副本匹配与寻宝结果通知，以及市场板比价、潜水艇航行与钓鱼记录等功能。",
   "license": "AGPL-3.0-only"
 }

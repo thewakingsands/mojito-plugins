@@ -9,15 +9,15 @@ import { officialTemplates } from './overlay-templates/templates.mjs'
 const licenses = new Set(['AGPL-3.0-only', 'Apache-2.0', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MIT'])
 
 // Listed apart from the release lists so that a plugin entering or leaving them, or changing its category, shows up
-// here. Combat statistics serves the skins data, but people install it for the statistics.
+// here. Only the templates that display combat statistics belong in the overlay category.
 const categories = {
   'ffcafe.act-log': 'feature',
   'ffcafe.combat-statistics': 'feature',
   'ffcafe.tts-deepseek': 'feature',
-  'ffcafe.matcha': 'overlay',
-  'ffcafe.skill-display': 'overlay',
-  'ffcafe.raidboss': 'overlay',
-  'ffcafe.ping': 'overlay',
+  'ffcafe.matcha': 'feature',
+  'ffcafe.skill-display': 'feature',
+  'ffcafe.raidboss': 'feature',
+  'ffcafe.ping': 'feature',
   ...Object.fromEntries(
     [
       'amethyst',
@@ -51,7 +51,7 @@ test('every official plugin names its author, describes itself and states an SPD
   }
 })
 
-test('the official release has 3 feature plugins and 16 overlays, each as its author declares', async () => {
+test('the official release has 7 feature plugins and 12 combat statistics overlays', async () => {
   const declared = {}
   for (const file of manifests) {
     const parsed = manifest(await read(file))
@@ -60,5 +60,5 @@ test('the official release has 3 feature plugins and 16 overlays, each as its au
   assert.deepEqual(declared, categories)
   const counts = { feature: 0, overlay: 0 }
   for (const category of Object.values(declared)) counts[category]++
-  assert.deepEqual(counts, { feature: 3, overlay: 16 })
+  assert.deepEqual(counts, { feature: 7, overlay: 12 })
 })

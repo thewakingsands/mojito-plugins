@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "ffcafe.raidboss",
   "name": "Raidboss",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "apiVersion": "^1.0.0",
-  "category": "overlay",
+  "category": "feature",
   "entry": {
     "kind": "worker",
     "path": "entry.mjs"
@@ -19,6 +19,6 @@
     ]
   },
   "author": "FFCafe",
-  "description": "悬浮窗插件。根据副本机制提供文字、音效与语音提示，并显示技能时间轴，触发规则来自 cactbot。",
+  "description": "根据副本机制提供文字、音效与语音提示，并显示技能时间轴，触发规则来自 cactbot。",
   "license": "AGPL-3.0-only"
 }

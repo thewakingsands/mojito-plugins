@@ -136,9 +136,17 @@ test('official packages and checksums contain only the approved plugins', async 
     assert.equal(expected.length, 19)
     assert.deepEqual(
       manifests.filter((m) => m.category === 'feature').map((m) => m.id),
-      ['ffcafe.act-log', 'ffcafe.combat-statistics', 'ffcafe.tts-deepseek'],
+      [
+        'ffcafe.act-log',
+        'ffcafe.matcha',
+        'ffcafe.skill-display',
+        'ffcafe.combat-statistics',
+        'ffcafe.raidboss',
+        'ffcafe.tts-deepseek',
+        'ffcafe.ping',
+      ],
     )
-    assert.equal(manifests.filter((m) => m.category === 'overlay').length, 16)
+    assert.equal(manifests.filter((m) => m.category === 'overlay').length, 12)
     for (const scenario of ['clean', 'stale']) {
       if (scenario === 'stale') {
         await mkdir(output, { recursive: true })

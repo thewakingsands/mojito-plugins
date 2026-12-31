@@ -78,9 +78,9 @@ The range of Plugin API versions the plugin is compatible with. Write `^1.0.0`. 
 
 ### `category`
 
-The plugin's main use, which decides whether the plugin repository lists it as a feature plugin or as an overlay. Write `"feature"` when people install it mainly for a feature such as statistics, logs, speech or a data service, and `"overlay"` when they install it mainly to add an overlay, template or skin.
+`category` determines where the plugin repository lists your plugin. Use `overlay` only for overlay templates and skins that display combat statistics. Use `feature` for all other plugins, even if they only provide an overlay.
 
-A plugin with both uses still picks one. The timer above has both a page and an overlay, but people use it mainly to time fights, so it writes `"feature"`. LookingGrass does not decide for you from the permissions or the registered pages, and does not fill in a default when the field is missing. For the exact rules, see [Manifest fields](../reference/manifest.md#category).
+Pick exactly one category. The timer above provides an overlay but is not a combat statistics skin, so it uses `"feature"`. LookingGrass does not infer the category from permissions or registered pages, or supply a default when the field is missing. See [Manifest fields](../reference/manifest.md#category).
 
 ### `entry`
 

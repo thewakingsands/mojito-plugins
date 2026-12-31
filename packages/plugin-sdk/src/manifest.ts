@@ -1,6 +1,6 @@
 /**
- * The main reason to install a plugin, chosen by its author. A plugin with both uses still picks one:
- * `feature` for statistics, logs, speech or data services, `overlay` for overlays, templates or skins.
+ * Use `overlay` only for overlay templates and skins that display combat statistics.
+ * Use `feature` for all other plugins, even if they only provide an overlay.
  */
 export type PluginCategory = 'feature' | 'overlay'
 

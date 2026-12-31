@@ -10,7 +10,7 @@
 
 本章依次介绍这些内容。阅读本章之前，请先阅读[页面](./pages.md)和[页面与后台通信](./views.md)。
 
-如果用户安装你的插件主要是为了添加悬浮窗、模板或皮肤，请在 `plugin.json` 中写 `"category": "overlay"`，插件仓库会把它列在“悬浮窗”中。插件也可以带有后台逻辑或设置页。反过来，以统计、日志、语音等功能为主、顺便提供悬浮窗的插件，仍然写 `"category": "feature"`。一个插件只能选一种，见[主要用途](../reference/manifest.md#category)。
+注册悬浮窗不决定插件在仓库中的分类。只有展示战斗统计数据的悬浮窗模板和皮肤写 `overlay`，其余插件即使只提供悬浮窗也写 `feature`。例如，延迟显示和 SkillDisplay 都在 `plugin.json` 中写 `"category": "feature"`。见[主要用途](../reference/manifest.md#category)。
 
 ## 注册悬浮窗
 

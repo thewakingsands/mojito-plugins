@@ -12,7 +12,7 @@ pnpm --filter @ffcafe/mojito-plugin-raidboss build
 pnpm --filter @ffcafe/mojito-raidboss-tools build
 node packages/raidboss-tools/dist/cli.js \
   --key /path/to/private-key.json \
-  --id author.raidboss-rules --name 'My Raidboss rules' --version 1.0.0 --category overlay \
+  --id author.raidboss-rules --name 'My Raidboss rules' --version 1.0.0 --category feature \
   --entry /path/to/rules.ts --timeline /path/to/timeline.txt \
   --out /path/to/MyRaidbossRules.lgpkg
 ```
@@ -23,10 +23,10 @@ names fail. Keep an explicit stable `set.id` and `trigger.id` when updating rule
 For a set without an ID, its entry path relative to the common entry directory is the
 fallback identity. Use a community plugin ID, distinct from `ffcafe.raidboss`.
 
-Pass `--category` exactly once, as `feature` (feature plugin) or `overlay`, choosing the package's main use.
-It goes into the manifest and decides where the plugin repository lists the package. The tool does not copy the
-official Raidboss's choice. A missing, repeated or invalid category fails the build without writing or replacing
-the output file.
+Pass `--category` exactly once to choose where the plugin repository lists the package. Use `feature` for raid
+callouts and timelines. Use `overlay` only for overlay templates and skins that display combat statistics.
+The tool does not inherit the official Raidboss category. A missing, repeated or invalid category fails the build
+without writing or replacing the output file.
 
 Rebuild and reinstall an existing community package to enable the Info, Alert and Alarm TTS channels.
 Keep the plugin ID so Info can use the voice and priority already saved for the default channel.

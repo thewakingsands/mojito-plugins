@@ -43,14 +43,14 @@ A SemVer range; write `^1.0.0`. The plugin can start only if this range includes
 
 ## `category`
 
-The plugin's main use, which decides where the plugin repository lists it. Pick exactly one of these values:
+`category` determines where the plugin repository lists your plugin. Use `overlay` only for overlay templates and skins that display combat statistics. Use `feature` for all other plugins, even if they only provide an overlay.
 
 | Value | Repository category | When to choose it |
 | --- | --- | --- |
-| `"feature"` | Feature plugin | People install it mainly for a feature such as statistics, logs, speech or a data service. It may also provide overlays. |
-| `"overlay"` | Overlay | People install it mainly to add an overlay, template or skin. It may also have backend logic or a settings page. |
+| `"feature"` | Feature plugin | Plugins that supply statistics, display latency, show a skill timeline or provide other features. |
+| `"overlay"` | Overlay | Overlay templates and skins that display combat statistics, such as damage meters. |
 
-A plugin with both uses still picks one, by its main use. For example, a statistics plugin that supplies data to skins chooses `"feature"`, and a skin that shows that data as a damage meter chooses `"overlay"`. LookingGrass does not infer the category from the entry, permissions, services or pages, and gives a plugin without the field no default.
+Pick exactly one category. For example, Combat Statistics supplies data to skins and chooses `"feature"`, while the Ember skin displays that data and chooses `"overlay"`. LookingGrass does not infer the category from the entry, permissions, services or pages, and gives a plugin without the field no default.
 
 The value must match the table exactly. A missing field fails with `Missing field`; an empty string, a different case, surrounding spaces, `"all"`, an array, `null` and every other value fail with `Invalid category`. `all` is only the repository's "All" filter and can't be written in a manifest.
 

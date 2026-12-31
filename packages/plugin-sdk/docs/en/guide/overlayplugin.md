@@ -65,7 +65,7 @@ Then write `plugin.json`:
 }
 ```
 
-People install this plugin to add an overlay, so `category` is `"overlay"`. Three permissions are declared here:
+This damage meter skin displays combat statistics, so its `category` is `"overlay"`. Three permissions are declared here:
 
 - `ui.register` and `ui.overlayplugin`: registering an OverlayPlugin-compatible overlay requires both of these permissions.
 - `services.consume`: uses the service provided by the combat statistics plugin. In `services.consumes` this service is declared as required, so users must install and enable combat statistics before they can enable this plugin, and LookingGrass starts combat statistics first. For details on services, see [Services Between Plugins](./services.md).
