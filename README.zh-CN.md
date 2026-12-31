@@ -75,6 +75,12 @@ export async function activate(context) {
 
 插件以 `.lgpkg` 文件分发：一个使用 Ed25519 签名的 7z 包，校验时检查签名、签名的 manifest 与包内的全部文件。同一个 Rust 编解码器（`crates/package`）同时提供命令行工具、Node-API addon，以及 Node 和浏览器共用的 WASM，透镜草宿主也使用它校验插件包。原生插件的协议与 C 头文件位于 `crates/plugin-protocol` 和 `include`。
 
+## 许可证
+
+[根许可证](LICENSE)为 AGPL-3.0-only，适用于本项目中未单独声明许可的自有代码。[插件 SDK](packages/plugin-sdk/LICENSE) 使用 LGPL-3.0-only，[打包工具](packages/package/LICENSE) 使用 AGPL-3.0-only。
+
+第三方代码和素材（包括游戏素材）不在根许可证的适用范围内。相关声明见各组件随附的许可说明。
+
 ## 参与开发
 
 需要 Node.js 24、pnpm 12 和 stable Rust。

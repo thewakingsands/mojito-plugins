@@ -75,6 +75,12 @@ The combat model of Combat Statistics (`packages/combat-model`) splits damage ov
 
 Plugins ship as `.lgpkg` files: 7z archives signed with Ed25519, verified against the signature, the signed manifest and every file in the archive. A single Rust codec (`crates/package`) provides the command-line tool, a Node-API addon and the WASM build shared by Node and browsers, and the LookingGrass host uses it to verify packages too. The native plugin protocol and C headers are in `crates/plugin-protocol` and `include`.
 
+## License
+
+The [root license](LICENSE) is AGPL-3.0-only. It covers the project's own code unless a component specifies its own license. The [plugin SDK](packages/plugin-sdk/LICENSE) uses LGPL-3.0-only and the [packaging tool](packages/package/LICENSE) uses AGPL-3.0-only.
+
+Third-party code and assets, including game assets, are outside the scope of the root license. See the notices supplied with each component.
+
 ## Contributing
 
 You need Node.js 24, pnpm 12 and stable Rust.
