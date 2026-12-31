@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "pluginId": "example.views",
+      "version": "1.0.0",
+      "apiVersion": "^1.0.0",
+      "downloadUrl": "https://raw.githubusercontent.com/thewakingsands/mojito-plugins/mjt334-acceptance/counter.lgpkg",
+      "size": 17237,
+      "sha256": "49f4893145074a76ccb785032a5370476c643c72d009f02008541f7dc779e481",
+      "manifest": {
+        "apiVersion": "^1.0.0",
+        "capabilities": [
+          "ui.register"
+        ],
+        "category": "feature",
+        "entry": {
+          "kind": "worker",
+          "path": "entry.mjs"
+        },
+        "id": "example.views",
+        "name": "Shared counter example",
+        "networkOrigins": [],
+        "schemaVersion": 1,
+        "version": "1.0.0"
+      },
+      "signer": "4d84c37f839b49ecf867c63c186c5a8d600eb3f153414bb799f83b51409c42cd"
+    }
+  ]
+}
