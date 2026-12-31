@@ -52,7 +52,7 @@ it('sums the whole fight of every member as the summary does, rDPS included', as
   ])
   const builder = new ReplayBuilder('f1', { visitId: 'v', startAt: 10_000, endAt: 30_000 })
   const summary = (await replay(records, builder)).find((item) => item.id === 'f1')!
-  const data = { ...builder.finish(keyOf(9), {}), actions: [], statusInfo: [] }
+  const data = { ...builder.finish(keyOf(9), {}), actions: [], statusInfo: [], maps: [] }
   const members = data.actors.filter((actor) => actor.kind === 'member')
   const whole = scope({ chosen: new Set(members.map((actor) => actor.index)), lengthMs: summary.durationMs! })
   const total = (values: { total: number }[]) => values.reduce((sum, value) => sum + value.total, 0)

@@ -1,10 +1,11 @@
 import { ChevronsLeft, Type } from 'lucide-react'
 import { memo, type RefObject, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ReplayActor, ReplayData } from '../../view-model.js'
+import type { ReplayActor, ReplayData, ReplayMapImage } from '../../view-model.js'
 import { percent } from '../format.js'
 import { JobIcon } from '../icons.js'
-import { type Box, fitBounds, GRID_METERS, gridLines, project } from './bounds.js'
+import { type Box, fitBounds, GRID_METERS, gridLines, mapExtent, project } from './bounds.js'
 import { ringRotation } from './facing.js'
+import { useMapImage } from './map-image.js'
 import { actorName, Diamond } from './parts.js'
 import { buildMapScene, deathTimes, enemyPane, type MapPane, paneLayout, sceneAt } from './scene.js'
 import { enemyShown, isDown, memberShown, poseAt } from './tracks.js'
@@ -102,6 +103,26 @@ function MapScale({ perMeter }: { perMeter: number }) {
   )
 }
 
+/** The game's map under the actors */
+function MapImage({ map, at }: { map: ReplayMapImage; at: (x: number, z: number) => [number, number] }) {
+  const href = useMapImage(map.id)
+  if (!href) return null
+  const extent = mapExtent(map)
+  const [left, top] = at(extent.minX, extent.minZ)
+  const [right, bottom] = at(extent.maxX, extent.maxZ)
+  return (
+    <image
+      className="map-image"
+      href={href}
+      x={left}
+      y={top}
+      width={right - left}
+      height={bottom - top}
+      preserveAspectRatio="none"
+    />
+  )
+}
+
 /** One place on the map, scaled to fit the actors there */
 function MapPaneView(props: {
   data: ReplayData
@@ -116,6 +137,7 @@ function MapPaneView(props: {
   showNames: boolean
   names: Record<string, string>
   boss: Boss | null
+  map: ReplayMapImage | null
 }) {
   const { data, pane, time, deaths, chosen } = props
   const { left, top, width, height } = props.place
@@ -125,6 +147,7 @@ function MapPaneView(props: {
     <div className="map-pane" style={{ left, top, width, height }}>
       <svg className="map" width={width} height={height}>
         <title>位置</title>
+        {props.map && <MapImage map={props.map} at={at} />}
         {gridLines(bounds.minX, bounds.maxX).map((x) => (
           <line key={`x${x}`} className="grid" x1={at(x, 0)[0]} x2={at(x, 0)[0]} y1={0} y2={height} />
         ))}
@@ -228,6 +251,7 @@ export const ReplayMap = memo(function ReplayMap(props: {
   const panes = views.map((view) => view.pane)
   const layout = paneLayout(views.length, width, height)
   const single = chosen.size === 1
+  const map = data.maps.findLast((item) => item.from <= time) ?? null
   const main = data.actors.find((actor) => actor.kind === 'enemy' && actor.main)
   let boss: Boss | null = null
   let bossPane = 0
@@ -257,6 +281,7 @@ export const ReplayMap = memo(function ReplayMap(props: {
           showNames={props.showNames}
           names={props.names}
           boss={i === bossPane ? boss : null}
+          map={map}
         />
       ))}
       {buttons}

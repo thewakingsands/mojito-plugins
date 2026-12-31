@@ -30,6 +30,7 @@ const categories = {
       'kagerou',
       'klondike',
       'mopimopi1',
+      'mopimopi2',
       'skyline',
     ].map((name) => [`ffcafe.overlay-${name}`, 'overlay']),
   ),
@@ -50,7 +51,7 @@ test('every official plugin names its author, describes itself and states an SPD
   }
 })
 
-test('the official release has 3 feature plugins and 15 overlays, each as its author declares', async () => {
+test('the official release has 3 feature plugins and 16 overlays, each as its author declares', async () => {
   const declared = {}
   for (const file of manifests) {
     const parsed = manifest(await read(file))
@@ -59,10 +60,5 @@ test('the official release has 3 feature plugins and 15 overlays, each as its au
   assert.deepEqual(declared, categories)
   const counts = { feature: 0, overlay: 0 }
   for (const category of Object.values(declared)) counts[category]++
-  assert.deepEqual(counts, { feature: 3, overlay: 15 })
-})
-
-test('MopiMopi2 stays out of the official release but keeps a valid manifest', async () => {
-  assert.ok(!officialTemplates.includes('mopimopi2'))
-  assert.equal(manifest(await read('packages/overlay-plugins/plugins/mopimopi2.json')).category, 'overlay')
+  assert.deepEqual(counts, { feature: 3, overlay: 16 })
 })

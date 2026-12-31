@@ -27,6 +27,7 @@ import { type Summary, settings, sourceKey } from './model.js'
 import { provideOverlayService } from './overlay-service.js'
 import { Presentation } from './presentation.js'
 import { complete, type GameData, type PartialReplay, ReplayBuilder } from './replay/builder.js'
+import { readMaps } from './replay/maps.js'
 import { resolveSelection } from './selection.js'
 import { Telemetry } from './telemetry.js'
 import {
@@ -631,7 +632,7 @@ export async function activate(ctx: PluginContext) {
     return result
   }
   /** The names and columns of a review; incomplete when some of the game data could not be read. */
-  async function gameData(actionIds: number[], statusIds: number[]) {
+  async function gameData(actionIds: number[], statusIds: number[], mapIds: number[]) {
     let complete = true
     const names = async (kind: 'action' | 'status', ids: number[]) => {
       const result = new Map<number, string>()
@@ -646,6 +647,7 @@ export async function activate(ctx: PluginContext) {
     const statuses = await names('status', statusIds)
     const groups = await gameCache.columns('cooldownGroup', actionIds)
     const categories = await gameCache.columns('statusCategory', statusIds)
+    const maps = await readMaps(ctx.data, mapIds)
     const data: GameData = {
       action: (id) => actions.get(id) ?? null,
       status: (id) => statuses.get(id) ?? null,
@@ -655,8 +657,9 @@ export async function activate(ctx: PluginContext) {
         const category = categories.values.get(id)
         return category === 1 ? 'buff' : category === 2 ? 'debuff' : null
       },
+      map: (id) => maps.maps.get(id) ?? null,
     }
-    return { data, complete: complete && groups.complete && categories.complete }
+    return { data, complete: complete && groups.complete && categories.complete && maps.complete }
   }
   /** Replays the visit of an ended fight from the log into the data of its review. */
   async function replayData(visitId: string, fightId: string): Promise<ReplayResult> {
@@ -678,7 +681,11 @@ export async function activate(ctx: PluginContext) {
         partial = builder.finish(summary?.outcome.mainEnemy?.key ?? null, limitBreakCasters(summary))
       }
       const replayMs = Date.now() - started
-      const game = await gameData(partial.actionIds, partial.statusIds)
+      const game = await gameData(
+        partial.actionIds,
+        partial.statusIds,
+        partial.mapIds.map((item) => item.mapId),
+      )
       ctx.log.debug('读取战斗回顾', {
         visitId,
         fightId,

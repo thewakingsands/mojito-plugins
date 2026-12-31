@@ -321,6 +321,27 @@ it.each([true, false])('keeps the highest spoken level with text display set to 
   expect(displayed).toEqual(showText ? ['Alert', 'Alarm', 'Info'] : [])
 })
 
+it('replaces a preview with a duration measured from its creation, not from when a view opens', async () => {
+  const timer = clock()
+  const set = {
+    id: 'channel',
+    zoneId: 1,
+    timeline: ['0 "Start" InCombat { inGameCombat: "1" } window 0,1', '2 "Mechanic" duration 8'],
+  }
+  const engine = new RaidbossEngine([{ path: 'timeline', set }], {}, timer.value, {
+    changed() {},
+    say() {},
+    play() {},
+  })
+  engine.start(1, fixture().data, { audio: 'none', language: 'en', rules: {} })
+  engine.event({ type: 'InCombat', fields: { inGameCombat: '1' } })
+  expect(engine.bars).toMatchObject([{ duration: false, endsAt: 102000, spanMs: 30000 }])
+  const id = engine.bars[0]!.id
+  await timer.advance(8000)
+  expect(engine.bars).toMatchObject([{ id, duration: true, endsAt: 110000, spanMs: 8000 }])
+  engine.reset()
+})
+
 it('routes a scheduled timeline alarm to the alarm channel', async () => {
   const timer = clock()
   const set = {

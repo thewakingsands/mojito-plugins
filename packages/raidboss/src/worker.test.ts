@@ -276,7 +276,7 @@ it('starts the ordinary Worker, shares output across views, rejects revision con
   )
   await advance(100_000)
   expect(latest.alerts).toHaveLength(0)
-  expect(latest.bars).toMatchObject([{ text: 'Timer' }])
+  expect(latest.bars).toMatchObject([{ text: 'Timer', duration: false, spanMs: 30000 }])
   const barRevision = latest.revision
   await advance(250)
   expect(latest.revision).toBe(barRevision + 1)

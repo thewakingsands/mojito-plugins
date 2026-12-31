@@ -1,71 +1,90 @@
 import type { Value } from '@ffcafe/mojito-plugin-sdk'
 import { connectView } from '@ffcafe/mojito-plugin-sdk/view'
 import { element, type State } from './state'
-import './style.css'
+import { type Anchor, anchor, createBar, type TimelineRow } from './timeline'
 
-document.body.classList.add('overlay')
-const app = document.querySelector('#app')!
+const notices = document.querySelector('.notices')!
+const timeline = document.querySelector('.timeline')!
+const priority = { alarm: 3, alert: 2, info: 1 }
 let latest: State | undefined
-let remainingLabels: HTMLSpanElement[] = []
-const bridge = await connectView()
-const statusText = (state: State) => state.moduleFault ?? state.sourceError
-const sameContent = (previous: State, next: State) =>
-  statusText(previous) === statusText(next) &&
-  previous.alerts.length === next.alerts.length &&
-  previous.alerts.every((alert, index) => {
-    const other = next.alerts[index]!
-    return (
-      alert.id === other.id && alert.setId === other.setId && alert.level === other.level && alert.text === other.text
-    )
-  }) &&
-  previous.bars.length === next.bars.length &&
-  previous.bars.every((bar, index) => {
-    const other = next.bars[index]!
-    return bar.setId === other.setId && bar.id === other.id && bar.text === other.text && bar.endsAt === other.endsAt
-  })
+const rows: TimelineRow[] = []
+let current: Anchor | null = null
+let frame: number | undefined
+let stopped = false
 
-const receive = (value: Value) => {
-  if (value === null) return
+function draw(local: number) {
+  if (!current) return
+  const { clock, received, rate } = current
+  const now = clock.now === null ? null : clock.now + (clock.paused ? 0 : Math.max(0, local - received) * rate)
+  for (const row of rows) row.draw(now, clock.paused)
+}
+
+function animate(local: number) {
+  draw(local)
+  frame = requestAnimationFrame(animate)
+}
+
+function receive(value: Value) {
+  if (stopped || value === null) return
   const state = value as unknown as State
   if (
     latest &&
     (state.generation < latest.generation ||
-      (state.generation === latest.generation && state.revision < latest.revision))
+      (state.generation === latest.generation && state.revision <= latest.revision))
   )
     return
-  if (!latest || !sameContent(latest, state)) {
-    app.replaceChildren()
-    const message = statusText(state)
-    if (message) {
-      const status = element('p', message)
-      status.className = 'overlay-status'
-      app.append(status)
-    }
-    for (const alert of state.alerts) {
+
+  const previous = latest?.generation === state.generation ? latest : undefined
+  latest = state
+  const { alerts, bars } = state
+  if (
+    previous?.alerts.length !== alerts.length ||
+    alerts.some(({ setId, id, level, text }, index) => {
+      const old = previous.alerts[index]!
+      return setId !== old.setId || id !== old.id || level !== old.level || text !== old.text
+    })
+  ) {
+    notices.replaceChildren()
+    for (const alert of alerts.toSorted((a, b) => priority[b.level] - priority[a.level] || b.id - a.id)) {
       const text = element('p', alert.text)
       text.className = alert.level
-      text.setAttribute('role', 'status')
-      app.append(text)
+      notices.append(text)
     }
-    remainingLabels = state.bars.map((bar) => {
-      const row = element('div')
-      row.className = 'timeline-bar'
-      const label = element('span')
-      row.append(element('span', bar.text), label)
-      app.append(row)
-      return label
-    })
   }
-  latest = state
-  for (const [index, bar] of state.bars.entries()) {
-    const remaining = state.clock.now === null ? '—' : Math.max(0, (bar.endsAt - state.clock.now) / 1000).toFixed(1)
-    const label = remainingLabels[index]!
-    const text = `${remaining}s${state.clock.paused ? ' · 暂停' : ''}`
-    if (label.textContent !== text) label.textContent = text
+  while (rows.length > bars.length) rows.pop()!.row.remove()
+  for (let index = 0; index < bars.length; index++) {
+    const bar = bars[index]!
+    const old = rows[index]
+    if (previous && old?.matches(bar)) continue
+    const next = createBar(bar)
+    if (old) old.row.replaceWith(next.row)
+    else timeline.append(next.row)
+    rows[index] = next
   }
+  if (!rows.length) {
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    frame = undefined
+    current = null
+    return
+  }
+  const received = performance.now()
+  current = anchor(previous ? current : null, state.clock, received)
+  draw(received)
+  if (frame === undefined) frame = requestAnimationFrame(animate)
 }
+
+const bridge = await connectView()
 const sub = bridge.subscribe('raidboss', (batch) => {
   for (const value of batch.items) receive(value)
 })
+window.addEventListener(
+  'pagehide',
+  () => {
+    stopped = true
+    if (frame !== undefined) cancelAnimationFrame(frame)
+    sub.dispose()
+  },
+  { once: true },
+)
 await sub.ready
-receive(await bridge.snapshot('raidboss'))
+if (!stopped) receive(await bridge.snapshot('raidboss'))

@@ -1,5 +1,5 @@
 import { periodicDefs } from '@ffcafe/mojito-combat-model/defs'
-import type { Status } from '@ffcafe/mojito-plugin-sdk'
+import type { Field, Status } from '@ffcafe/mojito-plugin-sdk'
 import type { GameEvent } from '../combat-events.js'
 import { roleOf } from '../jobs.js'
 import type { LedgerEntry } from '../ledger.js'
@@ -15,6 +15,7 @@ import {
   type ReplayActor,
   type ReplayData,
   type ReplayEvent,
+  type ReplayMapImage,
   type StatusNote,
   skillId,
 } from '../view-model.js'
@@ -71,7 +72,9 @@ type Pending =
   | { kind: 'bigHit'; t: number; actor: ActorKey; hit: TakenHit; maxHp: number; statuses: StatusNote[] }
 
 /** What finish() gives: everything but the names and kinds of the game data, which the worker looks up */
-export type PartialReplay = Omit<ReplayData, 'actions' | 'statusInfo'> & {
+export type PartialReplay = Omit<ReplayData, 'actions' | 'statusInfo' | 'maps'> & {
+  /** The Map row the host reported from each review time on, in time order */
+  mapIds: { from: number; mapId: number }[]
   /** Every Action the data refers to; ReplayData.actions follows this order */
   actionIds: number[]
   /** Every Status the data refers to */
@@ -139,6 +142,7 @@ export class ReplayBuilder implements Required<ReplayObservers> {
   /** Whether a cutscene was playing before the fight, null when no change came */
   private cutsceneBefore: boolean | null = null
   private readonly cutscenes: { t: number; playing: boolean }[] = []
+  private readonly mapIds: { from: number; mapId: number }[] = []
   private readonly potency: {
     t: number
     actor: ActorKey
@@ -192,6 +196,7 @@ export class ReplayBuilder implements Required<ReplayObservers> {
 
   record(record: LogRecord, state: { fightId: string | null; actors: ReadonlyMap<number, Actor> }) {
     if (record.kind === 'event') this.scene(record.sample, state.actors)
+    if (record.kind === 'zone') this.zone(record.value.mapId, record.t)
     if (state.fightId !== this.fightId) return
     const first = this.byId.size === 0
     this.byId = state.actors
@@ -222,6 +227,14 @@ export class ReplayBuilder implements Required<ReplayObservers> {
       if (record.sample.value.type === 'potencySample') this.sample(record.sample.value.data, at)
       else this.event(record.sample.value, this.time(at))
     }
+  }
+
+  /** The map the fight starts on is the last one reported before it */
+  private zone(field: Field<number>, at: number) {
+    if (field.state !== 'ok' || at > this.fight.endAt) return
+    const from = this.time(at)
+    if (this.mapIds.at(-1)?.from === from) this.mapIds.pop()
+    if (this.mapIds.at(-1)?.mapId !== field.value) this.mapIds.push({ from, mapId: field.value })
   }
 
   private sample(data: GameEvent<'potencySample'>['data'], at: number) {
@@ -656,6 +669,7 @@ export class ReplayBuilder implements Required<ReplayObservers> {
       potency,
       actionIds,
       statusIds: [...statusIds],
+      mapIds: [...this.mapIds],
     }
   }
 }
@@ -667,11 +681,12 @@ export interface GameData {
   /** Whether the Action is a weaponskill or spell on the global cooldown */
   gcd(id: number): boolean | null
   category(id: number): 'buff' | 'debuff' | null
+  map(id: number): Omit<ReplayMapImage, 'from'> | null
 }
 
 /** Fills in the names and kinds of the game data */
 export function complete(partial: PartialReplay, data: GameData): ReplayData {
-  const { actionIds, statusIds, ...rest } = partial
+  const { actionIds, statusIds, mapIds, ...rest } = partial
   const hit = (value: Hit): Hit => ({
     ...value,
     name: value.actionId === null ? null : value.periodic ? data.status(value.actionId) : data.action(value.actionId),
@@ -679,6 +694,10 @@ export function complete(partial: PartialReplay, data: GameData): ReplayData {
   const notes = (list: StatusNote[]) => list.map((note) => ({ ...note, name: data.status(note.statusId) }))
   return {
     ...rest,
+    maps: mapIds.flatMap(({ from, mapId }) => {
+      const map = data.map(mapId)
+      return map ? [{ from, ...map }] : []
+    }),
     casts: rest.casts.map((cast) => ({ ...cast, name: data.action(cast.actionId) })),
     actions: actionIds.map((actionId) => {
       // Seconds in the combat model

@@ -35,7 +35,7 @@ pnpm pack:official /path/to/official.jwk EXPECTED_FINGERPRINT
 签名命令先用 SDK 的 `manifest()` 检查全部构建清单，并核对 ID、源码链接和许可证；任何一份不合格时直接退出，
 不清理也不创建 `dist/official`，不调用签名工具。全部通过后，它才清理 `dist/official`，为各官方插件写入已验证的
 `.lgpkg` 包，并生成 `SHA256SUMS`。插件版本取自各自的 manifest。官方清单见 `scripts/official-plugins.mjs` 和
-`scripts/overlay-templates/templates.mjs`；MopiMopi2 不在其中，只保留源码和显式的单模板构建。
+`scripts/overlay-templates/templates.mjs`。
 
 推送任何 `official-v*` tag 前，先为仓库配置 Actions Secrets `MATCHA_UNIVERSALIS_API_KEY` 和
 `MATCHA_UNIVERSALIS_UPLOADER_ID`。即使只发布其他单个插件，工作流也会先构建全部插件，任一值缺失、

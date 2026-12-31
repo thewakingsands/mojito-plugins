@@ -4,7 +4,19 @@ import { replay } from '../log/replay.js'
 import type { LogRecord } from '../log/types.js'
 import type { ReplayData, ReplayEvent } from '../view-model.js'
 import { complete, type PartialReplay, ReplayBuilder } from './builder.js'
-import { cast, changed, died, event, hit, keyOf, positions, replaced, status, visit } from './records.test-helper.js'
+import {
+  cast,
+  changed,
+  died,
+  event,
+  field,
+  hit,
+  keyOf,
+  positions,
+  replaced,
+  status,
+  visit,
+} from './records.test-helper.js'
 
 async function build(fight: LogRecord[]): Promise<PartialReplay> {
   const builder = new ReplayBuilder('f1', { visitId: 'v', startAt: 10_000, endAt: 30_000 })
@@ -36,6 +48,41 @@ it('collects only the records of its fight and cuts casts at its end', async () 
   expect(actor(data, 1)).toMatchObject({ kind: 'member', name: '骑士', job: 19, role: 'tank' })
 })
 
+const zone = (t: number, mapId: number | null): LogRecord => ({
+  kind: 'zone',
+  t,
+  value: {
+    territoryType: field(1),
+    mapId: mapId === null ? { state: 'unknown', reason: 'Between territories' } : field(mapId),
+  } as never,
+})
+
+it('takes the map the fight starts on from before it, then each change of map within it', async () => {
+  const data = await build([
+    zone(5000, 10),
+    zone(9000, 11),
+    hit(10_000, 1, [9], 1000),
+    zone(12_000, 11),
+    zone(15_000, null),
+    zone(20_000, 12),
+    zone(31_000, 13),
+  ])
+  expect(data.mapIds).toEqual([
+    { from: 0, mapId: 11 },
+    { from: 10_000, mapId: 12 },
+  ])
+  const arena = { id: 'x6fe/01', sizeFactor: 400, offsetX: -100, offsetY: -100 }
+  const maps = complete(data, {
+    action: () => null,
+    status: () => null,
+    gcd: () => null,
+    category: () => null,
+    map: (id) => (id === 12 ? arena : null),
+  }).maps
+  // A row the game data lacks leaves its stretch without a map
+  expect(maps).toEqual([{ from: 10_000, ...arena }])
+})
+
 it('drops enemies nobody damaged, and puts the uses of a pet under its owner', async () => {
   const data = await build([
     hit(10_000, 1, [9, 8], 1000, { sequence: 100 }),
@@ -60,7 +107,7 @@ it('marks the uses of raid buffs and party mitigations with their lane, duration
       hit(10_200, 2, [9], 10, { actionId: 7436 }),
       hit(10_300, 2, [9], 10, { actionId: 16003 }),
     ]),
-    { action: (id) => `技能${id}`, status: () => null, gcd: (id) => id === 9, category: () => null },
+    { action: (id) => `技能${id}`, status: () => null, gcd: (id) => id === 9, category: () => null, map: () => null },
   )
   expect(data.actions).toEqual([
     { actionId: 9, name: '技能9', gcd: true, lane: null, durationMs: null, sustained: false },
@@ -287,7 +334,7 @@ it('marks the statuses of the raid buffs as the combat model does', async () => 
   // Divination, and Damage Down
   const data = complete(
     { ...partial, statusIds: [1878, 215] },
-    { action: () => null, status: () => null, gcd: () => null, category: () => null },
+    { action: () => null, status: () => null, gcd: () => null, category: () => null, map: () => null },
   )
   expect(data.statusInfo.map(({ statusId, raidBuff }) => [statusId, raidBuff])).toEqual([
     [1878, true],
@@ -308,6 +355,7 @@ it('fills in the names of the game data', async () => {
     status: (id) => `状态${id}`,
     gcd: () => null,
     category: (id) => (id === 215 ? 'debuff' : null),
+    map: () => null,
   })
   expect(data.casts[0].name).toBe('技能500')
   expect(data.statusInfo).toContainEqual({ statusId: 215, name: '状态215', category: 'debuff', raidBuff: false })
@@ -363,6 +411,7 @@ it('collects the potency samples of members in the fight, with the indices of th
     status: (id) => `状态${id}`,
     gcd: () => null,
     category: () => null,
+    map: () => null,
   })
   const index = (id: number) => data.actors.find((item) => item.key === keyOf(id))!.index
   expect(data.potency).toEqual([

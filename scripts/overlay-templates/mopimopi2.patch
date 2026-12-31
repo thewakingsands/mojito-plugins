@@ -1,268 +1,219 @@
 --- a/index.html
 +++ b/index.html
-@@ -3,6 +3,12 @@
- <head>
-     <link type="text/css" rel="stylesheet" href="css/fonts.css" />
-     <link type="text/css" rel="stylesheet" href="css/mopimopi.css" />
+@@ -4,7 +4,13 @@
+     <link href="shared/fonts/material-icons.css?v=2026-12-16" rel="stylesheet">
+     <link href="shared/fonts/roboto-condensed.css?v=2026-12-16" rel="stylesheet">
+     <link type="text/css" rel="stylesheet" href="css/mopimopi.css?v=2026-12-16" />
+-    <script type="text/javascript" src="https://ngld.github.io/OverlayPlugin/assets/shared/common.min.js"></script>
 +    <style>
 +        /* Keep navigation controls clickable above the table's native drag region. */
 +        nav .btn_wrap, nav .btn_wrap * {
 +            -webkit-app-region: no-drag;
 +        }
 +    </style>
-     <script type="text/javascript" src="js/common.min.js"></script>
-     <script src="js/jquery-3.2.1.min.js"></script>
-     <script type="text/javascript" src="js/jscolor.js"></script>
++    <script src="/plugin/ngld.js"></script>
+     <script type="text/javascript" src="js/jscolor.js?v=2026-12-16"></script>
+ 
+     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 --- a/js/core.js
 +++ b/js/core.js
-@@ -348,6 +348,7 @@
-     }
- }
- function Person(e, p) {
-+    this.overlayFields = new Set(Object.keys(e));
-     this.EncounterDuration = p.Encounter.duration;
-     this.parent = p;
-     this.Class = "";
-@@ -626,6 +627,7 @@
-     }
- };
- Person.prototype.merge = function (person) {
-+    this.overlayFields = new Set([...this.overlayFields].filter(key => person.overlayFields.has(key)));
-     this.returnOrigin();
-     this.pets[person.name] = person;
-     for (var k in this.pets) {
+@@ -122,9 +122,14 @@ class Combatant {
+             ENCDPS: enc.encdps,
+             ENCHPS: enc.enchps
+         };
++        // The fields the host actually sent; a value whose source field is missing shows "—" instead of 0
++        this.fields = new Set(Object.keys(e.detail.Encounter ?? {}));
+         this.Combatant = {};
+-        for (const key of Object.keys(result.combatants))
++        const raw = e.detail.Combatant ?? {};
++        for (const key of Object.keys(result.combatants)) {
+             this.Combatant[key] = new Person(result.combatants[key], this);
++            this.Combatant[key].fields = new Set(Object.keys(raw[key]));
++        }
+         this.maxdamage = 0;
+         this.maxValue = 0;
+         this.zone = enc.zone;
 --- a/js/process.js
 +++ b/js/process.js
-@@ -7,10 +7,13 @@
-     encounterCount = 1;
+@@ -10,6 +10,10 @@ let tableSuffix = ''; // 미리보기 표는 id 끝에 _P가 붙는다
+ let lastRendered = [null, null]; // 마지막으로 그린 [DPS, HPS] (MaxHit · MaxHeal 바꾸기 버튼이 다시 그린다)
+ let encounterCount = 1;
+ const encounters = []; // 전투 기록, 최근 것이 앞
++// The current encounter. The host revises an encounter after it ends (a death or the duty completion reported later),
++// which changes the upstream combatKey (title + damage + healed); one key per encounter keeps one history row.
++let encounterKey = null;
++let encounterSerial = 0;
  
- var onStopFlag = false;
-+var currentEncounterKey = null, nextEncounterKey = 0;
- 
- function onOverlayDataUpdate(e) {
-     lastDPS = lastCombat
+ /** 막대마다 지난 너비(%). 새로 그리는 막대는 지난 너비에서 새 너비로 늘어난다 */
+ let barWidths = new Map();
+@@ -25,14 +29,23 @@ function onOverlayDataUpdate(e) {
      lastHPS = new Combatant(e, 'enchps');
-+    if (lastDPS.isActive == 'true' && !onStopFlag) currentEncounterKey = 'encounter-' + (++nextEncounterKey);
-+    if (currentEncounterKey) lastDPS.combatKey = lastHPS.combatKey = currentEncounterKey;
- 
-     //console.log(lastDPS.isActive)
-     //console.log(onStopFlag)
-@@ -29,22 +32,19 @@
-         onStopFlag = true;
-     }
-     else {
--        if (!onStopFlag)
--            return;
--        else {
--            if (view != 'settings') {
--                if (!firstCombat) {
--                    $('[name=notice], [name=history]').fadeOut(0)
--                    $('[name=main]').fadeIn(0)
--                    view = 'main'
--                    firstCombat = true
--                }
--                saveLog()
--                update(lastDPS, lastHPS)
--                hiddenTable()
-+        if (!currentEncounterKey) return;
+     // OverlayPlugin은 진행 여부를 글자 'true' · 'false'로 보낸다
+     const active = lastDPS.isActive == 'true';
+-    if (!active && !combatRunning) return;
+-    if (view != 'settings') {
+-        if (!firstCombat) showCombatView();
+-        if (!active) saveLog();
+-        update(lastDPS, lastHPS);
+-        hiddenTable();
+-    }
++    if (active && !combatRunning) encounterKey = 'encounter-' + ++encounterSerial;
++    if (!encounterKey) return;
++    lastDPS.combatKey = lastHPS.combatKey = encounterKey;
++    // The host revises an encounter after it ends. A revision updates the record, and the table only while the main
++    // view shows this encounter; it neither switches the view nor brings an auto-hidden table back
++    const revision = !active && !combatRunning;
+     combatRunning = active;
++    if (revision) {
 +        saveLog();
-+        if (view != 'settings') {
-+            if (!firstCombat) {
-+                $('[name=notice], [name=history]').fadeOut(0)
-+                $('[name=main]').fadeIn(0)
-+                view = 'main'
-+                firstCombat = true
-             }
--            onStopFlag = false;
-+            update(lastDPS, lastHPS)
-+            hiddenTable()
-         }
-+        onStopFlag = false;
-     }
++        if (view == 'main' && lastRendered[0]?.combatKey == encounterKey) update(lastDPS, lastHPS);
++        return;
++    }
++    if (view != 'settings' && !firstCombat) showCombatView();
++    if (!active) saveLog();
++    if (view == 'settings') return;
++    update(lastDPS, lastHPS);
++    hiddenTable();
  }
  
-@@ -83,7 +83,14 @@
-         $('div[name=main' + _ + ']').html('<div id="HPSHeader' + _ + '"><div id="HPSoldHeader' + _ + '"></div></div><div id="HPSBody' + _ + '"><div id="HPSoldBody' + _ + '"></div></div><div id="DPSHeader' + _ + '"><div id="DPSoldHeader' + _ + '"></div></div><div id="DPSBody' + _ + '"><div id="DPSoldBody' + _ + '"></div></div>')
-         
-     if (lastDPS.Combatant["YOU"] == undefined && lastDPS.Combatant["YOU"] == null) {        
--        $('[name=rps]').text(l.NAV.main.tt.rps[lang])
-+        $('[name=rps]').text('Total DPS ' + addComma(lastDPS.Encounter.ENCDPS) + '　Total HPS ' + addComma(lastHPS.Encounter.ENCHPS) + '　Rank —')
-+        if ((lastDPS.partys >= init.q.view24_Number && init.q.view24) || view == 'preview24') {
-+            if (init.q.viewDPS == 1) onRaidCombatDataUpdate('DPS', lastDPS)
-+            if (init.q.viewHPS == 1) onRaidCombatDataUpdate('HPS', lastHPS)
-+        } else {
-+            if (init.q.viewDPS == 1) onCombatDataUpdate('DPS', lastDPS)
-+            if (init.q.viewHPS == 1) onCombatDataUpdate('HPS', lastHPS)
-+        }
+ function showCombatView() {
+@@ -56,8 +69,7 @@ function update(dps, hps) {
+     setHeaderText('time', dps.Encounter.duration);
+ 
+     const sections = tableSections(document.querySelector(`div[name=main${tableSuffix}]`));
+-    const you = dps.Combatant.YOU;
+-    if (you == null) {
++    if (Object.keys(dps.persons).length == 0) {
+         setHeaderText('rps', l.NAV.main.tt.rps[lang]);
+         for (const section of sections) clearSection(section);
      } else {
-         var rd = "Total DPS " + addComma(lastDPS.Encounter.ENCDPS) + "　"
-         var rh = "Total HPS " + addComma(lastHPS.Encounter.ENCHPS) + "　"
-@@ -135,7 +142,7 @@
-     ui()
+@@ -90,6 +102,8 @@ function mergePets(dps, hps, merge) {
+ /** 위쪽 요약 줄: Total DPS · HPS, 내 DPS · HPS, 순위, 가장 센 공격(MaxHit) 또는 회복(MaxHeal) */
+ /** DPS · HPS 숫자: 표의 DPS 열과 같은 소수 자릿수 설정 */
+ const rateText = (value) => addComma(value, null, settings.q.ns * settings.q.dpsType);
++/** A rate whose source field the host sent (fields: the keys of the host's row), otherwise "—" */
++const sentRate = (fields, field, value) => (fields?.has(field) ? rateText(value) : '—');
+ 
+ function summaryHtml(dps, hps) {
+     const myDps = dps.Combatant.YOU;
+@@ -97,15 +111,16 @@ function summaryHtml(dps, hps) {
+     const q = settings.q;
+     // MaxHit 글자에서 작은 글씨(font.ex) 태그를 앞에서부터 한 쌍씩 뺀다
+     const plain = (html) => html.replace('<font class="ex">', '').replace('</font>', '');
++    // Without the player's own row (YOU) the personal values show "—"
+     const max = q.swap == 0
+-        ? '<span name="swapBtn">MaxHit </span>' + plain(addData('maxhit', null, myDps))
+-        : '<span name="swapBtn">MaxHeal </span>' + plain(addData('maxheal', null, myHps));
++        ? '<span name="swapBtn">MaxHit </span>' + (myDps ? plain(addData('maxhit', null, myDps)) : '—')
++        : '<span name="swapBtn">MaxHeal </span>' + (myHps ? plain(addData('maxheal', null, myHps)) : '—');
+     let html = '';
+-    if (q.act_rd) html += 'Total DPS ' + rateText(dps.Encounter.ENCDPS) + '　';
+-    if (q.act_rh) html += 'Total HPS ' + rateText(hps.Encounter.ENCHPS) + '　';
+-    if (q.act_md) html += 'My DPS ' + rateText(myDps.encdps) + '　';
+-    if (q.act_mh) html += 'My HPS ' + rateText(myHps.enchps) + '　';
+-    if (q.act_rank) html += 'Rank ' + parseInt(myDps.rank + 1) + '/' + parseInt(myHps.rank + 1) + '/' + dps.partys + '　';
++    if (q.act_rd) html += 'Total DPS ' + sentRate(dps.fields, 'encdps', dps.Encounter.ENCDPS) + '　';
++    if (q.act_rh) html += 'Total HPS ' + sentRate(hps.fields, 'enchps', hps.Encounter.ENCHPS) + '　';
++    if (q.act_md) html += 'My DPS ' + sentRate(myDps?.fields, 'encdps', myDps?.encdps) + '　';
++    if (q.act_mh) html += 'My HPS ' + sentRate(myHps?.fields, 'enchps', myHps?.enchps) + '　';
++    if (q.act_rank) html += 'Rank ' + (myDps && myHps ? parseInt(myDps.rank + 1) + '/' + parseInt(myHps.rank + 1) + '/' + dps.partys : '—') + '　';
+     if (q.act_max) html += plain(max);
+     return html;
  }
- function onRaidCombatDataUpdate(flag, last) {
--    if (last.Combatant["YOU"] != undefined || last.Combatant["YOU"] != null) {
-+    if (Object.keys(last.persons).length > 0) {
-         var row = $('<div class="rRow"></div>'),
-             set = 1,
-             newBody = $('<div id="' + flag + 'Body' + _ + '"></div>')
-@@ -178,7 +185,7 @@
-     return '<table id="' + userName + '" class="rCell"><tr><td rowspan="2" class="rIdx" style="background:' + graphColor(a.Class, a.role, userName) + '"></td><td class="rIcon">' + addData('Class', a.Class, a) + '</td><td class="rName">' + addData('name', a.name, a) + '</td></tr><tr><td colspan="2" class="rData">' + addData('enc' + flag.toLowerCase(), a['enc' + flag.toLowerCase()], a) + '</td></tr></table>'
- }
- function onCombatDataUpdate(flag, last) {
--    if (last.Combatant["YOU"] != undefined || last.Combatant["YOU"] != null) {        
-+    if (Object.keys(last.persons).length > 0) {
-         var Height = 0;
-         var tableHeader = document.getElementById(flag + "Header" + _);
-         var oldHeader = document.getElementById(flag + "oldHeader" + _);
-@@ -325,6 +332,14 @@
-         return name.split('(')[0] + '(YOU)';
- }
+@@ -406,9 +421,25 @@ const AMOUNT_COLUMNS = ['mergedDamage', 'mergedSwings', 'mergedHits', 'mergedDir
+     'mergedDamagetaken', 'mergedHealstaken', 'mergedHealed', 'mergedEffHealed', 'mergedDamageShield', 'mergedOverHeal', 'mergedHeals', 'mergedCritheals', 'mergedCures',
+     'mergedAbsorbHeal', 'powerheal', 'deaths'];
+ 
++// The host fields each column is computed from (shared/haeru-core.js readStats and derive)
++const SOURCE_FIELDS = {
++    duration: ['duration'], dps: ['dps'], encdps: ['encdps'], enchps: ['enchps'],
++    mergedLast10DPS: ['Last10DPS'], mergedLast30DPS: ['Last30DPS'], mergedLast60DPS: ['Last60DPS'], mergedLast180DPS: ['Last180DPS'],
++    damagePct: ['damage'], mergedDamage: ['damage'], mergedSwings: ['swings'], mergedHits: ['hits'], mergedMisses: ['misses'],
++    hitfailed: ['hitfailed'], tohit: ['hits', 'swings'], mergedDirectHitCount: ['DirectHitCount'], DirectHitPct: ['DirectHitCount', 'hits'],
++    mergedCrithits: ['crithits'], crithitPct: ['crithits', 'hits'], mergedCritDirectHitCount: ['CritDirectHitCount'],
++    CritDirectHitPct: ['CritDirectHitCount', 'hits'], maxhit: ['maxhit', 'MAXHIT'],
++    healedPct: ['healed'], mergedHealed: ['healed'], mergedEffHealed: ['healed', 'overHeal', 'damageShield'],
++    mergedDamageShield: ['damageShield'], mergedOverHeal: ['overHeal'], overHealPct: ['overHeal', 'healed'], mergedHeals: ['heals'],
++    mergedCritheals: ['critheals'], crithealPct: ['critheals', 'heals'], maxheal: ['maxheal', 'MAXHEAL'],
++    mergedDamagetaken: ['damagetaken'], mergedHealstaken: ['healstaken'], mergedAbsorbHeal: ['absorbHeal'], powerheal: ['powerheal'],
++    ParryPct: ['ParryPct'], BlockPct: ['BlockPct'], mergedCures: ['cures'], deaths: ['deaths'],
++};
++
+ /** 칸 하나의 HTML. a: 값, p: 사람 */
  function addData(colName, a, p) {
-+    if (p && p.overlayFields && !['Class', 'name', 'duration', 'EncounterDuration'].includes(colName)) {
-+        const ratios = { crithitPct: ['crithits', 'hits'], DirectHitPct: ['DirectHitCount', 'hits'], CritDirectHitPct: ['CritDirectHitCount', 'hits'], crithealPct: ['critheals', 'heals'], tohit: ['hits', 'swings'], healedPct: ['healed'], damagePct: ['damage'], overHealPct: ['overHeal', 'healed'] };
-+        const source = colName.startsWith('merged') ? colName.slice(6) : colName;
-+        const key = /^(DirectHitCount|CritDirectHitCount|Last)/.test(source) ? source : source[0].toLowerCase() + source.slice(1);
-+        const required = ratios[colName] || (colName === 'maxhit' ? ['maxhit', 'MAXHIT'] : colName === 'maxheal' ? ['maxheal', 'MAXHEAL'] : [key]);
-+        if (required.some(key => !p.overlayFields.has(key))) return '—';
-+        if (typeof a === 'number' && !Number.isFinite(a)) return '—';
+     const q = settings.q;
++    if (SOURCE_FIELDS[colName]?.some((field) => !p.fields.has(field))) return '—';
+     if (colName == 'Class') return a != undefined ? '<img src="' + HaeruCore.iconSrc(p.Job) + '"/>' : '';
+     if (colName == 'name') return (q.rank == 1 ? p.rank + 1 + '. ' : '') + nameText(a, p);
+     if (colName == 'duration' || colName == 'EncounterDuration') return a;
+@@ -469,9 +500,30 @@ function onCombatViewClick(cell) {
+ 
+ function saveLog() {
+     if (lastDPS == null || String(lastCombat.isActive) != 'false') return;
+-    encounters.unshift({ lastDPS, lastHPS, combatKey: lastCombat.combatKey });
+-    if (encounters.length >= 2 && encounters[1].combatKey == lastDPS.combatKey) encounters.shift();
+-    else addHistoryRow();
++    const entry = { lastDPS, lastHPS, combatKey: lastDPS.combatKey };
++    const index = encounters.findIndex((e) => e.combatKey == entry.combatKey);
++    if (index < 0) {
++        encounters.unshift(entry);
++        addHistoryRow();
++        return;
 +    }
-     switch (colName) {
-         case 'Class':
-             if (a != undefined)
-@@ -444,7 +459,7 @@
-     }
++    // A revision of a recorded encounter replaces its record and the numbers in its row
++    encounters[index] = entry;
++    const cells = document.getElementById(entry.combatKey)?.rows[0].cells;
++    if (cells) historyValues().forEach((html, i) => (cells[i + 2].innerHTML = html));
++}
++
++/** The duration, total DPS · HPS and my DPS · HPS of lastDPS · lastHPS, for the history row */
++function historyValues() {
++    const myDps = lastDPS.persons.YOU;
++    const myHps = lastHPS.persons.YOU;
++    return [
++        lastDPS.Encounter.duration,
++        sentRate(lastDPS.fields, 'encdps', lastDPS.Encounter.ENCDPS),
++        sentRate(lastHPS.fields, 'enchps', lastHPS.Encounter.ENCHPS),
++        myDps != null ? sentRate(myDps.fields, 'encdps', myDps.ENCDPS) : 'No Data',
++        myHps != null ? sentRate(myHps.fields, 'enchps', myHps.ENCHPS) : 'No Data',
++    ];
  }
- function addComma(num, dd, ds) {
--    if (num == 'NaN' || num == undefined || num == Infinity || num == '--') return 0;
-+    if (num == 'NaN' || num == undefined || !Number.isFinite(Number(num)) || num == '--') return '—';
-     else {
-         if (dd == null) dd = 1
-         if (ds == null) ds = 0            
-@@ -476,7 +491,7 @@
-         var shield = Math.min(100, parseInt((p.mergedDamageShield / p.mergedHealed) * 100))
-     }
-     var width = graphAnimate(userWidth, 'bar', flag, userName, p.Class, p.role)
--    $('#' + flag + 'Body' + _).find('#' + userName).find('.mini').css({
-+    $('#' + flag + 'Body' + _).find('#' + $.escapeSelector(userName)).find('.mini').css({
-         width: width + '%',
-     })
-     if (init.q.pets == 1) {
-@@ -506,7 +521,7 @@
-     } else
-         var bg = graphColor(job, role, userName)
-     if (barSize[userName + bar + flag] == undefined) {
--        $('#' + flag + 'Body' + _).find('#' + userName).find('.' + bar).css({
-+        $('#' + flag + 'Body' + _).find('#' + $.escapeSelector(userName)).find('.' + bar).css({
-             width: 0 + '%',
-             background: bg,
-             opacity: parseFloat(init.Range[bar] / 100)
-@@ -515,20 +530,20 @@
-     } else {
-         if (isNaN(width))
-             barSize[userName + bar + flag] = 0;
--        $('#' + flag + 'Body' + _).find('#' + userName).find('.' + bar).css({
-+        $('#' + flag + 'Body' + _).find('#' + $.escapeSelector(userName)).find('.' + bar).css({
-             width: parseInt(barSize[userName + bar + flag]) + '%',
-             background: bg,
-             opacity: parseFloat(init.Range[bar] / 100)
-         });
-     }
-     if (init.q.ani == 1 && (view != 'settings')) {
--        $('#' + flag + 'Body' + _).find('#' + userName).find('.' + bar).animate({
-+        $('#' + flag + 'Body' + _).find('#' + $.escapeSelector(userName)).find('.' + bar).animate({
-             width: width + '%',
-             background: bg,
-             opacity: parseFloat(init.Range[bar] / 100)
-         });
-     } else {
--        $('#' + flag + 'Body' + _).find('#' + userName).find('.' + bar).css({
-+        $('#' + flag + 'Body' + _).find('#' + $.escapeSelector(userName)).find('.' + bar).css({
-             width: width + '%',
-             background: bg,
-             opacity: parseFloat(init.Range[bar] / 100)
-@@ -572,16 +587,27 @@
-         return;
-     else {
-         if (String(lastDPS.isActive) == "false") {
--            encounterArray.unshift({
-+            var snapshot = {
-                 lastDPS: lastDPS,
-                 lastHPS: lastHPS,
-                 combatKey: lastDPS.combatKey
--            });
--            if (encounterArray.length >= 2) {
--                if (encounterArray[1].combatKey == lastDPS.combatKey)
--                    encounterArray.shift()
--                else historyAddRow()
--            } else historyAddRow()
-+            };
-+            var index = encounterArray.findIndex(function (item) { return item.combatKey === snapshot.combatKey; });
-+            if (index === -1) {
-+                encounterArray.unshift(snapshot);
-+                historyAddRow();
-+            } else {
-+                // Replace the stored snapshot, retaining its original key and row count.
-+                encounterArray[index] = snapshot;
-+                var row = document.getElementById(snapshot.combatKey);
-+                if (row) {
-+                    row.rows[0].cells[2].innerHTML = lastDPS.Encounter.duration;
-+                    row.rows[0].cells[3].innerHTML = addComma(lastDPS.Encounter.ENCDPS);
-+                    row.rows[0].cells[4].innerHTML = addComma(lastHPS.Encounter.ENCHPS);
-+                    row.rows[0].cells[5].innerHTML = lastDPS.persons.YOU ? addComma(lastDPS.persons.YOU.ENCDPS) : 'No Data';
-+                    row.rows[0].cells[6].innerHTML = lastHPS.persons.YOU ? addComma(lastHPS.persons.YOU.ENCHPS) : 'No Data';
-+                }
-+            }
-         }
-         barSize.length = 0; 
-     }
---- a/js/ui.js
-+++ b/js/ui.js
-@@ -817,6 +817,7 @@
-             break
-         case 'Back':
-             if (direction == 'main') {
-+                var leavingSettings = view === 'settings';
-                 view = 'main'
-                 sVal.old = 0;
-                 sVal.pre = 0
-@@ -833,8 +834,8 @@
-                 localStorage.setItem('Mopi2_HAERU', JSON.stringify(init))
-                 $('.previewArea, .tabArea, .scrollArea').html('')
-                 if (lastCombat != null) {
--                    //오버레이가 계속 갱신되므로 해당부분 제거
--                    //update(lastDPS, lastHPS)
-+                    // A final revision may have arrived while the settings page was open.
-+                    if (leavingSettings) update(lastDPS, lastHPS);
-                     hiddenTable()
-                 } else {
-                     initOverlay()
-@@ -1173,7 +1174,7 @@
-         img = init.q.overlayBgImg
-     $('html').css({
-         'font-size': init.q.resolution,
--        'background-image': 'url(' + img + ')',
-+        'background-image': img ? 'url(' + img + ')' : 'none',
-         'background-size': init.q.overlayBgSize,
-         'background-repeat': init.q.overlayBgRepeat
-     })
---- a/css/fonts.css
-+++ b/css/fonts.css
-@@ -27,11 +27,11 @@
-   font-family: 'Roboto Condensed';
-   font-style: normal;
-   font-weight: 400;
--  src: url('../fonts/roboto-condensed-v19-latin-ext_latin-regular.eot'); /* IE9 Compat Modes */
-+  src: url('../font/roboto-condensed-v19-latin-ext_latin-regular.eot'); /* IE9 Compat Modes */
-   src: local(''),
--       url('../fonts/roboto-condensed-v19-latin-ext_latin-regular.eot?#iefix') format('embedded-opentype'), /* IE6-IE8 */
--       url('../fonts/roboto-condensed-v19-latin-ext_latin-regular.woff2') format('woff2'), /* Super Modern Browsers */
--       url('../fonts/roboto-condensed-v19-latin-ext_latin-regular.woff') format('woff'), /* Modern Browsers */
--       url('../fonts/roboto-condensed-v19-latin-ext_latin-regular.ttf') format('truetype'), /* Safari, Android, iOS */
--       url('../fonts/roboto-condensed-v19-latin-ext_latin-regular.svg#RobotoCondensed') format('svg'); /* Legacy iOS */
-+       url('../font/roboto-condensed-v19-latin-ext_latin-regular.eot?#iefix') format('embedded-opentype'), /* IE6-IE8 */
-+       url('../font/roboto-condensed-v19-latin-ext_latin-regular.woff2') format('woff2'), /* Super Modern Browsers */
-+       url('../font/roboto-condensed-v19-latin-ext_latin-regular.woff') format('woff'), /* Modern Browsers */
-+       url('../font/roboto-condensed-v19-latin-ext_latin-regular.ttf') format('truetype'), /* Safari, Android, iOS */
-+       url('../font/roboto-condensed-v19-latin-ext_latin-regular.svg#RobotoCondensed') format('svg'); /* Legacy iOS */
+ 
+ const EYE_ICON = './images/menu/eye.svg';
+@@ -480,19 +532,18 @@ function addHistoryRow() {
+     const body = document.getElementById('HISTORYBody');
+     for (const td of qsa('#HISTORYBody td#viewIcon')) td.innerHTML = '';
+ 
+-    const myDps = lastDPS.persons.YOU;
+-    const myHps = lastHPS.persons.YOU;
++    const [duration, totalDps, totalHps, myDps, myHps] = historyValues();
+     const title = lastDPS.title != 'Encounter' ? lastDPS.title : 'No Data';
+     const row = document.createElement('div');
+     row.className = 'tableWrap';
+     row.innerHTML = `<table id="${lastDPS.combatKey}" class="tableBody"><tbody><tr>`
+         + `<td class="cell_5" id="viewIcon"><img src="${EYE_ICON}" style="width:1.5rem"/></td>`
+         + `<td class="cell_1">${title}<span class="ex"> / ${lastDPS.zone}</span></td>`
+-        + `<td class="cell_5">${lastDPS.Encounter.duration}</td>`
+-        + `<td class="cell_6">${rateText(lastDPS.Encounter.ENCDPS)}</td>`
+-        + `<td class="cell_6">${rateText(lastHPS.Encounter.ENCHPS)}</td>`
+-        + `<td class="cell_6 ac">${myDps != null ? rateText(myDps.ENCDPS) : 'No Data'}</td>`
+-        + `<td class="cell_6 ac">${myHps != null ? rateText(myHps.ENCHPS) : 'No Data'}</td>`
++        + `<td class="cell_5">${duration}</td>`
++        + `<td class="cell_6">${totalDps}</td>`
++        + `<td class="cell_6">${totalHps}</td>`
++        + `<td class="cell_6 ac">${myDps}</td>`
++        + `<td class="cell_6 ac">${myHps}</td>`
+         + '<td class="cell_5" id="CNT"></td></tr></tbody></table><div class="barBg"></div>';
+     row.querySelector('#CNT').textContent = encounterCountText();
+     // 기록 줄은 모두 id가 HISTORYoldBody이다 (옛 구조 그대로). 새 줄은 맨 위에
+--- a/js/theme.js
++++ b/js/theme.js
+@@ -36,7 +36,7 @@ function applyPageStyle() {
+     htmlStyleKey = key;
+     const style = document.documentElement.style;
+     style.fontSize = q.resolution;
+-    style.backgroundImage = 'url(' + image + ')';
++    style.backgroundImage = image ? 'url(' + image + ')' : 'none';
+     style.backgroundSize = q.overlayBgSize;
+     style.backgroundRepeat = q.overlayBgRepeat;
  }

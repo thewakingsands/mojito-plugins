@@ -80,6 +80,7 @@ export function replayData(
     statusInfo: [],
     events: [],
     potency: [],
+    maps: [],
     casters: {},
     ...rest,
     skills,

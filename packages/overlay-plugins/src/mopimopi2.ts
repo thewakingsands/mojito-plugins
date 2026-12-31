@@ -4,7 +4,7 @@ export const activate = (ctx: PluginContext) =>
   activateOverlay(ctx, {
     id: 'mopimopi2',
     name: 'MopiMopi2',
-    protocol: 'actws',
+    protocol: 'modern',
     entry: 'index.html',
     documents: ['index.html'],
   })

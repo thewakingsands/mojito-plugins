@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { fitBounds, gridLines, project } from './bounds.js'
+import { fitBounds, gridLines, mapExtent, project } from './bounds.js'
 
 it('widens a small box to thirty meters about its center', () => {
   // 500 pixels with 36 of padding on each side leave 428 for the thirty meters
@@ -48,4 +48,20 @@ it('draws a grid line every five meters', () => {
 
 it('projects a game position to pixels', () => {
   expect(project({ minX: -7, maxX: 13, minZ: -8, maxZ: 12 }, 100, 100, 3, 2)).toEqual([50, 50])
+})
+
+it('places the image of a map by its scale and offset', () => {
+  // Map 1045 of the CN client: an arena centered on 100, 100, four pixels a meter
+  expect(mapExtent({ sizeFactor: 400, offsetX: -100, offsetY: -100 })).toEqual({
+    minX: -156,
+    maxX: 356,
+    minZ: -156,
+    maxZ: 356,
+  })
+  expect(mapExtent({ sizeFactor: 100, offsetX: 20, offsetY: 0 })).toEqual({
+    minX: -1044,
+    maxX: 1004,
+    minZ: -1024,
+    maxZ: 1024,
+  })
 })

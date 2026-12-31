@@ -3,8 +3,8 @@
 [English](README.md) | 简体中文
 
 构建 SDK 和本工作区，在 `dist` 下为每个 OverlayPlugin 模板生成一个运行时目录：
-`kagerou`、`skyline`、`faceroll`、`horizoverlay`、`cmskin`、`mopimopi1`、`ikegami`、`ember`、
-`amethyst`、`klondike` 和 `glass`。构建会把固定的上游提交拉取到自己的临时目录。
+`kagerou`、`skyline`、`faceroll`、`horizoverlay`、`cmskin`、`mopimopi1`、`mopimopi2`、`ikegami`、
+`ember`、`amethyst`、`klondike` 和 `glass`。构建会把固定的上游提交拉取到自己的临时目录。
 
 所有插件都需要透镜草 Plugin API 1.0 和 `ffcafe.combat-statistics/overlay` 服务 v1。先安装并启用战斗统计，
 再启用悬浮窗插件。服务提供方停止后，恢复它并重新启用使用方即可重新连接。

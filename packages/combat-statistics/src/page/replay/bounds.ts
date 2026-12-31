@@ -50,3 +50,9 @@ export function project(bounds: Bounds, width: number, height: number, x: number
     ((z - bounds.minZ) / (bounds.maxZ - bounds.minZ)) * height,
   ]
 }
+
+/** The game coordinates the 2048-pixel image of a map covers; a coordinate x lands on its pixel (x + offsetX) * scale + 1024 */
+export function mapExtent(map: { sizeFactor: number; offsetX: number; offsetY: number }): Bounds {
+  const half = 1024 / (map.sizeFactor / 100)
+  return { minX: -half - map.offsetX, maxX: half - map.offsetX, minZ: -half - map.offsetY, maxZ: half - map.offsetY }
+}
