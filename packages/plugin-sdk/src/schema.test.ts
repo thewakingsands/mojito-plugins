@@ -180,3 +180,14 @@ it.each([
   const source = JSON.parse(readFileSync(new URL(`../../../examples/${example}/plugin.json`, import.meta.url), 'utf8'))
   expect(manifest(source).category).toBe('feature')
 })
+
+it.each(['guide/quick-start', 'guide/tutorial', 'en/guide/quick-start', 'en/guide/tutorial'])(
+  'accepts the plugin.json shown in %s',
+  (guide) => {
+    const doc = readFileSync(new URL(`../docs/${guide}.md`, import.meta.url), 'utf8')
+    const example = /```json\r?\n([\s\S]*?)\r?\n```/.exec(doc)
+    expect(example).not.toBeNull()
+    const plugin = manifest(JSON.parse(example![1]))
+    expect(supportsApiVersion(plugin.apiVersion)).toBe(true)
+  },
+)
