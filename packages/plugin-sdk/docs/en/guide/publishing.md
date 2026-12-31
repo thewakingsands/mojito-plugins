@@ -21,22 +21,34 @@ LookingGrass downloads each repository's `catalog.json` again at startup, and wh
 
 ## The structure of catalog.json
 
-A `catalog.json` with only one plugin looks like this:
+This catalog points to the signed package `first.lgpkg` in the [example repository](https://github.com/thewakingsands/mojito-plugins/tree/main/examples/catalog). Download the package and run `verify` to check its metadata. For your own plugin, use the verification output and download URL for your own package.
 
 ```json
 {
   "schemaVersion": 1,
   "releases": [
     {
-      "pluginId": "example.my-plugin",
-      "version": "0.1.0",
+      "pluginId": "example.static-catalog",
+      "version": "1.0.0",
       "apiVersion": "^1.0.0",
-      "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
+      "downloadUrl": "https://raw.githubusercontent.com/thewakingsands/mojito-plugins/50ace3da38766ab67cec798df8c50a5d20eed3c7/examples/catalog/first.lgpkg",
       "size": 1110,
       "sha256": "9981c2e900406807b3542f367984634eaf6de7287c548dece50023bc76875fc2",
-      "manifest": { "schemaVersion": 1, "id": "example.my-plugin", "version": "0.1.0", "category": "feature", "…": "…" },
-      "signer": "dc26b548c925bcd40586d5376d57e94c53cc62e7d83d5476d55433992b617361",
-      "changelog": "The first version."
+      "manifest": {
+        "apiVersion": "^1.0.0",
+        "capabilities": [],
+        "category": "feature",
+        "entry": {
+          "kind": "worker",
+          "path": "entry.mjs"
+        },
+        "id": "example.static-catalog",
+        "name": "Static catalog example",
+        "networkOrigins": [],
+        "schemaVersion": 1,
+        "version": "1.0.0"
+      },
+      "signer": "dc26b548c925bcd40586d5376d57e94c53cc62e7d83d5476d55433992b617361"
     }
   ]
 }
@@ -68,16 +80,13 @@ Each of these fields has a purpose:
 
 ### How LookingGrass checks catalog.json
 
-LookingGrass checks `catalog.json` very strictly, because it describes the code that users are going to run:
+LookingGrass reads the catalog before checking individual entries in `releases`. The entire refresh fails if the JSON cannot be parsed, `schemaVersion` is not `1`, or `releases` is not an array. If a cached copy exists, LookingGrass keeps displaying the last successful result.
 
-- Each plugin can appear only once in `catalog.json`.
-- A release entry can contain only the fields in the table above. Any other field is not allowed.
-- `pluginId`, `version`, `apiVersion`, `os` and `arch` have to match the `manifest` in the entry.
-- The plugin's category is written only as `category` in the `manifest`; a release entry has no `category` field of its own. If the entry's `manifest` differs from the one in the package, LookingGrass refuses to install it, even when only `category` differs and both values are valid.
+If an individual entry is invalid, users can still browse and install the other valid plugins. Select “全部” (All) in “浏览仓库” (Browse repositories) to see invalid entries. Correct them and [test locally](#testing-locally).
 
-If even one entry doesn't meet the requirements, the whole `catalog.json` fails to load, and users see the message “获取插件仓库目录失败” (Failed to fetch the plugin repository catalog) on the “插件” page. LookingGrass then keeps using the content from the last successful fetch, so users can't see anything from this change, including new versions of other plugins. So after each change to `catalog.json`, test it locally first. See [Testing locally](#testing-locally) below.
-
-For a complete example, see [examples/catalog](https://github.com/thewakingsands/mojito-plugins/tree/main/examples/catalog).
+- List only one version per plugin ID. LookingGrass keeps the first valid entry for each ID and lists subsequent duplicates as invalid.
+- Extra fields do not invalidate an entry or replace required fields. The values of `pluginId`, `version`, `apiVersion`, `os` and `arch` must match the entry's `manifest`.
+- Set the category in `manifest.category`. During installation, LookingGrass also compares the complete `manifest` with the signed manifest in the package. Even a change to the category alone requires a new package and a catalog update.
 
 ## Getting the release entry details
 
@@ -138,26 +147,7 @@ https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg
 
 ### Step 3: Write catalog.json
 
-Run `verify`, and following the instructions in [Getting the release entry details](#getting-the-release-entry-details) above, fill the output and the download address into `catalog.json`:
-
-```json
-{
-  "schemaVersion": 1,
-  "releases": [
-    {
-      "pluginId": "example.my-plugin",
-      "version": "0.1.0",
-      "apiVersion": "^1.0.0",
-      "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1110,
-      "sha256": "…",
-      "manifest": { "…": "copied as it is from metadata.manifest" },
-      "signer": "…",
-      "changelog": "The first version."
-    }
-  ]
-}
-```
+Start with the [example catalog](#the-structure-of-catalog-json) and replace `downloadUrl` with the address from step 2. Run `verify` on the package you plan to upload. Follow the [field mapping](#getting-the-release-entry-details) to fill in the details for that package, including the entire `manifest` and the signer fingerprint. Add a `changelog` if you want to include release notes.
 
 ### Step 4: Upload and confirm the addresses
 

@@ -25,7 +25,8 @@ for (const file of ['plugin.json', manifest.entry.path]) {
     await readFile(path.join(example, 'plugin', file)),
   )
 }
-assert.deepEqual(JSON.parse(await readFile(path.join(example, 'catalog.json'), 'utf8')), {
+const catalog = JSON.parse(await readFile(path.join(example, 'catalog.json'), 'utf8'))
+assert.deepEqual(catalog, {
   schemaVersion: 1,
   releases: [
     {
@@ -40,6 +41,18 @@ assert.deepEqual(JSON.parse(await readFile(path.join(example, 'catalog.json'), '
     },
   ],
 })
+for (const language of ['', 'en/']) {
+  const guide = new URL(`../packages/plugin-sdk/docs/${language}guide/publishing.md`, import.meta.url)
+  const sample = (await readFile(guide, 'utf8')).match(/```json\r?\n([\s\S]*?)\r?\n```/)
+  assert.ok(sample, `Missing catalog example in ${guide.pathname}`)
+  const documented = JSON.parse(sample[1])
+  const { downloadUrl } = documented.releases[0]
+  assert.match(
+    downloadUrl,
+    /^https:\/\/raw\.githubusercontent\.com\/thewakingsands\/mojito-plugins\/[a-f0-9]{40}\/examples\/catalog\/first\.lgpkg$/,
+  )
+  assert.deepEqual(documented, { ...catalog, releases: [{ ...catalog.releases[0], downloadUrl }] })
+}
 console.log('Static catalog example signature, source and metadata passed')
 const root = await mkdtemp(path.join(tmpdir(), 'package-cli-'))
 try {

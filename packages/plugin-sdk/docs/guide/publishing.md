@@ -21,22 +21,34 @@
 
 ## catalog.json 的结构
 
-一个只包含一个插件的 `catalog.json` 如下：
+下面的目录指向[示例仓库](https://github.com/thewakingsands/mojito-plugins/tree/main/examples/catalog)里的签名包 `first.lgpkg`。可以直接下载这个包，用打包工具的 `verify` 命令核对每个字段。发布自己的插件时，请使用自己包的校验结果和下载地址。
 
 ```json
 {
   "schemaVersion": 1,
   "releases": [
     {
-      "pluginId": "example.my-plugin",
-      "version": "0.1.0",
+      "pluginId": "example.static-catalog",
+      "version": "1.0.0",
       "apiVersion": "^1.0.0",
-      "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
+      "downloadUrl": "https://raw.githubusercontent.com/thewakingsands/mojito-plugins/50ace3da38766ab67cec798df8c50a5d20eed3c7/examples/catalog/first.lgpkg",
       "size": 1110,
       "sha256": "9981c2e900406807b3542f367984634eaf6de7287c548dece50023bc76875fc2",
-      "manifest": { "schemaVersion": 1, "id": "example.my-plugin", "version": "0.1.0", "category": "feature", "…": "…" },
-      "signer": "dc26b548c925bcd40586d5376d57e94c53cc62e7d83d5476d55433992b617361",
-      "changelog": "第一个版本。"
+      "manifest": {
+        "apiVersion": "^1.0.0",
+        "capabilities": [],
+        "category": "feature",
+        "entry": {
+          "kind": "worker",
+          "path": "entry.mjs"
+        },
+        "id": "example.static-catalog",
+        "name": "Static catalog example",
+        "networkOrigins": [],
+        "schemaVersion": 1,
+        "version": "1.0.0"
+      },
+      "signer": "dc26b548c925bcd40586d5376d57e94c53cc62e7d83d5476d55433992b617361"
     }
   ]
 }
@@ -68,16 +80,13 @@
 
 ### 透镜草怎样检查 catalog.json
 
-透镜草对 `catalog.json` 的检查非常严格，因为它描述的是用户将要运行的代码：
+透镜草先读取目录，再逐条检查 `releases`。如果 JSON 无法解析、`schemaVersion` 不是 `1` 或 `releases` 不是数组，整个目录刷新失败。若已有缓存，透镜草会继续显示上一次成功获取的内容。
 
-- 每个插件在 `catalog.json` 中只能出现一次。
-- 发布条目中只能包含上表中的字段，多出任何其他字段都不行。
-- `pluginId`、`version`、`apiVersion`、`os` 和 `arch` 需要与条目中的 `manifest` 一致。
-- 插件的分类只写在 `manifest` 的 `category` 中，发布条目不另设 `category` 字段。条目中的 `manifest` 与包中的不一致时，即使只是 `category` 不同，两个值也都合法，透镜草也会拒绝安装。
+如果只有个别条目有问题，其他有效插件仍可浏览和安装。请在“浏览仓库”中选择“全部”查看无效条目，修正后再[在本机测试](#在本机测试)。
 
-只要有一个条目不符合要求，整个 `catalog.json` 都无法加载，用户会在“插件”页看到“获取插件仓库目录失败”的提示。这时，透镜草会继续使用上一次成功获取的内容，所以这次修改中的所有内容，包括其他插件的新版本，用户都看不到。所以，每次修改 `catalog.json` 以后，请先在本机测试一遍，见下文的[在本机测试](#在本机测试)。
-
-完整的示例见 [examples/catalog](https://github.com/thewakingsands/mojito-plugins/tree/main/examples/catalog)。
+- 每个插件 ID 只保留一个版本。遇到重复 ID，透镜草保留第一个有效条目，把后续重复项列为无效。
+- 额外字段不会使条目失效，也不能代替必填字段。`pluginId`、`version`、`apiVersion`、`os` 和 `arch` 必须与条目中的 `manifest` 一致。
+- 分类写在 `manifest.category` 中。安装时，透镜草还会比对目录中的 `manifest` 与包内签名的完整清单。即使只改了分类，也需要重新打包并更新目录。
 
 ## 获取发布条目的信息
 
@@ -138,26 +147,7 @@ https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg
 
 ### 第 3 步：编写 catalog.json
 
-运行 `verify`，按照前文[获取发布条目的信息](#获取发布条目的信息)的说明，把输出的信息和下载地址填入 `catalog.json`：
-
-```json
-{
-  "schemaVersion": 1,
-  "releases": [
-    {
-      "pluginId": "example.my-plugin",
-      "version": "0.1.0",
-      "apiVersion": "^1.0.0",
-      "downloadUrl": "https://example.github.io/my-plugins/packages/example.my-plugin-0.1.0.lgpkg",
-      "size": 1110,
-      "sha256": "…",
-      "manifest": { "…": "从 metadata.manifest 原样复制" },
-      "signer": "…",
-      "changelog": "第一个版本。"
-    }
-  ]
-}
-```
+按[目录示例](#catalog-json-的结构)创建文件，把 `downloadUrl` 换成第 2 步的地址。对准备上传的包运行 `verify`，按[字段对照表](#获取发布条目的信息)填写该包的所有信息，包括完整的 `manifest` 和签名者指纹。最后按需填写 `changelog`。
 
 ### 第 4 步：上传并确认地址
 
