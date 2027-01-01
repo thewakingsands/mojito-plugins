@@ -200,6 +200,7 @@ python -m http.server 18080 --bind 127.0.0.1
 
 - `catalog.json` 的地址需要是 HTTPS 地址，也不能重定向到 HTTP。只有本机地址（`127.0.0.1`、`localhost` 和 `[::1]`）可以使用 HTTP。
 - `.lgpkg` 的地址可以使用 HTTP。透镜草下载后会按 `catalog.json` 中的 `size` 和 `sha256` 校验文件。
+- 地址中不能带有用户名和密码。
 - 地址需要能直接下载到文件本身。
 - 服务器需要在 30 秒内开始响应。下载本身不限制用时。
 

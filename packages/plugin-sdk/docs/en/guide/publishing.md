@@ -200,6 +200,7 @@ Whichever hosting you use, it has to meet these requirements:
 
 - The address of `catalog.json` has to be an HTTPS address and can't redirect to HTTP. Only local addresses (`127.0.0.1`, `localhost` and `[::1]`) can use HTTP.
 - The addresses of the `.lgpkg` files can use HTTP. After downloading, LookingGrass checks the file against the `size` and `sha256` in `catalog.json`.
+- Addresses can't contain a user name or a password.
 - Addresses have to download the file itself directly.
 - The server has to start responding within 30 seconds. The download itself has no time limit.
 
