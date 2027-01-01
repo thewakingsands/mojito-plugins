@@ -8,7 +8,7 @@ in `plugin`; `first.lgpkg` contains that source and an embedded signature.
 No private signing key is included. Use these artifacts only for testing.
 
 Upload `catalog.json` and `first.lgpkg` to static hosting. Replace
-the catalog's `downloadUrl` with the package's permanent absolute HTTPS URL.
+the catalog's `downloadUrl` with the package's permanent absolute HTTP or HTTPS URL.
 Changing the download URL does not require signing the package again. Changing any
 package bytes does.
 
@@ -16,8 +16,8 @@ For GitHub Pages, use direct file URLs such as
 `https://<owner>.github.io/<repository>/catalog.json`. For GitHub raw hosting, use
 `https://raw.githubusercontent.com/<owner>/<repository>/<ref>/catalog.json`;
 `github.com/.../blob/...` pages are not catalog files. Relative URLs are unsupported.
-HTTP is accepted only on loopback hosts, such as `http://127.0.0.1:18080/catalog.json`.
-HTTPS redirects cannot downgrade to HTTP. ETag and Last-Modified are optional.
+The catalog requires HTTPS, and its redirects cannot downgrade to HTTP. Only loopback hosts,
+such as `http://127.0.0.1:18080/catalog.json`, can serve it over HTTP. ETag and Last-Modified are optional.
 
 Each release requires `pluginId`, `version`, `apiVersion`, `downloadUrl`, `size`,
 `sha256`, `manifest` (the package's signed `plugin.json`, from which LookingGrass shows the
@@ -46,4 +46,4 @@ use the [package CLI](../../crates/package/README.md). Generate the catalog entr
 resulting `.lgpkg` file with the host's `tools/catalog/entry.mjs` instead of writing it
 by hand: it records the file's size, SHA-256 and signer and copies the signed manifest. The host's
 [catalog validator](https://github.com/thewakingsands/mojito/tree/master/tools/catalog)
-checks metadata with the client's parser and enforces the 2 MiB catalog limit.
+checks metadata with the client's parser.
