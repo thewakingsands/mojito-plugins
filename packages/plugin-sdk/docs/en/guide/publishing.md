@@ -63,7 +63,7 @@ There are two fields at the top level: `schemaVersion` is always `1`, and `relea
 | `pluginId` | Required | The plugin's ID, the same as `id` in `plugin.json`. |
 | `version` | Required | The plugin's version, the same as `version` in `plugin.json`. |
 | `apiVersion` | Required | The range of Plugin API versions the plugin is compatible with, the same as `apiVersion` in `plugin.json`. |
-| `downloadUrl` | Required | The download address of the `.lgpkg` file. It has to be a full HTTPS address, not a relative one. |
+| `downloadUrl` | Required | The download address of the `.lgpkg` file. It has to be a full HTTP or HTTPS address, not a relative one. |
 | `size` | Required | The byte count of the whole `.lgpkg` file. |
 | `sha256` | Required | The SHA-256 value of the whole `.lgpkg` file. |
 | `manifest` | Required | The signed manifest in the package. Its content has to be exactly the same as the one in the package. |
@@ -132,7 +132,7 @@ Give the `.lgpkg` file of each version a file name that includes the version, an
 
 ### Step 2: Choose hosting and decide the addresses
 
-The addresses of `catalog.json` and the `.lgpkg` files both have to be HTTPS addresses that download the file itself directly. On GitHub, there are two ways to do this:
+The address of `catalog.json` has to be an HTTPS address, and the addresses of the `.lgpkg` files can be HTTP or HTTPS. Both have to download the file itself directly. On GitHub, there are two ways to do this:
 
 - **GitHub Pages.** Enable GitHub Pages in the repository settings and choose to publish from the default branch. Once enabled, file addresses look like `https://example.github.io/my-plugins/catalog.json`.
 - **raw.githubusercontent.com.** No extra setup is needed. File addresses look like `https://raw.githubusercontent.com/example/my-plugins/main/catalog.json`, where `main` is the branch name.
@@ -198,11 +198,10 @@ Then temporarily change `downloadUrl` to the local address, for example `http://
 
 Whichever hosting you use, it has to meet these requirements:
 
-- The addresses of `catalog.json` and the `.lgpkg` files both have to be HTTPS addresses. Only local addresses (`127.0.0.1`, `localhost` and `[::1]`) can use HTTP.
-- Addresses can't contain a user name, a password or a `#` fragment.
+- The address of `catalog.json` has to be an HTTPS address and can't redirect to HTTP. Only local addresses (`127.0.0.1`, `localhost` and `[::1]`) can use HTTP.
+- The addresses of the `.lgpkg` files can use HTTP. After downloading, LookingGrass checks the file against the `size` and `sha256` in `catalog.json`.
 - Addresses have to download the file itself directly.
-- A download may be redirected at most 5 times, and can't be redirected from HTTPS to HTTP.
-- Each download, including redirects, has to finish within 30 seconds.
+- The server has to start responding within 30 seconds. The download itself has no time limit.
 
 The server may return `ETag` or `Last-Modified`, but this isn't required. If it does, LookingGrass sends the matching request headers on its next check, so `catalog.json` doesn't need to be downloaded again when it hasn't changed.
 
@@ -261,7 +260,7 @@ So be sure to back up your private key. If the private key is really lost, you c
 
 ## Summary
 
-- A plugin repository is just a `catalog.json` and some `.lgpkg` files, and can live anywhere that serves files directly over HTTPS.
+- A plugin repository is just a `catalog.json` and some `.lgpkg` files. `catalog.json` has to be served over HTTPS, and the `.lgpkg` files can also be served over HTTP.
 - The `size`, `sha256`, `manifest` and `signer` in a release entry come from the packaging tool's output. Use the outermost `size` and `sha256`.
 - Each plugin can appear only once in `catalog.json`. When publishing an update, replace the original entry directly.
 - Updates have to be signed with the same private key. Keep the old versions' files, and when needed change the entry back to the old version to send users back to it.

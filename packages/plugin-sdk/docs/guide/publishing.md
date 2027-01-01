@@ -63,7 +63,7 @@
 | `pluginId` | 必需 | 插件的 ID，与 `plugin.json` 中的 `id` 相同。 |
 | `version` | 必需 | 插件的版本，与 `plugin.json` 中的 `version` 相同。 |
 | `apiVersion` | 必需 | 插件兼容的 Plugin API 版本范围，与 `plugin.json` 中的 `apiVersion` 相同。 |
-| `downloadUrl` | 必需 | `.lgpkg` 文件的下载地址，需要是完整的 HTTPS 地址，不能使用相对地址。 |
+| `downloadUrl` | 必需 | `.lgpkg` 文件的下载地址，需要是完整的 HTTP 或 HTTPS 地址，不能使用相对地址。 |
 | `size` | 必需 | 整个 `.lgpkg` 文件的字节数。 |
 | `sha256` | 必需 | 整个 `.lgpkg` 文件的 SHA-256 值。 |
 | `manifest` | 必需 | 插件包中经过签名的 manifest，内容需要与包中的完全一致。 |
@@ -132,7 +132,7 @@ my-plugins/
 
 ### 第 2 步：选择托管方式并确定地址
 
-`catalog.json` 和 `.lgpkg` 的地址都需要是 HTTPS 地址，并且能直接下载到文件本身。在 GitHub 上，有两种方式可以做到：
+`catalog.json` 的地址需要是 HTTPS 地址，`.lgpkg` 的地址可以是 HTTP 或 HTTPS 地址，两者都需要能直接下载到文件本身。在 GitHub 上，有两种方式可以做到：
 
 - **GitHub Pages。** 在仓库的设置中启用 GitHub Pages，并选择从默认分支发布。启用以后，文件的地址形如 `https://example.github.io/my-plugins/catalog.json`。
 - **raw.githubusercontent.com。** 不需要额外设置，文件的地址形如 `https://raw.githubusercontent.com/example/my-plugins/main/catalog.json`，其中 `main` 是分支名。
@@ -198,11 +198,10 @@ python -m http.server 18080 --bind 127.0.0.1
 
 无论使用哪种托管方式，都需要满足以下要求：
 
-- `catalog.json` 和 `.lgpkg` 的地址都需要是 HTTPS 地址。只有本机地址（`127.0.0.1`、`localhost` 和 `[::1]`）可以使用 HTTP。
-- 地址中不能带有用户名、密码或者 `#` 片段。
+- `catalog.json` 的地址需要是 HTTPS 地址，也不能重定向到 HTTP。只有本机地址（`127.0.0.1`、`localhost` 和 `[::1]`）可以使用 HTTP。
+- `.lgpkg` 的地址可以使用 HTTP。透镜草下载后会按 `catalog.json` 中的 `size` 和 `sha256` 校验文件。
 - 地址需要能直接下载到文件本身。
-- 下载时最多允许重定向 5 次，并且不能从 HTTPS 重定向到 HTTP。
-- 每次下载，包括重定向在内，需要在 30 秒内完成。
+- 服务器需要在 30 秒内开始响应。下载本身不限制用时。
 
 服务器可以返回 `ETag` 或 `Last-Modified`，但这不是必需的。如果返回了它们，透镜草下次检查时会带上相应的请求头，`catalog.json` 没有变化时就不需要重新下载。
 
@@ -261,7 +260,7 @@ python -m http.server 18080 --bind 127.0.0.1
 
 ## 小结
 
-- 插件仓库就是一个 `catalog.json` 和若干 `.lgpkg` 文件，可以放在任何能通过 HTTPS 直接下载文件的地方。
+- 插件仓库就是一个 `catalog.json` 和若干 `.lgpkg` 文件。`catalog.json` 需要通过 HTTPS 提供，`.lgpkg` 文件也可以通过 HTTP 提供。
 - 发布条目中的 `size`、`sha256`、`manifest` 和 `signer` 来自打包工具的输出，请使用最外层的 `size` 和 `sha256`。
 - 每个插件在 `catalog.json` 中只能出现一次，发布更新时直接替换原来的条目。
 - 更新必须用同一个私钥签名。保留旧版本的文件，需要时把条目改回旧版本，就能让用户回到旧版本。
