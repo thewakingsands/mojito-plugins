@@ -234,7 +234,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "mojito-package"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "base64",
  "ed25519-dalek",
@@ -269,7 +269,7 @@ checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
 
 [[package]]
 name = "ping"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "plugin-protocol",
  "windows-sys",
@@ -287,7 +287,7 @@ dependencies = [
 
 [[package]]
 name = "plugin-protocol"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "rmp",
  "rmp-serde",
