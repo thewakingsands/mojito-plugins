@@ -57,8 +57,8 @@ pnpm pack:official /path/to/official.jwk EXPECTED_FINGERPRINT
 使用这种 tag。
 上传后仍需在后台确认签名者并发布到 TEST、PROD。失败时使用 Actions 的“重新运行失败的作业”，
 继续使用原来的签名产物。已发布过的版本若包内容相同则返回成功；内容变化时须提高对应插件的 manifest 版本号。
-发布 SDK 版本、推送 tag 和发布官方包都需要相应的发布授权。Cargo 使用的源码 tag `v0.1.0`
-与官方发布 tag 相互独立。
+发布 SDK 版本、推送 tag 和发布官方包都需要相应的发布授权。宿主将原生 crate 和 SDK 固定到同一个提交，
+在 Cargo 的 `rev` 和 pnpm 的 Git 引用中使用相同的提交哈希。
 
 ## 插件主要用途与重新发布
 

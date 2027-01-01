@@ -61,7 +61,7 @@ CI（`.github/workflows/checks.yml`）的 `plugins` job 等待 `changes` 判定�
 
 ## SDK 与宿主的版本锁定
 
-- 宿主以 `github:thewakingsands/mojito-plugins#<commit>&path:packages/plugin-sdk` 引用 SDK，pnpm 通过 `prepare` 脚本构建；原生 crate 通过 Cargo git tag `v0.1.0` 引用。包名和插件 ID 要保持不变。
+- 宿主以 `github:thewakingsands/mojito-plugins#<commit>&path:packages/plugin-sdk` 引用 SDK，pnpm 通过 `prepare` 脚本构建。原生 crate 的 Cargo git 依赖通过 `rev` 固定到与 SDK 相同的提交。包名和插件 ID 要保持不变。
 - `sdk-v*` tag 会把 SDK 发布到 npm（`.github/workflows/sdk-publish.yml`）。不要给只供宿主锁定的提交推送这类 tag；发布时 tag 必须与 `packages/plugin-sdk/package.json` 的版本一致，并指向 `main` 上的提交。
 - `package-v*` tag 发布 `@ffcafe/mojito-package`（`.github/workflows/package-publish.yml`），须匹配该包版本并指向 `main`。npm 产物携带预编译 WASM；发布前须具备确认适用的许可证和 npm 发布权限。
 - 宿主从不含 submodule 的 GitHub tarball 安装 SDK，因此 Matcha 用 `link:` 引用 `vendor/matcha-overlay`，`pnpm-workspace.yaml` 设置 `frozenLockfile: false`。本仓库的检查仍要使用 `--frozen-lockfile`。
